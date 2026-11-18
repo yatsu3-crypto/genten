@@ -415,6 +415,13 @@ a.fx{color:var(--ai);text-decoration:none;font-family:"Shippori Mincho","Hiragin
 .zs-rx a.fx{display:inline-block;padding:2px 0}
 .zs-rx .unreg{white-space:nowrap}
 .zs-rx .ext{font-size:10.5px;color:var(--sumi2);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:4px;white-space:nowrap}
+/* 出典・一般的知識の札、古典の読みの注記 */
+.zs-tags{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 4px}
+.zs-src,.zs-gen{font-size:10.5px;font-weight:700;border-radius:4px;padding:0 5px;line-height:1.7}
+.zs-src{color:var(--matsu);background:var(--zs-matsu-bg)}
+.zs-gen{color:var(--kin-d);background:var(--zs-kin-bg)}
+.zs-note{display:block;width:100%;font-size:11.5px;color:var(--sumi2);border-left:2px solid var(--line);padding-left:6px;margin-top:2px}
+.zs-combo .zs-tags{margin-top:4px}
 .zs-combo{background:var(--zs-kin-bg);border-radius:10px;padding:10px 12px}
 .zs-combo .nm{font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;font-weight:700;font-size:17px;color:var(--kin-d)}
 .zs-combo dl{margin:4px 0 0;font-size:13.5px}
@@ -725,25 +732,31 @@ a.fx{color:var(--ai);text-decoration:none;font-family:"Shippori Mincho","Hiragin
 </div>
 </section>
 <section class="mod" data-mod="zesshin" id="m-zesshin">
-<!-- 舌診（公開版）。サブタブ：判定（手元版のみの案内と模式図）／病態と処方。所見の判定・一覧・要点は手元版だけ -->
+<!-- 舌診（公開版）。サブタブ：判定／病態と処方。判定の文は古典の翻刻と中医診断学の一般的知識からの書き直し。所見一覧・舌診の要点は手元版だけ -->
 <div data-sub="judge">
   <div class="zs-tongue-row">
-    <figure class="zs-tongue" aria-label="舌の模式図">
+    <figure class="zs-tongue" aria-label="選んだ所見の模式図">
       <svg id="zsSvg" viewBox="0 0 200 230" role="img"></svg>
       <figcaption class="zs-muted">模式図（色・形は目安）</figcaption>
     </figure>
-    <div class="zs-ph">
-      <b>判定は手元版のみ</b>
-      <p>舌の所見から病態を考える判定は、出典の書き直しが終わるまで手元版だけで使えます。</p>
-      <a class="zs-btn" href="#/zesshin/byotai">病態と処方を見る</a>
-    </div>
+    <div class="zs-side" id="zsSide"></div>
   </div>
+  <div class="zs-panel" id="zsInputs"></div>
+  <div class="zs-row">
+    <button type="button" class="zs-btn" id="zsReset">すべて解除</button>
+    <button type="button" class="zs-btn" id="zsExample">例を入れる</button>
+    <button type="button" class="zs-btn pri" id="zsCopy">カルテ用にコピー</button>
+    <span class="zs-muted" id="zsExnote"></span>
+  </div>
+  <p class="zs-muted">所見は画面を閉じると消える（患者の情報は保存しない）。</p>
+  <div id="zsResult" class="zs-stack"></div>
 </div>
 
 <div data-sub="byotai" hidden>
   <div id="zsByotai" class="zs-stack"></div>
-  <p class="zs-muted">治法・参考処方はアプリ側の補足で、書籍の記載ではありません。方剤名を押すと原典を開きます。「脈診と共通」は脈診の病態と名前・治法・参考処方が同じもの。</p>
+  <p class="zs-muted">治法・参考処方はアプリ側の補足で、書籍の記載ではありません。方剤名を押すと原典を開きます。「脈診と共通」は脈診の病態と名前・治法・参考処方が同じもの、「参考処方は脈診と共通」は参考処方だけが同じもの。</p>
 </div>
+<div class="zs-toast" id="zsToast" hidden></div>
 </section>
 <section class="mod" data-mod="myaku" id="m-myaku">
 <!-- 脈診（公開版）。サブタブ：判定／二十八脈／各脈の解説。文は院長確認済みの書き直し版（古典の翻刻から書き直したもの）から -->
@@ -906,13 +919,31 @@ var SELECTED = new Set();
 /* モジュールの登録先。各モジュールが MODULES.<名前> = {...} を入れ、最後に router.js が動かす */
 var MODULES = {};
 /* ===== 共通：病態（脈診・舌診で同じもの） =====
-   脈診と舌診の病態データ（const SYN）のうち、ID・病態名 n・治療の方針 rx・参考処方 f がすべて同じものだけをここに置き、
-   両方のモジュールから参照する（将来の舌＋脈の合わせ判定のため。2026-11-18）。
-   n・rx・f はアプリ側の補足（書籍外）。食い違いのある病態はここに入れず、各モジュールの SYN にそのまま残す。
-   build.py は、各モジュールの data.js に同じ ID の病態が文字で書かれていたら、ここと同じかを確かめる（違えば止まる）。 */
+   脈診と舌診の病態データ（const SYN）のうち、同じ中身のものだけをここに置き、両方のモジュールから参照する
+   （将来の舌＋脈の合わせ判定のため。2026-11-18）。n・rx・f はアプリ側の補足（書籍外）。
+   - kiketsu：ID・病態名 n・治法 rx・参考処方 f がすべて同じ。各モジュールは BYOTAI.kiketsu を参照する。
+   - oketsu：参考処方 f だけが共通（2026-11-18 院長決定）。前置きは「実（気滞・寒凝）／虚（気虚・陽虚）」。
+     病態名 n と治法 rx は各モジュールの SYN のまま。各モジュールは f に BYOTAI.oketsu.f を参照する。
+   - 前置きの読み替え（BYOTAI_YOMIKAE）：脈診の「有力：」「無力：」と舌診の「実：」「虚寒：」を共通の前置きにそろえる。
+     参考処方を表示するときは byotaiYomikae() を通す（参照済みの文は変わらない）。
+   build.py の check_byotai は、各モジュールの data.js に同じ ID の病態が文字で書かれていたら、読み替えたうえでここと同じかを確かめる（違えば止まる）。
+   ほかの病態13件の統合案は院長が選ぶまで各モジュールのまま。 */
 var BYOTAI = {
- kiketsu:{n:"気血両虚",rx:"気血双補",f:"十全大補湯・人参養栄湯・帰脾湯"}
+ kiketsu:{n:"気血両虚",rx:"気血双補",f:"十全大補湯・人参養栄湯・帰脾湯"},
+ oketsu:{f:"実（気滞・寒凝）：桂枝茯苓丸・桃核承気湯・通導散／虚（気虚・陽虚）：当帰芍薬散・温経湯（補気温陽を併用）"}
 };
+var BYOTAI_YOMIKAE = [
+ ["有力：", "実（気滞・寒凝）："], ["無力：", "虚（気虚・陽虚）："],
+ ["虚寒：", "虚（気虚・陽虚）："], ["実：", "実（気滞・寒凝）："]
+];
+function byotaiYomikae(f){
+  var s = String(f == null ? "" : f);
+  BYOTAI_YOMIKAE.forEach(function(p){
+    s = s.split("／" + p[0]).join("／" + p[1]);
+    if (s.indexOf(p[0]) === 0) s = p[1] + s.slice(p[0].length);
+  });
+  return s;
+}
 /* ===== 共通：方剤名 → 原典へのリンク =====
    linkify(text) … 文字列中の方剤名を最長一致で <a class="fx" href="#/genten/<id>"> に置き換えた HTML を返す（text はそのまま渡す。中でエスケープする）。
    名前の索引：entries の 名前・ファイル名・別名（「・」区切り）＋ DATA.nameIndex（表記ゆれ表。2日目に build が作る）。
@@ -4590,12 +4621,33 @@ var SHOU_TOPICS = Object.keys(SHOU_MODS).map(function(k){
   return {id: k, label: SHOU_MODS[k].label, formulas: SHOU_MODS[k].formulas.map(function(n){ return NAME_INDEX[n] || n; })};
 });
 /* ===== 舌診のデータ（公開版。build で genten.html に入る） =====
-   - 病態（const SYN）の病態名 n・治療の方針 rx・参考処方 f は、旧 舌診ナビ（sources/zesshin-iphone.html の const SYN）から
-     言い換えずに写したもの。アプリ側の補足（書籍外）で、旧 舌診ナビにも「治法・処方例はアプリ側の補足で、書籍の記載ではありません」
-     「参考処方・書籍外」の札があった。手元版（modules-local/zesshin/data.js）の SYN と同じ中身にする。
-   - 脈診と ID・名前・治法・参考処方がすべて同じ病態は modules/common/byotai.js の BYOTAI を参照する。
-   - 判定の仕組み・所見の一覧・舌診の要点（書籍由来）は持たない（手元版だけ）。 */
+   このファイルは zesshin_public.py が作る（手で直さない）。
+   - 所見の項目・判定の条件と重み・例・病態 SYN（書籍外のアプリ側の補足）は手元版と同じ。
+   - 判定の文は、古典の翻刻と中医診断学の一般的知識からの書き直し（sources/koten/zesshin-draft.md の 4.）。
+     古典に根拠があるものは出典の札、一般的知識で書いたものは札「中医診断学の一般的知識（院長確認待ち）」。
+   - 書籍由来の判定の文・総合判断の文・所見一覧・ページ番号は持たない。字や範囲を原本で確かめていない 9 項目（R9・R14・R33・R49・R72・R84・R88・R94・C9）も入れない。
+   - 脈診と共通の病態は modules/common/byotai.js の BYOTAI を参照する。 */
 var ZESSHIN_DATA = (function(){
+const GROUPS = [
+ {sec:"舌質"},
+ {k:"shin",lab:"舌神",opts:[["有神",""],["無神","危急"]]},
+ {k:"color",lab:"舌色",opts:[["淡白",""],["淡紅","正常"],["紅",""],["紅絳","深紅"],["紫","紅紫〜絳紫"],["淡紫","淡紫・青紫"],["青",""]]},
+ {k:"local",lab:"部位",multi:true,opts:[["舌尖紅",""],["舌辺青",""]]},
+ {k:"tex",lab:"老嫩",opts:[["老","蒼老・粗"],["嫩","浮胖嬌嫩"]]},
+ {k:"size",lab:"大きさ",opts:[["胖大",""],["痩薄",""],["腫脹","堅く腫れる"]]},
+ {k:"marks",lab:"舌形",multi:true,opts:[["歯痕",""],["裂紋",""],["光滑","鏡面・無苔"],["芒刺",""],["紅点",""],["瘀点瘀斑",""],["舌下脈絡怒張","蛇行・小点"]]},
+ {k:"act",lab:"舌態",opts:[["強硬",""],["痿軟",""],["顫動",""],["歪斜",""],["吐弄",""],["短縮",""],["舌縦",""],["麻痺",""]]},
+ {sec:"舌苔"},
+ {k:"amt",lab:"厚薄",opts:[["無苔",""],["少苔",""],["薄","見底"],["厚","不見底"]]},
+ {k:"tcol",lab:"苔色",opts:[["白",""],["淡黄","微黄"],["黄","深黄"],["焦黄","乾燥ぎみ"],["白底泛黄",""],["灰",""],["黒",""],["緑",""],["霉醤","いちごジャム"]]},
+ {k:"jun",lab:"潤燥",opts:[["潤","適度"],["滑","水滑"],["燥",""],["糙","砂石状・燥裂"]]},
+ {k:"fuji",lab:"腐膩",opts:[["膩","有根"],["粘膩",""],["垢膩","汚濁"],["腐","無根・豆腐渣"]]},
+ {k:"dist",lab:"分布",opts:[["満布",""],["偏外","舌尖側"],["偏内","舌根側"],["中根少苔",""],["偏中","中根のみ"],["偏左右",""]]},
+ {k:"haku",lab:"剥落",opts:[["花剥",""],["地図","類剥"]]},
+ {k:"kon",lab:"根",opts:[["有根","真苔"],["無根","仮苔"]]},
+];
+const MULTI = GROUPS.filter(g=>g.multi).map(g=>g.k);
+
 const SYN = {
  kikyo:{n:"気虚（気虚主体の気血両虚）",rx:"補気",f:"四君子湯・六君子湯・補中益気湯"},
  kekkyo:{n:"血虚（血虚主体の気血両虚）",rx:"補血",f:"四物湯・当帰飲子（血虚風燥の痒み）"},
@@ -4613,7 +4665,7 @@ const SYN = {
  tan:{n:"痰飲・痰濁",rx:"化痰・化飲",f:"二陳湯・竹茹温胆湯・苓桂朮甘湯（水飲）"},
  shokutai:{n:"食積・胃腸積滞",rx:"消食導滞",f:"平胃散・半夏瀉心湯（食積化熱）"},
  hikyo:{n:"脾虚挟湿（脾気虚）",rx:"健脾化湿",f:"六君子湯・参苓白朮散・啓脾湯"},
- oketsu:{n:"血瘀・気血瘀滞",rx:"活血化瘀",f:"実：桂枝茯苓丸・桃核承気湯・通導散／虚寒：当帰芍薬散・温経湯（補気温陽を併用）"},
+ oketsu:{n:"血瘀・気血瘀滞",rx:"活血化瘀",f:BYOTAI.oketsu.f},
  kanjaku:{n:"陰寒（実寒・寒凝・陽鬱）",rx:"温裏散寒",f:"当帰四逆加呉茱萸生姜湯・呉茱萸湯・五積散"},
  shinka:{n:"心火・心肝火旺",rx:"清心瀉火",f:"黄連解毒湯・三黄瀉心湯・加味逍遙散（肝火）"},
  ifu:{n:"胃気・胃陰の損傷",rx:"養胃・益気養陰",f:"麦門冬湯・六君子湯（胃気虚）・参苓白朮散"},
@@ -4621,9 +4673,137 @@ const SYN = {
  fu:{n:"動風・中風（中風の前兆を含む）",rx:"熄風・化痰通絡（神経学的評価が先）",f:"釣藤散・抑肝散（肝陽・肝風）"},
  kiki:{n:"危急（正気将絶・津液枯竭）",rx:"漢方より先に全身状態の評価",f:"—"},
 };
-/* 原典（entries）に無い方剤。リンクにせず「エキス剤なし／一般用」の小札を付ける（脈診と同じ扱い） */
+
+/* ===== 判定ルール：条件と重みは手元版と同じ。文は書き直し（t）と出典の札（s）・一般的知識の札（g）・古典の読みの注記（note・ns） ===== */
+function rules(is,RED,YEL,WET,DRY,FEW){
+return [
+ [()=>is("shin","無神"),{kiki:5},{"id": "R1", "t": "舌に潤いと艶がなく、こわばって動きが悪い：正気が尽きかけた危険な状態。", "s": ["『診家正眼』望色", "『溫熱論』19"], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("color","淡白"),{kiketsu:2,youkyo:1},{"id": "R2", "t": "色の淡い舌：血と気が足りない。冷えが強いほど白っぽくなる。", "s": ["『溫熱論』25・淡红舌", "『傷寒舌鑑』淡白透明舌"], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("color","淡白")&&(is("size","胖大")||is("tex","嫩"))&&WET()&&!is("marks","歯痕"),{kikyo:3},{"id": "R3", "t": "淡い色で、ふっくらして湿っている：気の不足が中心。", "s": [], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("color","淡白")&&(is("size","痩薄")||FEW()),{kekkyo:3},{"id": "R4", "t": "淡い色で、薄く小さく、苔も少ない：血の不足が中心。", "s": [], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("color","淡白")&&is("size","胖大")&&is("marks","歯痕")&&WET(),{youkyo:4},{"id": "R5", "t": "淡い色で大きく、縁に歯の跡があり、よく湿る：陽が足りず冷えて水がたまる。", "s": [], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("color","紅"),{jitsunetsu:1,inkyo:1},{"id": "R6", "t": "赤い舌：熱がある。", "s": ["『傷寒舌鑑』红色舌总论"]}],
+ [()=>RED()&&YEL(),{jitsunetsu:2},{"id": "R7", "t": "赤い舌に黄色い苔：熱がはっきりある。", "s": ["『傷寒舌鑑』红中微黄根舌・红中微黄滑舌"]}],
+ [()=>RED()&&is("tcol","黄","焦黄")&&is("amt","厚")&&is("marks","芒刺"),{jitsunetsu:3},{"id": "R8", "t": "鮮やかな赤、厚い黄苔、とげ：実の熱が盛ん。", "s": ["『溫熱論』20", "『傷寒舌鑑』黄苔黑刺舌"]}],
+ [()=>is("color","紅")&&is("tex","嫩")&&(FEW()||is("jun","滑")),{kyoyou:3},{"id": "R10", "t": "柔らかくみずみずしく見える鮮やかな赤：陽が浮き上がった見かけの熱（真寒仮熱）。熱と取り違えて冷やさない。", "s": [], "g": "中医診断学の一般的知識（院長確認待ち）", "note": "『傷寒舌鑑』红嫩无津舌は、汗や下しすぎで津液が尽き、潤って見えても実は乾いている舌とする。"}],
+ [()=>is("color","紅絳"),{eiketsu:1,inkyo:1,oketsu:1},{"id": "R11", "t": "深紅（絳）の舌：熱が営分に入った。色が深いほど深い。", "s": ["『溫熱論』14"], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("color","紅絳")&&DRY()&&FEW(),{eiketsu:2,inkyo:2},{"id": "R12", "t": "深紅で乾き、苔が少ない：外からの熱なら営血を焼く、内からなら陰が減って火が強い。", "s": ["『溫熱論』17"]}],
+ [()=>is("color","紅絳")&&is("marks","裂紋")&&FEW(),{inkyo:3},{"id": "R13", "t": "深紅で苔が少なく、割れ目があり乾く：陰が減って火が強い。", "s": ["『溫熱論』17", "『察舌辨症新法』"]}],
+ [()=>is("color","紫","淡紫"),{oketsu:3},{"id": "R15", "t": "紫の舌：気と血が滞る。", "s": ["『溫熱論』16", "『傷寒舌鑑』紫色舌总论は紫を酒毒とする"]}],
+ [()=>is("color","紫")&&DRY(),{inkyo:1,jitsunetsu:1},{"id": "R16", "t": "赤紫〜深い紫で乾く：熱で津液が損なわれ、血の巡りが詰まる。", "s": ["『診家正眼』望色", "『溫熱論』16"]}],
+ [()=>is("color","淡紫","紫")&&WET()&&(is("size","胖大")||is("tex","嫩")),{youkyo:3},{"id": "R17", "t": "淡い紫でふっくら、湿っている：陽が足りず冷えて血が滞る。", "s": ["『傷寒舌鑑』淡紫青筋舌"], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("color","淡紫")&&WET()&&is("tex","老"),{kanjaku:3},{"id": "R18", "t": "青みの紫で硬く締まり、湿っている：実の冷えで血が凝る。", "s": ["『傷寒舌鑑』淡紫带青舌", "『診家正眼』"]}],
+ [()=>is("color","青"),{kanjaku:4,oketsu:1},{"id": "R19", "t": "舌全体が青い：強い冷えで陽が閉じこめられた。重い。", "s": ["『診家正眼』望色", "『金匱要略』第十六"]}],
+ [()=>is("local","舌辺青"),{oketsu:3},{"id": "R20", "t": "舌の縁が青い：血の滞り。", "s": ["『金匱要略』第十六"], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("size","胖大"),{shitsu:1,tan:1,hikyo:1},{"id": "R21", "t": "大きく腫れぼったい舌：水や痰がたまる。脾の運ぶ力が弱いことが多い。", "s": ["『察舌辨症新法』", "『溫熱論』21"], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("size","胖大")&&is("fuji","膩","粘膩","垢膩")&&!is("marks","歯痕")&&!RED(),{tan:2,shitsu:2},{"id": "R22", "t": "大きく淡い舌に、ねっとりした苔（歯の跡は目立たない）：湿や痰が多い。", "s": ["『察舌辨症新法』浓腻"], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("size","胖大")&&is("color","紅","紅絳","淡紅")&&YEL()&&is("fuji","膩","粘膩","垢膩"),{shitsunetsu:3,tan:1},{"id": "R23", "t": "大きく赤みのある舌に黄色いねっとりした苔：湿と熱。", "s": ["『傷寒舌鑑』黄大胀满舌", "『溫熱論』21"]}],
+ [()=>is("size","腫脹")&&is("color","紅","紅絳"),{shinka:2,jitsunetsu:2},{"id": "R24", "t": "鮮やかな赤で腫れる：心と脾の熱で、気血が上に突き上げる。", "s": [], "g": "中医診断学の一般的知識（院長確認待ち）", "note": "『傷寒舌鑑』红长胀出口外舌も、熱毒が心に乗るとする。『診家正眼』望色は、舌の腫れを治りにくい兆しとする。"}],
+ [()=>is("size","腫脹")&&is("color","紫"),{jitsunetsu:1,oketsu:1},{"id": "R25", "t": "紫で腫れる：酒の毒と熱が上に突き上げる。", "s": [], "g": "中医診断学の一般的知識（院長確認待ち）", "note": "『溫熱論』16 も、紫で腫れるのは酒毒が心を突くとする。『診家正眼』望色は、舌の腫れを治りにくい兆しとする。"}],
+ [()=>is("size","腫脹")&&is("color","淡紫","青"),{kiki:2,oketsu:1},{"id": "R26", "t": "青紫で腫れる：中毒などで気血が固まる。", "s": [], "g": "中医診断学の一般的知識（院長確認待ち）", "note": "『診家正眼』望色・死候は、舌の腫れを治りにくい兆しとする。"}],
+ [()=>is("marks","歯痕"),{hikyo:3},{"id": "R27", "t": "縁に歯の跡：虚のために水がたまる。淡紅〜淡い舌なら、脾や気の不足に湿が絡む。", "s": [], "g": "中医診断学の一般的知識（院長確認待ち）", "note": "『察舌辨症新法』看舌八法は、湿熱で舌が脹れて縁に歯の跡がつくとする。"}],
+ [()=>is("marks","歯痕")&&is("color","淡白")&&is("jun","滑"),{youkyo:2},{"id": "R28", "t": "淡い色で歯の跡、水っぽい苔：陽が足りず冷えと湿がたまる。", "s": [], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("size","痩薄"),{kiketsu:1},{"id": "R29", "t": "薄く小さい舌：陰や陽が足りず舌を満たせない。長患いのあとに多い。", "s": ["『傷寒舌鑑』黑中无苔枯瘦舌"]}],
+ [()=>is("size","痩薄")&&is("color","淡白"),{kiketsu:2},{"id": "R30", "t": "薄く小さく淡い：気も血も足りない。", "s": [], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("size","痩薄")&&RED()&&DRY(),{inkyo:3},{"id": "R31", "t": "薄く小さく、深紅で乾く：陰が減って火が強い。", "s": ["『傷寒舌鑑』黑中无苔枯瘦舌"], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("size","痩薄")&&RED()&&!DRY(),{kiin:2},{"id": "R32", "t": "薄く小さく、深紅を帯びる（乾きは強くない）：気と陰がともに足りない。", "s": [], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("marks","裂紋")&&is("color","紅絳")&&DRY(),{kiin:2,jitsunetsu:1},{"id": "R34", "t": "深紅で乾き割れ目：熱が盛んで気と津液が傷む。", "s": ["『傷寒舌鑑』红色人字纹裂舌"]}],
+ [()=>is("marks","裂紋")&&is("color","淡紅","紅")&&FEW(),{kiin:3},{"id": "R35", "t": "淡紅〜紅で柔らかく、苔が少なく割れ目：気と陰がともに足りない。", "s": ["『察舌辨症新法』"], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("marks","裂紋")&&is("color","淡白")&&!is("fuji","膩","粘膩","垢膩"),{kiketsu:2},{"id": "R36", "t": "淡い舌で割れ目：気も血も足りない。", "s": [], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("marks","裂紋")&&is("color","淡白")&&is("fuji","膩","粘膩","垢膩"),{hikyo:3,shitsu:1},{"id": "R37", "t": "淡くふっくら、歯の跡とねっとりした苔に割れ目：脾が弱く湿が入る。", "s": [], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("marks","光滑")&&!is("color","淡白"),{inkyo:3,ifu:2},{"id": "R38", "t": "深紅でつるつる（鏡のよう）：陰がひどく減った。胃や腎の陰。", "s": ["『溫熱論』17", "『察舌辨症新法』"]}],
+ [()=>is("marks","光滑")&&is("color","淡白"),{kiketsu:3,ifu:2},{"id": "R39", "t": "淡くてつるつる：気も血もひどく足りず、脾胃の陽気が弱る。", "s": ["『察舌辨症新法』"], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("marks","芒刺"),{jitsunetsu:3},{"id": "R40", "t": "とげ：熱が内にこもる。苔が焦げた黄で乾けば気分の熱、舌の中央に黄苔なら胃腸の熱。", "s": ["『溫熱論』20", "『傷寒舌鑑』黄苔黑刺舌"]}],
+ [()=>is("marks","紅点"),{eiketsu:1,shinka:1},{"id": "R41", "t": "赤い点：熱が血の層にある。急な熱の病では、早い段階から熱が深く入りやすい。", "s": ["『溫熱論』17", "『傷寒舌鑑』红内红星舌は湿熱で黄疸になりかける兆しとする"]}],
+ [()=>is("marks","紅点")&&is("color","紅絳"),{eiketsu:2},{"id": "R42", "t": "深紅に赤い点：熱が営血に入った。", "s": ["『溫熱論』17"]}],
+ [()=>is("local","舌尖紅"),{shinka:2},{"id": "R43", "t": "舌先が赤い・赤い点：心の火。", "s": ["『溫熱論』15"]}],
+ [()=>is("marks","瘀点瘀斑"),{oketsu:3},{"id": "R44", "t": "紫黒の点や斑：血の滞り。外からの熱病で深紅の舌なら、熱が営血に入り発疹の前ぶれ。", "s": ["『傷寒舌鑑』红中黑斑舌"], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("marks","舌下脈絡怒張"),{oketsu:4},{"id": "R45", "t": "舌の裏の静脈が太く曲がり、小さな点がある：気と血の滞り。", "s": [], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("act","強硬"),{fu:1},{"id": "R46", "t": "舌がこわばる：多くは邪が盛ん。治りにくい兆しでもある。", "s": ["『診家正眼』望色", "『察舌辨症新法』舌短舌強辨"], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("act","強硬")&&RED(),{jitsunetsu:2,eiketsu:1},{"id": "R47", "t": "こわばって深紅：熱が盛ん。", "s": ["『傷寒舌鑑』红硬舌"]}],
+ [()=>is("act","強硬")&&is("amt","厚")&&is("fuji","膩","粘膩","垢膩"),{tan:3},{"id": "R48", "t": "こわばって大きく、厚くねっとりした苔：痰が絡む。", "s": ["『溫熱論』33", "『傷寒舌鑑』红硬舌"]}],
+ [()=>is("act","痿軟")&&is("color","紅")&&DRY(),{inkyo:2,jitsunetsu:1},{"id": "R50", "t": "力なく萎えて赤く乾く：急な熱で津液が焼かれた。", "s": ["『溫熱論』17"], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("act","痿軟")&&is("color","淡白"),{kiketsu:3},{"id": "R51", "t": "萎えて淡い：長引く気血の不足。", "s": [], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("act","痿軟")&&is("color","紅絳"),{inkyo:3},{"id": "R52", "t": "萎えて深紅：長引く陰の不足。", "s": ["『溫熱論』17"]}],
+ [()=>is("act","顫動")&&is("color","淡白"),{kiketsu:2,youkyo:1},{"id": "R53", "t": "小さく震え、淡い：長患いで気血や陽が弱った。", "s": ["『傷寒舌鑑』红战舌"]}],
+ [()=>is("act","顫動")&&is("color","紅")&&DRY(),{fu:2,jitsunetsu:1},{"id": "R54", "t": "震えて赤く乾く（高熱）：熱が極まって風を生む。", "s": [], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("act","顫動")&&is("color","紅絳")&&FEW(),{fu:2,inkyo:2},{"id": "R55", "t": "震えて深紅、苔が少ない：陰が減り肝の陽が風になる。", "s": [], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("act","顫動")&&is("color","紫"),{fu:1,jitsunetsu:1},{"id": "R56", "t": "震えて紫がかった赤：酒の害。", "s": ["『傷寒舌鑑』紫色舌总论"], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("act","歪斜"),{fu:4},{"id": "R57", "t": "舌が片側に曲がる：中風かその前ぶれ。", "s": [], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("act","歪斜")&&is("tcol","白")&&is("fuji","膩","粘膩","垢膩"),{tan:2},{"id": "R58", "t": "曲がって白く厚いねっとりした苔：風と痰が絡を塞ぐ。", "s": [], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("act","吐弄"),{shinka:2,jitsunetsu:1},{"id": "R59", "t": "舌を出し入れする・なめ回す：心と脾の熱。重いと悪い兆し。", "s": ["『傷寒舌鑑』红弄舌"]}],
+ [()=>is("act","吐弄")&&is("color","紫","淡紫"),{kiki:3},{"id": "R60", "t": "舌を出したままで紫：疫毒が心を攻め、正気が尽きかける。", "s": [], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("act","短縮"),{kiki:4},{"id": "R61", "t": "舌が縮んで伸びない：どの原因でも危険な状態。", "s": ["『診家正眼』望色・死候", "『溫熱論』24", "『察舌辨症新法』舌短舌強辨"]}],
+ [()=>is("act","短縮")&&is("color","淡白")&&WET(),{youkyo:2},{"id": "R62", "t": "縮んで淡く湿る：冷えが固まる（陽の不足）。ふっくら柔らかければ気血の不足。", "s": ["『溫熱論』24", "『察舌辨症新法』"], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("act","短縮")&&is("color","淡紫","青")&&WET(),{kanjaku:2},{"id": "R63", "t": "縮んで青紫、湿る：寒が直接入った。", "s": [], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("act","短縮")&&is("fuji","粘膩","膩"),{tan:2},{"id": "R64", "t": "縮んで大きく、ねっとりした苔：痰が絡を塞ぐ。", "s": ["『傷寒舌鑑』黄根白尖短缩舌"]}],
+ [()=>is("act","短縮")&&is("color","紅絳")&&DRY(),{inkyo:2,fu:1},{"id": "R65", "t": "縮んで深紅、乾く：熱が津液を傷めて風が動く、または陰の不足。", "s": ["『傷寒舌鑑』黑干短舌"]}],
+ [()=>is("act","舌縦")&&is("color","淡白"),{kiketsu:3},{"id": "R66", "t": "だらりと伸びて縮まず、淡くふっくら：気も血も足りない。", "s": [], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("act","舌縦")&&RED(),{tan:2,shinka:2},{"id": "R67", "t": "伸びたまま硬く乾き、深紅で腫れる：痰と火が心をかき乱す。", "s": ["『傷寒舌鑑』红长胀出口外舌"], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("act","麻痺")&&is("color","淡白"),{kekkyo:2,fu:1},{"id": "R68", "t": "舌がしびれ、淡く苔が少ない：血が足りず風が生じる。", "s": [], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("act","麻痺")&&is("fuji","膩","粘膩","垢膩"),{tan:2},{"id": "R69", "t": "舌がしびれ、厚くねっとりした苔：肝の気に痰が絡む。", "s": [], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("tcol","白")&&is("amt","薄")&&!DRY()&&!is("jun","滑"),{hyo:2},{"id": "R70", "t": "薄く白い苔：健康な舌の苔。病気なら、外から邪を受けて間もない表の段階。", "s": [], "g": "中医診断学の一般的知識（院長確認待ち）", "note": "『傷寒舌鑑』微白滑苔舌・『溫熱論』19 も表と結ぶ。『診家正眼』望舌（陶節庵の説）は、表のうちは苔が無いとする。"}],
+ [()=>is("tcol","白")&&(is("amt","厚")||is("jun","滑")),{shitsu:3},{"id": "R71", "t": "白くやや厚く湿る：裏の冷え、または寒と湿。", "s": [], "g": "中医診断学の一般的知識（院長確認待ち）", "note": "『傷寒舌鑑』浓白滑苔舌は、乾いていなければ邪はまだ太陽（表）にあるとする。『診家正眼』望舌は白苔を寒とする。"}],
+ [()=>is("tcol","白")&&is("amt","厚")&&is("jun","燥")&&is("dist","満布"),{shitsunetsu:2},{"id": "R73", "t": "白い粉を厚く盛ったような苔：疫病の邪が膜原に入った初め。", "s": ["『傷寒舌鑑』白苔如积粉舌", "『溫熱論』26"]}],
+ [()=>is("tcol","淡黄"),{jitsunetsu:1},{"id": "R74", "t": "薄い黄苔：熱は軽い。", "s": ["『傷寒舌鑑』黄苔舌总论"]}],
+ [()=>is("tcol","黄"),{jitsunetsu:2},{"id": "R75", "t": "濃い黄苔：熱は重い。", "s": []}],
+ [()=>is("tcol","焦黄"),{jitsunetsu:3},{"id": "R76", "t": "焦げたような黄苔：熱が結ぶ。", "s": ["『傷寒舌鑑』黄干舌"]}],
+ [()=>is("tcol","淡黄","黄")&&is("amt","薄"),{hyonetsu:2},{"id": "R77", "t": "薄い黄苔：表の熱、または表の寒が熱に変わりかけ。", "s": ["『溫熱論』13", "『傷寒舌鑑』微黄苔舌"]}],
+ [()=>is("tcol","黄","焦黄")&&is("amt","厚"),{jitsunetsu:1,shokutai:1},{"id": "R78", "t": "黄色く厚い苔：裏の熱。厚いほど邪がとどまる。食べ物の停滞が熱に変わることも。", "s": ["『傷寒舌鑑』黄苔舌总论", "『診家正眼』望舌", "『金匱要略』第十"]}],
+ [()=>(is("tcol","白底泛黄")||(is("tcol","淡黄")&&is("jun","滑")))&&is("color","淡白","淡紅"),{youkyo:3},{"id": "R79", "t": "白の上に黄が浮く・淡い黄で滑らか、舌は淡くふっくら：陽が足りず水が巡らない。", "s": ["『察舌辨症新法』水黄苔"], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("tcol","灰")&&WET(),{tan:3,shitsu:1},{"id": "R80", "t": "灰色の苔で湿る：寒が裏に入る、痰や湿がたまる。", "s": ["『傷寒舌鑑』灰色舌总论・纯灰舌"], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("tcol","灰")&&DRY(),{inkyo:2,jitsunetsu:1},{"id": "R81", "t": "灰色の苔で乾く：外からの熱で津液が傷む、または陰が減って火が強い。", "s": ["『傷寒舌鑑』灰色舌总论"], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("tcol","黒")&&DRY(),{jitsunetsu:3,kiki:2},{"id": "R82", "t": "黒く乾き、割れ目やとげ：熱が極まって津液が尽きる。", "s": ["『診家正眼』望色", "『溫熱論』24", "『傷寒舌鑑』黑苔舌总论"]}],
+ [()=>is("tcol","黒")&&is("jun","滑","潤"),{youkyo:3,kiki:1},{"id": "R83", "t": "浅い黒で滑らか：陰寒が盛ん。温める。", "s": ["『診家正眼』望色", "『溫熱論』24", "『傷寒舌鑑』中黑边白滑苔舌"]}],
+ [()=>is("tcol","黒")&&(FEW()||is("haku","花剥")),{inkyo:3},{"id": "R85", "t": "黒い苔が剥げたり少ない：陰の不足。", "s": ["『傷寒舌鑑』中黑无苔干燥舌", "『溫熱論』23"]}],
+ [()=>is("tcol","緑"),{shitsunetsu:2,tan:2},{"id": "R86", "t": "緑の苔：熱の証だけに出る。湿熱や痰が熱に変わったもの。", "s": [], "g": "中医診断学の一般的知識（院長確認待ち）", "note": "『察舌辨症新法』は、青緑の苔を命にかかわる兆しとする。"}],
+ [()=>is("tcol","霉醤"),{shitsunetsu:3},{"id": "R87", "t": "熟れたジャムのような色の苔：食べ物の停滞に湿がこもって熱に変わる。", "s": ["『傷寒舌鑑』霉酱色苔舌总论"]}],
+ [()=>is("amt","薄")&&!is("tcol","白","淡黄","黄"),{hyo:1},{"id": "R89", "t": "薄い苔（舌の地が見える）：正気は保たれ邪も強くない。表証か軽い病。", "s": ["『察舌辨症新法』舌苔原理", "『溫熱論』19"]}],
+ [()=>is("jun","滑"),{shitsu:2,youkyo:2},{"id": "R90", "t": "水っぽく滑る苔：寒や湿。陽が足りず水がたまることが多い。", "s": ["『察舌辨症新法』燥润辨", "『溫熱論』24"]}],
+ [()=>is("jun","燥"),{jitsunetsu:1,inkyo:1},{"id": "R91", "t": "乾いた苔：津液が上がらない。熱で傷む、陰の不足、乾燥の邪、陽が弱く水を巡らせないときも。", "s": ["『察舌辨症新法』燥润辨", "『傷寒論』168・222・太陽下"]}],
+ [()=>is("jun","糙"),{jitsunetsu:1,inkyo:1},{"id": "R92", "t": "砂のように粗い・割れて乾く苔：乾きが強く津液が足りない。", "s": ["『察舌辨症新法』白如糙石"]}],
+ [()=>is("fuji","膩"),{shitsu:2,tan:1},{"id": "R93", "t": "ねっとりした苔：湿や濁りがこもって陽気が通らない。湿・痰・食・湿熱。", "s": ["『察舌辨症新法』浓腐与浓腻不同辨"]}],
+ [()=>is("fuji","膩","粘膩","垢膩")&&is("tcol","淡黄","黄"),{shitsunetsu:3,tan:1},{"id": "R95", "t": "黄色くねっとり：痰と熱、湿と熱、食の停滞。", "s": ["『察舌辨症新法』"]}],
+ [()=>is("fuji","粘膩"),{shitsunetsu:2,tan:2},{"id": "R96", "t": "粘りの強い苔：湿熱、熱を帯びた痰。", "s": ["『溫熱論』22"]}],
+ [()=>is("fuji","垢膩"),{tan:3,shitsu:2},{"id": "R97", "t": "汚れたような濁ったねっとり苔：湿や痰の濁りが盛ん。", "s": ["『察舌辨症新法』浓腻"]}],
+ [()=>is("fuji","腐"),{shokutai:3,tan:1,jitsunetsu:1},{"id": "R98", "t": "おから状に浮いた苔：陽の熱が余っている。食や痰が長くこもって熱に変わる。", "s": ["『察舌辨症新法』浓腐之苔无寒症辨"]}],
+ [()=>is("dist","満布"),{tan:1,shitsu:1},{"id": "R99", "t": "苔が舌全体を覆う：邪が上中下に広がる。", "s": [], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("dist","偏外"),{ifu:1,hyo:1},{"id": "R100", "t": "苔が舌先側に偏る：胃気の弱い人が邪を受け裏に入りかける。", "s": [], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("dist","偏内"),{shokutai:2},{"id": "R101", "t": "苔が舌根側に偏る：胃の気が滞る。", "s": [], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("dist","中根少苔"),{ifu:2,inkyo:1,youkyo:1},{"id": "R102", "t": "中央〜根元だけ苔が薄い・無い：胃の陽や腎の陰、精や気血が損なわれた。", "s": [], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("dist","偏中"),{tan:2,shokutai:2},{"id": "R103", "t": "中央〜根元だけに苔：痰や水が停まる、胃腸に滞りがある。", "s": [], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("dist","偏左右"),{kantan:3},{"id": "R104", "t": "苔が左右どちらかに偏る：半表半裏、または肝胆の湿熱。", "s": ["『傷寒舌鑑』半边白滑舌", "『敖氏傷寒金鏡錄』第二十二〜二十四"], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("haku","花剥"),{ifu:3,kiin:1},{"id": "R105", "t": "苔がまだらに剥げる：胃の気と陰がともに傷む。", "s": ["『察舌辨症新法』"]}],
+ [()=>is("haku","花剥")&&is("fuji","膩","粘膩","垢膩"),{tan:1},{"id": "R106", "t": "剥げた所と残ったねっとり苔：痰が残ったまま正気が傷み、こじれている。", "s": [], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("haku","地図"),{kiketsu:2},{"id": "R107", "t": "地図のように剥げた所が移る苔：気血のつながりが悪く作る力が足りない。アレルギーの病気で見ることが多い。", "s": [], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("kon","無根"),{ifu:1},{"id": "R108", "t": "根の無い苔（こすると取れる）：初めなら邪は浅く軽い、終わりのほうなら胃気が衰えた。", "s": ["『察舌辨症新法』補黑苔類"], "g": "中医診断学の一般的知識（院長確認待ち）"}],
+ [()=>is("kon","有根")&&is("amt","厚"),{tan:1},{"id": "R109", "t": "根のある苔（こすっても取れない）：初めなら邪が盛んで深い、終わりのほうなら胃気が残る。", "s": []}]
+];
+}
+
+/* ===== 舌質と舌苔の組み合わせ：条件と重みは手元版と同じ。文は書き直し ===== */
+function combos(is,RED,YEL,WET,DRY,FEW){
+return [
+ {t:()=>is("color","淡白")&&is("tcol","白")&&is("jun","滑"),nm:"淡い舌に白く滑る苔",add:{youkyo:3},x:{"id": "C1", "t": "陽が足りず冷えと湿がたまる。", "s": ["『診家正眼』望舌", "『察舌辨症新法』燥润辨"], "g": "中医診断学の一般的知識（院長確認待ち）"}},
+ {t:()=>is("color","淡白")&&is("tcol","白")&&is("amt","薄")&&!DRY()&&!is("jun","滑"),nm:"淡い舌に薄い白苔",add:{kiketsu:2},x:{"id": "C2", "t": "気血が足りない。表証を伴うこともある。", "s": [], "g": "中医診断学の一般的知識（院長確認待ち）"}},
+ {t:()=>is("color","淡白")&&is("tcol","白")&&DRY(),nm:"淡い舌に白く乾いた苔",add:{youkyo:2},x:{"id": "C3", "t": "陽が弱く津液を巡らせない／外の寒で熱がこもり津液を消耗する。", "s": ["『傷寒舌鑑』干浓白苔舌"]}},
+ {t:()=>is("color","淡白")&&is("tcol","白")&&is("fuji","膩","粘膩","垢膩"),nm:"淡い舌に白くねっとりした苔",add:{hikyo:3,tan:2},x:{"id": "C4", "t": "脾が弱く湿と痰が生じる。", "s": [], "g": "中医診断学の一般的知識（院長確認待ち）"}},
+ {t:()=>is("color","淡白")&&(is("tcol","淡黄","黄","白底泛黄"))&&is("jun","滑"),nm:"淡い舌に黄色く滑る苔",add:{youkyo:3},x:{"id": "C5", "t": "冷えと湿が長く続き、表面だけ黄色くなった。", "s": ["『察舌辨症新法』水黄苔"], "g": "中医診断学の一般的知識（院長確認待ち）"}},
+ {t:()=>is("color","淡白")&&is("tcol","黒")&&is("jun","滑","潤"),nm:"淡い舌に黒く滑る苔",add:{youkyo:3},x:{"id": "C6", "t": "陰寒が盛ん。温める。", "s": ["『診家正眼』望色", "『溫熱論』24"], "g": "中医診断学の一般的知識（院長確認待ち）"}},
+ {t:()=>is("color","紅絳")&&is("tcol","白")&&is("amt","薄"),nm:"深紅の舌に薄い白苔",add:{inkyo:2},x:{"id": "C7", "t": "素体の陰虚、または熱が気分から営分に入り始めた。", "s": ["『溫熱論』14", "『察舌辨症新法』"]}},
+ {t:()=>RED()&&is("tcol","白")&&is("jun","滑"),nm:"赤〜深紅の舌に白く滑る苔",add:{shitsu:1,kyoyou:1},x:{"id": "C8", "t": "営分の熱に湿が絡む／陽が足りず水がたまり、浮いた陽で嫩紅。", "s": ["『溫熱論』26"], "g": "中医診断学の一般的知識（院長確認待ち）"}},
+ {t:()=>is("local","舌尖紅")&&YEL(),nm:"舌先が赤く黄色い苔",add:{shinka:2,jitsunetsu:1},x:{"id": "C10", "t": "心と胃の熱。", "s": ["『溫熱論』15", "『傷寒舌鑑』黄苔舌总论"]}},
+ {t:()=>RED()&&is("tcol","淡黄","黄")&&is("fuji","膩","粘膩","垢膩"),nm:"赤〜深紅の舌に黄色くねっとりした苔",add:{shitsunetsu:2},x:{"id": "C11", "t": "湿と熱の結びつき／胃腸の実熱／陰虚に食の停滞。", "s": ["『傷寒舌鑑』黄尖红根舌", "『察舌辨症新法』黄如蜡"]}},
+ {t:()=>RED()&&is("tcol","焦黄"),nm:"赤〜深紅の舌に焦げた黄色の苔",add:{jitsunetsu:2},x:{"id": "C12", "t": "胃腸に熱が結ぶ。下す。", "s": ["『傷寒舌鑑』黄干舌", "『診家正眼』望舌"]}},
+ {t:()=>is("color","紅絳")&&FEW()&&DRY(),nm:"深紅の舌で苔が少なく乾く",add:{inkyo:2,eiketsu:1},x:{"id": "C13", "t": "外からの熱が営血に入る／内の陰虚で熱が出る。", "s": ["『溫熱論』17"]}},
+ {t:()=>is("color","紫","淡紫")&&is("tcol","白")&&is("amt","薄"),nm:"紫の舌に薄い白苔",add:{oketsu:2},x:{"id": "C14", "t": "気と血が滞り、邪はまだ浅い。", "s": [], "g": "中医診断学の一般的知識（院長確認待ち）", "note": "『傷寒舌鑑』紫上白滑舌は、酒の後に寒を受けたものとする。"}},
+ {t:()=>is("color","紫","淡紫")&&is("tcol","白")&&is("fuji","膩","粘膩","垢膩"),nm:"紫の舌に白くねっとりした苔",add:{kanjaku:2,shitsu:2},x:{"id": "C15", "t": "寒と湿が裏に入る。", "s": ["『傷寒舌鑑』紫上白滑舌"], "g": "中医診断学の一般的知識（院長確認待ち）"}}
+];
+}
+
+const EXAMPLE = {color:"淡白",size:"胖大",marks:["歯痕"],tex:"嫩",amt:"薄",tcol:"白",jun:"滑"};
 const NO_EXT = ["生脈散", "四逆湯類", "銀翹散", "参苓白朮散"];
-return {SYN:SYN, NO_EXT:NO_EXT};
+return {GROUPS:GROUPS, MULTI:MULTI, SYN:SYN, rules:rules, combos:combos, EXAMPLE:EXAMPLE, NO_EXT:NO_EXT};
 })();
 /* ===== 舌診：舌の模式図（公開版・手元版で同じ。modules-local/zesshin/tongue.js も同じ中身にする） =====
    旧 舌診ナビ（zesshin-iphone.html）の drawTongue を、所見 S を受け取って SVG の中身を返す形にしたもの。描き方は変えていない。
@@ -4682,14 +4862,18 @@ function zsTongueSVG(S){
   return s;
 }
 /* ===== 舌診モジュール（公開版） =====
-   - 判定（所見→病態の重み・舌質と舌苔の組み合わせ）・所見の一覧・舌診の要点は書籍由来なので手元版（modules-local/zesshin/）だけ。
-     公開版は「判定は手元版のみ」の案内と模式図、病態ごとの治法・参考処方の一覧を出す。
-   - 治法・参考処方はアプリ側の補足（書籍外）。札「参考処方・書籍外」を付ける。方剤名は linkify で原典へ。
-   - 保存するのは画面の状態（サブタブ）だけ：genten.zesshin.tab.v1（subtabModule が保存）。
+   - 判定の計算（条件・重み・組み合わせ・寒熱／虚実／病位／津液の振り分け）は手元版（modules-local/zesshin/zesshin.js）と同じ。
+   - 文は data.js（zesshin_public.py が作る）だけを使う：古典の翻刻と中医診断学の一般的知識からの書き直し。
+     古典に根拠のあるものは出典の札、一般的知識で書いたものは札「中医診断学の一般的知識（院長確認待ち）」。
+     古典の読みが今の読みと違うものは、出典つきの注記として並べる。
+   - 手元版との違い：書籍由来の判定の文・総合判断の文・所見一覧・舌診の要点・ページ番号・注意の札の文は無い。
+     注意の札は、危険な所見の判定の文（R1・R10・R38・R57・R60・R61・R82 にあたるもの）を札として出す。
+   - 所見はメモリの中だけ（保存しない）。画面の状態（サブタブ）は genten.zesshin.tab.v1（subtabModule が保存）。
      旧 "zesshin.tab" は新しいキーが空のときだけ写す（このタブにあるものだけ）。旧キーは消さない。所見の旧キー zesshin.v1 は読まない。 */
 (function(){
-var D = ZESSHIN_DATA, SYN = D.SYN, NO_EXT = D.NO_EXT;
+var D = ZESSHIN_DATA, GROUPS = D.GROUPS, MULTI = D.MULTI, SYN = D.SYN, NO_EXT = D.NO_EXT;
 var SUBS = ["judge", "byotai"];
+var ALERT_IDS = ["R1", "R10", "R38", "R57", "R60", "R61", "R82"];
 
 (function(){
   if (store.get("zesshin", "tab")) return;
@@ -4699,21 +4883,145 @@ var SUBS = ["judge", "byotai"];
 })();
 
 function rxHTML(f){
-  var h = linkify(f);
+  var h = linkify(byotaiYomikae(f));
   NO_EXT.forEach(function(n){ h = h.split(n).join(n + '<span class="unreg">エキス剤なし／一般用</span>'); });
   return h;
 }
+/* 出典・一般的知識の札と、古典の読みの注記 */
+function tagsHTML(x){
+  let h = "";
+  if (x.s && x.s.length) h += `<span class="zs-src">出典：${x.s.map(esc).join("、")}</span>`;
+  if (x.g) h += `<span class="zs-gen">${esc(x.g)}</span>`;
+  if (x.note) h += `<span class="zs-note">注記（古典の読み）：${esc(x.note)}</span>`;
+  return h;
+}
 
-document.getElementById("zsSvg").innerHTML = zsTongueSVG(zsBlank());
+var S = zsBlank();
+var el = function(id){ return document.getElementById(id); };
+var is = function(){ return zsIs(S).apply(null, arguments); };
+const RED = () => is("color","紅","紅絳"), YEL = () => is("tcol","淡黄","黄","焦黄"), WET = () => is("jun","潤","滑"),
+      DRY = () => is("jun","燥","糙"), FEW = () => is("amt","少苔","無苔") || is("marks","光滑");
+const R = D.rules(is, RED, YEL, WET, DRY, FEW);
+const COMBOS = D.combos(is, RED, YEL, WET, DRY, FEW);
 
-document.getElementById("zsByotai").innerHTML = Object.keys(SYN).map(function(id){
-  var s = SYN[id];
-  var shared = typeof BYOTAI !== "undefined" && BYOTAI[id] === s;
-  return '<div class="zs-c"><div class="hd"><span class="nm">' + esc(s.n) + '</span>' +
-    (shared ? '<span class="zs-tag">脈診と共通</span>' : '') + '</div>' +
-    '<div class="zs-rx">' + (s.rx ? '<b>' + esc(s.rx) + '</b>　' : '') + (s.f ? rxHTML(s.f) : '') +
-    '<span class="ext">参考処方・書籍外</span></div></div>';
+/* ===== 入力UI（手元版と同じ） ===== */
+function renderInputs(){
+  let h = "";
+  for (const g of GROUPS){
+    if (g.sec){ h += `<div class="zs-sec">${g.sec}</div>`; continue; }
+    h += `<div class="zs-grp"><div class="lab">${g.lab}</div><div class="zs-chips">`;
+    for (const [v, s] of g.opts){
+      const on = g.multi ? S[g.k].includes(v) : S[g.k] === v;
+      h += `<button type="button" class="zs-chip" data-k="${g.k}" data-v="${v}" aria-pressed="${on}">${v}${s ? `<small>${s}</small>` : ""}</button>`;
+    }
+    h += `</div></div>`;
+  }
+  el("zsInputs").innerHTML = h;
+  el("zsExnote").textContent = S._ex ? "例の所見を入れてあります" : "";
+}
+el("zsInputs").addEventListener("click", e => {
+  const b = e.target.closest("button[data-k]"); if (!b) return;
+  const k = b.dataset.k, v = b.dataset.v;
+  if (MULTI.includes(k)) S[k] = S[k].includes(v) ? S[k].filter(x => x !== v) : [...S[k], v];
+  else S[k] = S[k] === v ? null : v;
+  if (k === "amt" && v === "無苔" && S.amt === "無苔"){ S.tcol = null; S.fuji = null; }
+  S._ex = false; renderAll();
+});
+el("zsReset").onclick = () => { S = zsBlank(); renderAll(); };
+el("zsExample").onclick = () => { S = Object.assign(zsBlank(), JSON.parse(JSON.stringify(D.EXAMPLE)), {_ex:true}); renderAll(); };
+
+/* ===== 判定（計算は手元版と同じ） ===== */
+function judge(){
+  const score = {}, why = {}, fired = [];
+  const add = (obj, x) => { for (const [id, w] of Object.entries(obj)){ score[id] = (score[id] || 0) + w; (why[id] = why[id] || []).push(x); } };
+  for (const [t, obj, x] of R) if (t()){ add(obj, x); fired.push(x); }
+  const combos = COMBOS.filter(c => c.t());
+  for (const c of combos) add(c.add, Object.assign({}, c.x, {t: c.nm + "：" + c.x.t}));
+  const ranked = Object.entries(score).sort((a, b) => b[1] - a[1]);
+  return {score, why, ranked, combos, fired};
+}
+function selected(){
+  const out = [];
+  for (const g of GROUPS){ if (g.sec) continue; const v = S[g.k]; if (Array.isArray(v)) out.push(...v); else if (v) out.push(v + (g.k === "tcol" ? "苔" : g.k === "color" ? "舌" : "")); }
+  return out;
+}
+function hakko(){
+  const hot = RED() || YEL() || is("marks","芒刺","紅点") || is("local","舌尖紅") || (is("color","紫") && DRY());
+  const cold = is("color","淡白","青","淡紫") || is("jun","滑");
+  const kn = hot && cold ? "錯雑？" : hot ? "熱" : cold ? "寒" : "—";
+  const jit = is("tex","老") || is("amt","厚") || is("fuji","膩","粘膩","垢膩","腐") || is("size","腫脹") || is("act","強硬");
+  const kyo = is("tex","嫩") || is("size","痩薄") || FEW() || is("haku","花剥","地図") || is("act","痿軟") || is("shin","無神");
+  const kj = jit && kyo ? "虚実挟雑" : jit ? "実" : kyo ? "虚" : "—";
+  const ib = is("amt","薄") ? "浅（表）" : is("amt","厚") ? "深（裏）" : FEW() ? "正気損傷" : "—";
+  const tsu = is("jun","滑") ? "過剰" : DRY() ? "不足" : is("jun","潤") ? "適度" : "—";
+  return {kn, kj, ib, tsu};
+}
+function renderResult(){
+  const out = el("zsResult");
+  const {why, ranked, combos, fired} = judge(); const sel = selected();
+  if (!sel.length){ out.innerHTML = `<div class="zs-panel zs-muted">上の所見をタップすると、病態の候補が出ます。たとえば「淡白」「胖大」「歯痕」「滑」で、冷えと水の停滞が上がります。</div>`; return; }
+  const hk = hakko();
+  let h = `<h2>判定</h2><div class="zs-panel" style="display:grid;gap:10px"><div class="zs-summary">${sel.map(p => `<span class="zs-tag r">${esc(p)}</span>`).join("")}</div>
+  <div class="zs-hakko4"><div class="zs-hk"><div class="t">寒熱</div><div class="v">${hk.kn}</div></div><div class="zs-hk"><div class="t">虚実</div><div class="v${hk.kj.length > 2 ? " sm" : ""}">${hk.kj}</div></div><div class="zs-hk"><div class="t">病位</div><div class="v sm">${hk.ib}</div></div><div class="zs-hk"><div class="t">津液</div><div class="v">${hk.tsu}</div></div></div></div>`;
+  for (const x of fired) if (ALERT_IDS.includes(x.id)) h += `<div class="zs-alert">${esc(x.t)}</div>`;
+  if (combos.length){
+    h += `<h2>舌質と舌苔の組み合わせ</h2>`;
+    for (const c of combos) h += `<div class="zs-combo"><div class="nm">${esc(c.nm)}</div><p style="margin:4px 0">${esc(c.x.t)}</p><div class="zs-tags">${tagsHTML(c.x)}</div></div>`;
+  }
+  if (ranked.length){
+    const max = ranked[0][1];
+    h += `<h2>考えられる病態</h2><div class="zs-cand">`;
+    ranked.slice(0, 6).forEach(([id, sc], i) => {
+      const s = SYN[id];
+      h += `<div class="zs-c ${i === 0 ? "top" : ""}"><div class="hd"><span class="nm">${esc(s.n)}</span><span class="sc">${sc}点</span></div>
+      <div class="zs-bar"><i style="width:${Math.round(sc / max * 100)}%"></i></div>
+      <ul class="zs-why">${why[id].map(x => `<li>${esc(x.t)}<div class="zs-tags">${tagsHTML(x)}</div></li>`).join("")}</ul>
+      <div class="zs-rx"><b>${esc(s.rx)}</b>　${rxHTML(s.f)}<span class="ext">参考処方・書籍外</span></div></div>`;
+    });
+    h += `</div>`;
+    const miss = []; if (!S.color) miss.push("舌色"); if (!S.amt) miss.push("苔の厚薄"); if (!S.tcol && S.amt !== "無苔") miss.push("苔色"); if (!S.jun) miss.push("潤燥");
+    if (miss.length) h += `<p class="zs-muted">まだ選んでいない基本所見：${miss.join("、")}。加えると候補が絞れます。</p>`;
+  }
+  h += `<p class="zs-muted">舌だけからの候補です。最終判断は脈・問診など、ほかの診察と合わせて行ってください。</p>`;
+  out.innerHTML = h;
+}
+
+/* ===== 模式図と横の要約 ===== */
+function drawTongue(){
+  el("zsSvg").innerHTML = zsTongueSVG(S);
+  const parts = [["舌質", [S.color && S.color + "舌", S.tex, S.size, ...S.marks, ...S.local, S.act, S.shin].filter(Boolean).join("・") || "—"],
+                 ["舌苔", [S.amt, S.tcol && S.tcol + "苔", S.jun, S.fuji, S.dist, S.haku, S.kon].filter(Boolean).join("・") || "—"]];
+  el("zsSide").innerHTML = parts.map(([a, b]) => `<div><span class="k">${a}</span><span>${esc(b)}</span></div>`).join("");
+}
+
+/* ===== カルテ用コピー（クリップボードへ。保存はしない） ===== */
+function chartText(){
+  const {ranked, combos} = judge(); const hk = hakko();
+  const q = [S.color && S.color + "舌", S.tex, S.size, ...S.marks, ...S.local, S.act].filter(Boolean).join("・") || "—";
+  const t = [S.amt, S.tcol && S.tcol + "苔", S.jun, S.fuji, S.dist, S.haku, S.kon].filter(Boolean).join("・") || "—";
+  let s = `舌：${q}／苔：${t}`;
+  if (combos.length) s += `｜${combos.map(c => c.nm).join("・")}`;
+  s += `｜寒熱:${hk.kn} 虚実:${hk.kj}`;
+  if (ranked.length) s += `｜候補：${ranked.slice(0, 3).map(([id]) => SYN[id].n.replace(/（.*?）/, "")).join("、")}`;
+  return s;
+}
+function toast(m){ const t = el("zsToast"); t.textContent = m; t.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(() => t.hidden = true, 1800); }
+el("zsCopy").onclick = () => {
+  const text = chartText();
+  const fb = () => { let ta = el("zsCopytxt"); if (!ta){ ta = document.createElement("textarea"); ta.id = "zsCopytxt"; ta.rows = 3; el("zsResult").prepend(ta); } ta.value = text; ta.focus(); ta.select(); toast("選択しました。長押しでコピーしてください"); };
+  try { navigator.clipboard.writeText(text).then(() => toast("コピーしました"), fb); } catch (e){ fb(); }
+};
+
+/* ===== 病態と処方 ===== */
+el("zsByotai").innerHTML = Object.keys(SYN).map(id => {
+  const s = SYN[id], c = typeof BYOTAI !== "undefined" ? BYOTAI[id] : null;
+  const tag = c === s ? "脈診と共通" : (c && c.f === s.f ? "参考処方は脈診と共通" : "");
+  return `<div class="zs-c"><div class="hd"><span class="nm">${esc(s.n)}</span>${tag ? `<span class="zs-tag">${tag}</span>` : ""}</div>` +
+    `<div class="zs-rx">${s.rx ? `<b>${esc(s.rx)}</b>　` : ""}${s.f ? rxHTML(s.f) : ""}<span class="ext">参考処方・書籍外</span></div></div>`;
 }).join("");
+
+function renderAll(){ renderInputs(); drawTongue(); renderResult(); }
+renderAll();
 
 subtabModule("zesshin", {
   title: "舌診ナビ",
@@ -4733,7 +5041,8 @@ subtabModule("zesshin", {
    - 手元版との違い：病態の「鑑別」の文（書籍由来）は持たない。治法・参考処方（アプリ側の補足・書籍外。2026-10-30 院長確認）は、手元版だけの語句（安全装置）を含まない文だけを持つ。翻刻に根拠のない相兼脈（弦滑数脈）は入れない。
      至数の小さな字は「一息○至」、部位は臓腑の割り当てを持たない（myaku28-draft.md に無いため）。
    - 「要確認」は myaku28-draft.md のまま残している（画面では札になる）。
-   - 病態のうち舌診と ID・名前・治法・参考処方がすべて同じもの（kiketsu）は modules/common/byotai.js の BYOTAI を参照する（2026-11-18）。 */
+   - 病態のうち舌診と ID・名前・治法・参考処方がすべて同じもの（kiketsu）は modules/common/byotai.js の BYOTAI を参照する（2026-11-18）。
+     瘀血（oketsu）は参考処方だけ BYOTAI.oketsu.f を参照する（前置きは「実（気滞・寒凝）／虚（気虚・陽虚）」。旧「有力／無力」の読み替え）。 */
 var MYAKU_DATA = (function(){
 const PULSES = [{"yy":"陽","g":"古典に記載なし（陽）","p":"浮","f":"指を軽くのせると触れ、押すと力が足りない。肉の上を行く浅さ","j":"風熱・表実（有力）","k":"血虚・表虚（無力）","n":"表の病。遅を兼ねれば風、数は熱、緊は寒。秋・肺の脈。長患いに出れば警戒","src":"『瀕湖脈学』浮脈（維基文庫）"},
  {"yy":"陰","g":"古典に記載なし（陰）","p":"沈","f":"強く押して筋・骨のあたりでようやく触れる","j":"積・寒（有力。原文「有力表實」は「裏實」か　要確認）","k":"虚・気の病（無力。原文「無力表虛」は「裏虛」か　要確認）","n":"裏・陰経の病、水がたまる病。冬・腎の脈。女性の寸・男性の尺の沈は正常","src":"『瀕湖脈学』沉脈（維基文庫）"},
@@ -4812,7 +5121,7 @@ const SYN = {"hyo":{"n":"表証（外感）","rx":"解表","f":"葛根湯・桂�
  "shokutai":{"n":"食滞（宿食）","rx":"消食導滞","f":"平胃散"},
  "kitai":{"n":"気滞・肝鬱","rx":"疏肝理気","f":"四逆散・加味逍遙散・抑肝散・半夏厚朴湯"},
  "kanka":{"n":"肝鬱化火・肝胆湿熱・肝陽","rx":"清肝瀉火・清熱利湿・平肝","f":"竜胆瀉肝湯・加味逍遙散・釣藤散（肝陽）"},
- "oketsu":{"n":"瘀血（血瘀）","rx":"活血化瘀","f":"有力：桂枝茯苓丸・桃核承気湯・通導散／無力：当帰芍薬散・温経湯（補気温陽を併用）"},
+ "oketsu":{"n":"瘀血（血瘀）","rx":"活血化瘀","f":BYOTAI.oketsu.f},
  "tsu":{"n":"痛証・驚（邪閉）","rx":"止痛・理気（原因の鑑別が先）","f":"芍薬甘草湯（急性の攣急痛）など"},
  "kiki":{"n":"危急（亡陽・陰竭・虚脱）","rx":"漢方より先にバイタル・心電図・循環を評価","f":"—"}};
 const R = {"浮":{"y":{"hyo":3},"n":{"inkyo":2,"kikyo":1},"u":{"hyo":2,"inkyo":1}},"沈":{"y":{"rijitsu":3},"n":{"youkyo":2,"kikyo":2},"u":{"rijitsu":1,"youkyo":1,"kikyo":1}},"伏":{"y":{"tsu":2,"rijitsu":1},"n":{"kiki":3},"u":{"tsu":1,"kiki":2}},"遅":{"y":{"jitsukan":3,"jitsunetsu":1},"n":{"youkyo":3},"u":{"youkyo":2,"jitsukan":1}},"緩":{"y":{"shitsu":2},"n":{"hikyo":3},"u":{"shitsu":1,"hikyo":1}},"数":{"y":{"jitsunetsu":3},"n":{"inkyo":2,"youkyo":1},"u":{"jitsunetsu":2,"inkyo":1}},"疾":{"y":{"jitsunetsu":2,"kiki":1},"n":{"kiki":3},"u":{"kiki":2,"jitsunetsu":1}},"細":{"y":{"shitsu":2},"n":{"kiketsu":3,"kekkyo":1},"u":{"kiketsu":2,"shitsu":1}},"大":{"y":{"jitsunetsu":2},"n":{"inkyo":2},"u":{"jitsunetsu":1,"inkyo":1}},"洪":{"y":{"jitsunetsu":3},"n":{"inkyo":3},"u":{"jitsunetsu":2,"inkyo":1}},"弦":{"y":{"kitai":3,"tsu":1,"tan":1},"n":{"kekkyo":1,"hikyo":1,"kitai":1},"u":{"kitai":2,"tsu":1,"tan":1}},"緊":{"y":{"jitsukan":3,"tsu":2,"shokutai":1}},"長":{"y":{"kanka":3}},"短":{"y":{"kitai":2},"n":{"kikyo":3},"u":{"kikyo":1,"kitai":1}},"滑":{"y":{"tan":3,"shokutai":2,"jitsunetsu":1},"n":{},"u":{"tan":2,"shokutai":1}},"渋":{"y":{"oketsu":3,"kitai":2,"tan":1,"shokutai":1},"n":{"seiketsu":2,"kekkyo":2,"oketsu":1},"u":{"oketsu":2,"kekkyo":1,"kitai":1}},"促":{"y":{"jitsunetsu":2,"oketsu":2,"kitai":1,"tan":1,"shokutai":1},"n":{"kiki":3},"u":{"jitsunetsu":1,"oketsu":1,"tan":1}},"結":{"y":{"tan":2,"oketsu":2,"jitsukan":1,"kitai":1},"n":{"youkyo":3},"u":{"youkyo":1,"oketsu":1,"tan":1}},"代":{"y":{"tsu":2},"n":{"kiki":2,"kikyo":2},"u":{"tsu":1,"kikyo":1}},"濡":{"y":{"shitsu":2,"seiketsu":2,"kiketsu":1}},"弱":{"y":{"kiketsu":3,"shitsu":1}},"散":{"y":{"kiki":4}},"微":{"y":{"kiki":3,"youkyo":3}},"芤":{"y":{"seiketsu":3,"jitsunetsu":1}},"革":{"y":{"seiketsu":4}},"動":{"y":{"tsu":3}},"牢":{"y":{"jitsukan":2,"oketsu":3}}};
@@ -4868,7 +5177,8 @@ var SUBS = ["judge", "list", "kaisetsu"];
 /* 原典に無い方剤（エキス剤なし／一般用。院長決定）。リンクにせず小札を付ける（手元版と同じ） */
 var NO_EXT = ["参苓白朮散", "銀翹散"];
 function rxHTML(f){
-  var h = linkify(f);
+  /* 参考処方の前置き「有力：／無力：」は共通の「実（気滞・寒凝）：／虚（気虚・陽虚）：」に読み替えて表示（common/byotai.js） */
+  var h = linkify(byotaiYomikae(f));
   NO_EXT.forEach(function(n){ h = h.split(n).join(n + '<span class="unreg">エキス剤なし／一般用</span>'); });
   return h;
 }

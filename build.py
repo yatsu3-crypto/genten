@@ -261,30 +261,63 @@ def local_only_phrases():
     return sorted(x for x in found if x not in body and x not in LOCAL_ONLY_EXCLUDE)
 
 
-SYN_ENTRY = r'(?<!\w)"?%s"?:\{"?n"?:"([^"\\\n]*)","?rx"?:"([^"\\\n]*)","?f"?:"([^"\\\n]*)"'
+SYN_KEYVAL = r'"?(n|rx|f)"?:(?:"([^"\\\n]*)"|(BYOTAI\.\w+\.\w+))'
+
+
+def byotai_tables():
+    """byotai.js から、共通の病態 {id: {項目: 文}} と、前置きの読み替え [(元, 先)] を読む。"""
+    src = read(BYOTAI_JS)
+    blk = re.search(r"var BYOTAI = \{(.*?)\n\};", src, re.S)
+    shared = {}
+    for m in re.finditer(r"(\w+):\{([^{}]*)\}", blk.group(1) if blk else ""):
+        shared[m.group(1)] = {k: v for k, v, _ in re.findall(SYN_KEYVAL, m.group(2))}
+    yb = re.search(r"var BYOTAI_YOMIKAE = \[(.*?)\n\];", src, re.S)
+    yomikae = re.findall(r'\["([^"]+)", "([^"]+)"\]', yb.group(1)) if yb else []
+    return shared, yomikae
+
+
+def byotai_yomikae(s, yomikae):
+    """byotai.js の byotaiYomikae と同じ読み替え（先頭か「／」の直後の前置きだけ）。"""
+    for a, b_ in yomikae:
+        s = s.replace("／" + a, "／" + b_)
+        if s.startswith(a):
+            s = b_ + s[len(a):]
+    return s
 
 
 def check_byotai():
     """脈診・舌診で共通の病態（modules/common/byotai.js の BYOTAI）が、各モジュールの data.js に文字で書かれていたら同じかを確かめる。
+    共通なのが一部の項目だけのもの（oketsu は参考処方 f だけ）は、その項目だけを見る。文字で書かれた f は前置きを読み替えてから比べる
+    （脈診「有力：／無力：」・舌診「実：／虚寒：」→「実（気滞・寒凝）：／虚（気虚・陽虚）：」。2026-11-18 院長決定）。
     違っていたら止める（共通の病態は byotai.js だけを直す）。"""
-    shared = {m.group(1): m.groups()[1:] for m in
-              re.finditer(r'(\w+):\{n:"([^"\\\n]*)",rx:"([^"\\\n]*)",f:"([^"\\\n]*)"\}', read(BYOTAI_JS))}
+    shared, yomikae = byotai_tables()
     if not shared:
         fail("modules/common/byotai.js に共通の病態がありません。")
     refs, bad = set(), []
     for p in sorted(MODULES.glob("*/data.js")) + sorted(MODULES_LOCAL.glob("*/data.js")):
         src = read(p)
+        where = "%s/%s" % (p.parent.parent.name, p.parent.name)
         for blk in re.finditer(r"const SYN = \{.*?\n\};", src, re.S):
             for sid, vals in shared.items():
-                if re.search(r'"?%s"?:BYOTAI\.%s\b' % (sid, sid), blk.group(0)):
-                    refs.add("%s/%s" % (p.parent.parent.name, p.parent.name))
-                m = re.search(SYN_ENTRY % sid, blk.group(0))
-                if m and m.groups() != vals:
-                    bad.append("%s（%s）" % (p.relative_to(ROOT), sid))
+                b = blk.group(0)
+                if re.search(r'(?<!\w)"?%s"?:BYOTAI\.%s\b' % (sid, sid), b):
+                    refs.add(where)
+                    continue
+                m = re.search(r'(?<!\w)"?%s"?:\{([^{}]*)\}' % sid, b)
+                if not m:
+                    continue
+                got = {k: (v, ref) for k, v, ref in re.findall(SYN_KEYVAL, m.group(1))}
+                for key, want in vals.items():
+                    v, ref = got.get(key, ("", ""))
+                    if ref == "BYOTAI.%s.%s" % (sid, key):
+                        refs.add(where)
+                    elif byotai_yomikae(v, yomikae) != want:
+                        bad.append("%s（%s.%s）" % (p.relative_to(ROOT), sid, key))
     if bad:
         fail("共通の病態（byotai.js）と食い違う病態があります：%s。" % "、".join(bad))
-    print("共通の病態：%d 件（%s）。参照 %s。食い違いなし"
-          % (len(shared), "・".join(sorted(shared)), "・".join(sorted(refs)) or "なし"))
+    print("共通の病態：%d 件（%s）。参照 %s。読み替え %d 組。食い違いなし"
+          % (len(shared), "・".join("%s（%s）" % (k, "・".join(v)) for k, v in sorted(shared.items())),
+             "・".join(sorted(refs)) or "なし", len(yomikae)))
 
 
 def check_public(text):

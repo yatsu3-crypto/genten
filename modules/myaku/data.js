@@ -8,7 +8,8 @@
    - 手元版との違い：病態の「鑑別」の文（書籍由来）は持たない。治法・参考処方（アプリ側の補足・書籍外。2026-10-30 院長確認）は、手元版だけの語句（安全装置）を含まない文だけを持つ。翻刻に根拠のない相兼脈（弦滑数脈）は入れない。
      至数の小さな字は「一息○至」、部位は臓腑の割り当てを持たない（myaku28-draft.md に無いため）。
    - 「要確認」は myaku28-draft.md のまま残している（画面では札になる）。
-   - 病態のうち舌診と ID・名前・治法・参考処方がすべて同じもの（kiketsu）は modules/common/byotai.js の BYOTAI を参照する（2026-11-18）。 */
+   - 病態のうち舌診と ID・名前・治法・参考処方がすべて同じもの（kiketsu）は modules/common/byotai.js の BYOTAI を参照する（2026-11-18）。
+     瘀血（oketsu）は参考処方だけ BYOTAI.oketsu.f を参照する（前置きは「実（気滞・寒凝）／虚（気虚・陽虚）」。旧「有力／無力」の読み替え）。 */
 var MYAKU_DATA = (function(){
 const PULSES = [{"yy":"陽","g":"古典に記載なし（陽）","p":"浮","f":"指を軽くのせると触れ、押すと力が足りない。肉の上を行く浅さ","j":"風熱・表実（有力）","k":"血虚・表虚（無力）","n":"表の病。遅を兼ねれば風、数は熱、緊は寒。秋・肺の脈。長患いに出れば警戒","src":"『瀕湖脈学』浮脈（維基文庫）"},
  {"yy":"陰","g":"古典に記載なし（陰）","p":"沈","f":"強く押して筋・骨のあたりでようやく触れる","j":"積・寒（有力。原文「有力表實」は「裏實」か　要確認）","k":"虚・気の病（無力。原文「無力表虛」は「裏虛」か　要確認）","n":"裏・陰経の病、水がたまる病。冬・腎の脈。女性の寸・男性の尺の沈は正常","src":"『瀕湖脈学』沉脈（維基文庫）"},
@@ -87,7 +88,7 @@ const SYN = {"hyo":{"n":"表証（外感）","rx":"解表","f":"葛根湯・桂�
  "shokutai":{"n":"食滞（宿食）","rx":"消食導滞","f":"平胃散"},
  "kitai":{"n":"気滞・肝鬱","rx":"疏肝理気","f":"四逆散・加味逍遙散・抑肝散・半夏厚朴湯"},
  "kanka":{"n":"肝鬱化火・肝胆湿熱・肝陽","rx":"清肝瀉火・清熱利湿・平肝","f":"竜胆瀉肝湯・加味逍遙散・釣藤散（肝陽）"},
- "oketsu":{"n":"瘀血（血瘀）","rx":"活血化瘀","f":"有力：桂枝茯苓丸・桃核承気湯・通導散／無力：当帰芍薬散・温経湯（補気温陽を併用）"},
+ "oketsu":{"n":"瘀血（血瘀）","rx":"活血化瘀","f":BYOTAI.oketsu.f},
  "tsu":{"n":"痛証・驚（邪閉）","rx":"止痛・理気（原因の鑑別が先）","f":"芍薬甘草湯（急性の攣急痛）など"},
  "kiki":{"n":"危急（亡陽・陰竭・虚脱）","rx":"漢方より先にバイタル・心電図・循環を評価","f":"—"}};
 const R = {"浮":{"y":{"hyo":3},"n":{"inkyo":2,"kikyo":1},"u":{"hyo":2,"inkyo":1}},"沈":{"y":{"rijitsu":3},"n":{"youkyo":2,"kikyo":2},"u":{"rijitsu":1,"youkyo":1,"kikyo":1}},"伏":{"y":{"tsu":2,"rijitsu":1},"n":{"kiki":3},"u":{"tsu":1,"kiki":2}},"遅":{"y":{"jitsukan":3,"jitsunetsu":1},"n":{"youkyo":3},"u":{"youkyo":2,"jitsukan":1}},"緩":{"y":{"shitsu":2},"n":{"hikyo":3},"u":{"shitsu":1,"hikyo":1}},"数":{"y":{"jitsunetsu":3},"n":{"inkyo":2,"youkyo":1},"u":{"jitsunetsu":2,"inkyo":1}},"疾":{"y":{"jitsunetsu":2,"kiki":1},"n":{"kiki":3},"u":{"kiki":2,"jitsunetsu":1}},"細":{"y":{"shitsu":2},"n":{"kiketsu":3,"kekkyo":1},"u":{"kiketsu":2,"shitsu":1}},"大":{"y":{"jitsunetsu":2},"n":{"inkyo":2},"u":{"jitsunetsu":1,"inkyo":1}},"洪":{"y":{"jitsunetsu":3},"n":{"inkyo":3},"u":{"jitsunetsu":2,"inkyo":1}},"弦":{"y":{"kitai":3,"tsu":1,"tan":1},"n":{"kekkyo":1,"hikyo":1,"kitai":1},"u":{"kitai":2,"tsu":1,"tan":1}},"緊":{"y":{"jitsukan":3,"tsu":2,"shokutai":1}},"長":{"y":{"kanka":3}},"短":{"y":{"kitai":2},"n":{"kikyo":3},"u":{"kikyo":1,"kitai":1}},"滑":{"y":{"tan":3,"shokutai":2,"jitsunetsu":1},"n":{},"u":{"tan":2,"shokutai":1}},"渋":{"y":{"oketsu":3,"kitai":2,"tan":1,"shokutai":1},"n":{"seiketsu":2,"kekkyo":2,"oketsu":1},"u":{"oketsu":2,"kekkyo":1,"kitai":1}},"促":{"y":{"jitsunetsu":2,"oketsu":2,"kitai":1,"tan":1,"shokutai":1},"n":{"kiki":3},"u":{"jitsunetsu":1,"oketsu":1,"tan":1}},"結":{"y":{"tan":2,"oketsu":2,"jitsukan":1,"kitai":1},"n":{"youkyo":3},"u":{"youkyo":1,"oketsu":1,"tan":1}},"代":{"y":{"tsu":2},"n":{"kiki":2,"kikyo":2},"u":{"tsu":1,"kikyo":1}},"濡":{"y":{"shitsu":2,"seiketsu":2,"kiketsu":1}},"弱":{"y":{"kiketsu":3,"shitsu":1}},"散":{"y":{"kiki":4}},"微":{"y":{"kiki":3,"youkyo":3}},"芤":{"y":{"seiketsu":3,"jitsunetsu":1}},"革":{"y":{"seiketsu":4}},"動":{"y":{"tsu":3}},"牢":{"y":{"jitsukan":2,"oketsu":3}}};

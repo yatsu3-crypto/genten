@@ -11,12 +11,13 @@
 | `entries/<方剤名>.md` | 方剤ごとのデータ。**1方剤＝1ファイル** | リポジトリには入る（下の注意） |
 | `entries/_template.md` | 新しい方剤を足すときの雛形。`_` で始まるファイルは build で読まない | 同上 |
 | `template.html` | 外枠（header・下部タブ5つ・表示の明るさの切替）。`__MODULES_CSS__` `__MODULES_HEAD__` `__MODULES_HTML__` `__MODULES_JS__` `__GENTEN_DATA__` の置き場所に build が中身を入れる | 同上 |
-| `modules/common/` | 共通部品：`store.js`（データ・保存・表示の明るさ）、`byotai.js`（脈診・舌診で ID・名前・治法・参考処方がすべて同じ病態 `BYOTAI`。いまは気血両虚だけ。build の `check_byotai` が各 data.js との食い違いを見張る。残り13件の統合案は `sources/koten/byotai-merge.md`。院長が選ぶまで両モジュールのデータは今のまま）、`linkify.js`（方剤名→原典へのリンク）、`subtabs.js`（ヘッダー内のサブタブ）、`router.js`（ハッシュの切替。最後に入る）、`base.css`・`dark.css` | 同上 |
+| `modules/common/` | 共通部品：`store.js`（データ・保存・表示の明るさ）、`byotai.js`（脈診・舌診で ID・名前・治法・参考処方がすべて同じ病態 `BYOTAI`。気血両虚 kiketsu は全項目、瘀血 oketsu は参考処方 f だけ（前置き「実（気滞・寒凝）／虚（気虚・陽虚）」。脈診の「有力／無力」・舌診の「実／虚寒」は `byotaiYomikae()` で読み替えて表示。2026-11-18 院長決定）。build の `check_byotai` が各 data.js との食い違いを、読み替えたうえで見張る。残り13件の統合案は `sources/koten/byotai-merge.md`。院長が選ぶまで両モジュールのデータは今のまま）、`linkify.js`（方剤名→原典へのリンク）、`subtabs.js`（ヘッダー内のサブタブ）、`router.js`（ハッシュの切替。最後に入る）、`base.css`・`dark.css` | 同上 |
 | `modules/genten/` | 原典タブ（一覧・詳細） | 同上 |
 | `modules/shou/` | 証ナビタブ。`data.js` は17テーマの所見・判定・方剤詳細・患者説明（院長の自作）と注意文（PMDA 添付文書に合わせたもの。出典の確かめは `sources/shou-citations.md`） | 同上 |
 | `modules/fuku/` | 副作用タブ（生薬別・併用チェック・甘草リスク・経過観察）。出典の確かめは `sources/fukusayou-citations.md` | 同上 |
 | `modules/myaku/` | 脈診タブの**公開版**（2026-10-30 から）：判定・二十八脈・各脈の解説。`data.js` の文は院長確認済みの `sources/koten/myaku28-draft.md`（古典の翻刻から書き直したもの）からだけ取る。判定の仕組み（重み）は手元版と同じ。治法・参考処方はアプリ側の補足（書籍外。2026-10-30 院長確認）で、病態名とあわせて全件出す（「参考処方・書籍外」の札つき。経過は `sources/koten/myaku-hidden.md`）。書籍の表は入れない。翻刻に根拠のない相兼脈（弦滑数）は入れない | 同上 |
-| `modules/zesshin/` | 舌診タブの**公開版**（2026-11-18 から）：「判定は手元版のみ」の案内と舌の模式図（`tongue.js`）、病態ごとの治法・参考処方の一覧（「参考処方・書籍外」の札。方剤名は原典へのリンク）。`data.js` の病態は旧 舌診ナビ（`sources/zesshin-iphone.html`）の SYN をそのまま（アプリ側の補足・書籍外）。判定ルール・総合判断・所見一覧・舌診の要点（書籍由来）は入れない。書き直しの下書きは `sources/koten/zesshin-draft.md`（未反映）、経過は `sources/koten/zesshin-hidden.md` | 同上 |
+| `modules/zesshin/` | 舌診タブの**公開版**（2026-11-18 から）：判定（所見の入力・模式図 `tongue.js`・寒熱／虚実／病位／津液・舌質と舌苔の組み合わせ・病態の候補）と、病態ごとの治法・参考処方の一覧。判定の仕組み（条件と重み）は手元版と同じ。**判定の文は `sources/koten/zesshin-draft.md` の書き直し**（古典の翻刻に根拠のあるものは出典の札、ないものは札「中医診断学の一般的知識（院長確認待ち）」、古典の読みが違うものは出典つきの注記）。字や範囲を確かめていない「要確認」の9項目は入れない。`data.js` は `zesshin_public.py` が作る（手で直さない）。病態は旧 舌診ナビ（`sources/zesshin-iphone.html`）の SYN をそのまま（アプリ側の補足・書籍外。「参考処方・書籍外」の札、方剤名は原典へのリンク）。経過は `sources/koten/zesshin-hidden.md` | 同上 |
+| `zesshin_public.py` | 公開版の舌診データ `modules/zesshin/data.js` を、手元版の判定の仕組み（`modules-local/zesshin/data.js`）と書き直しの文（`sources/koten/zesshin-draft.md` の 4.）から作る。書き出す前に、安全装置の語句一覧・`DRAFT_MEMO_WORDS`・手元版の書籍由来の文（8字以上の一致）と照らし、掛かったら止まる。院長が文を確認して出典欄を「院長確認」に変えたら、これを実行してから build する | リポジトリに入る |
 | `modules-local/` | 手元版だけに入るモジュール。`modules-local/myaku/`（脈診の書籍版。書籍の表を含む）と `modules-local/zesshin/`（舌診の書籍版：判定ルール R・総合判断 COMBOS（p.53–55）・所見一覧 ITEMS・注意の札・舌診の要点）。手元版ではこちらが `modules/<名前>/` の代わりに入る | **非公開**（`.gitignore` 済み。コミットしない） |
 | `build.py` | `entries/*.md`（と `private/*.md`）を読み、モジュールを組み立てて `genten.html` と `genten-local.html` を出力する | リポジトリに入る |
 | `formulas.py` | build が使う共通の方剤データ（構成・量・生薬の寄せ方・方剤名の表記ゆれ）と、`data/ekisu.tsv` の検査。結果は `sources/pmda-check.md`（社員に渡す PMDA 確認リスト）にも出る | 同上 |
@@ -49,8 +50,13 @@
   添付文書に無い飲み方の工夫などは「臨床上の工夫（分類：院長）」の札を付けて、本文とは別の行にする。
 - **書籍の表を転記したもの（脈診の書籍版の表など）は `modules-local/` にだけ置く。** `modules/` に入れると公開される。
   公開版の脈診の文は `sources/koten/myaku28-draft.md` から取る（書籍の表から写さない）。
-  舌診の判定ルール・総合判断・所見一覧・舌診の要点も書籍由来なので `modules-local/zesshin/` にだけ置く。公開版に出すのは、
-  `sources/koten/zesshin-draft.md`（古典の翻刻からの書き直し）を院長が確認してから。
+  舌診の書籍由来の判定ルール R・総合判断 COMBOS・所見一覧 ITEMS の文、ページ番号つきの説明、舌診の要点は `modules-local/zesshin/` にだけ置く。
+  公開版の舌診の判定の文は `sources/koten/zesshin-draft.md` の書き直しから `zesshin_public.py` で作る（2026-11-18 院長決定）。
+  - 古典に根拠のある文には出典の札（『書名』篇）を付ける。古典に根拠のない文（一般的知識で書いた・補った59項目）には
+    札「中医診断学の一般的知識（院長確認待ち）」を付けたまま公開してよい。院長が確認したものから、下書きの出典欄を「院長確認」に変え、`zesshin_public.py` を実行する。
+  - 古典の読みと今の読みが違うもの（歯痕・嫩紅・緑苔など9件）は、本文は今の読み（現代の中医診断学）、古典の読みは出典つきの注記にする。
+  - 下書きの「要確認」の列に書いてある項目は公開版に入れない。
+  - 札の「院長確認待ち」は意図して公開する語。`DRAFT_MEMO_WORDS` の「判断待ち」とは別の語で掛からないので、`build.py` での除外はしていない（2026-11-18 確認）。
 
 ## 公開版の安全装置
 

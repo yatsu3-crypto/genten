@@ -74,6 +74,13 @@
 .zs-rx a.fx{display:inline-block;padding:2px 0}
 .zs-rx .unreg{white-space:nowrap}
 .zs-rx .ext{font-size:10.5px;color:var(--sumi2);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:4px;white-space:nowrap}
+/* 出典・一般的知識の札、古典の読みの注記 */
+.zs-tags{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 4px}
+.zs-src,.zs-gen{font-size:10.5px;font-weight:700;border-radius:4px;padding:0 5px;line-height:1.7}
+.zs-src{color:var(--matsu);background:var(--zs-matsu-bg)}
+.zs-gen{color:var(--kin-d);background:var(--zs-kin-bg)}
+.zs-note{display:block;width:100%;font-size:11.5px;color:var(--sumi2);border-left:2px solid var(--line);padding-left:6px;margin-top:2px}
+.zs-combo .zs-tags{margin-top:4px}
 .zs-combo{background:var(--zs-kin-bg);border-radius:10px;padding:10px 12px}
 .zs-combo .nm{font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;font-weight:700;font-size:17px;color:var(--kin-d)}
 .zs-combo dl{margin:4px 0 0;font-size:13.5px}

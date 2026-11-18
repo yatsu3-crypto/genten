@@ -18,7 +18,8 @@ var SUBS = ["judge", "list", "kaisetsu"];
 /* 原典に無い方剤（エキス剤なし／一般用。院長決定）。リンクにせず小札を付ける（手元版と同じ） */
 var NO_EXT = ["参苓白朮散", "銀翹散"];
 function rxHTML(f){
-  var h = linkify(f);
+  /* 参考処方の前置き「有力：／無力：」は共通の「実（気滞・寒凝）：／虚（気虚・陽虚）：」に読み替えて表示（common/byotai.js） */
+  var h = linkify(byotaiYomikae(f));
   NO_EXT.forEach(function(n){ h = h.split(n).join(n + '<span class="unreg">エキス剤なし／一般用</span>'); });
   return h;
 }
