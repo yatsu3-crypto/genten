@@ -944,6 +944,10 @@ function byotaiYomikae(f){
   });
   return s;
 }
+/* 舌診タブの表示だけ、虚の前置きを「虚（陽虚）」にする（2026-11-18 院長決定。共通データは「虚（気虚・陽虚）」のまま）。 */
+function byotaiZesshin(f){
+  return byotaiYomikae(f).split("虚（気虚・陽虚）：").join("虚（陽虚）：");
+}
 /* ===== 共通：方剤名 → 原典へのリンク =====
    linkify(text) … 文字列中の方剤名を最長一致で <a class="fx" href="#/genten/<id>"> に置き換えた HTML を返す（text はそのまま渡す。中でエスケープする）。
    名前の索引：entries の 名前・ファイル名・別名（「・」区切り）＋ DATA.nameIndex（表記ゆれ表。2日目に build が作る）。
@@ -4883,7 +4887,7 @@ var ALERT_IDS = ["R1", "R10", "R38", "R57", "R60", "R61", "R82"];
 })();
 
 function rxHTML(f){
-  var h = linkify(byotaiYomikae(f));
+  var h = linkify(byotaiZesshin(f));
   NO_EXT.forEach(function(n){ h = h.split(n).join(n + '<span class="unreg">エキス剤なし／一般用</span>'); });
   return h;
 }

@@ -24,3 +24,7 @@ function byotaiYomikae(f){
   });
   return s;
 }
+/* 舌診タブの表示だけ、虚の前置きを「虚（陽虚）」にする（2026-11-18 院長決定。共通データは「虚（気虚・陽虚）」のまま）。 */
+function byotaiZesshin(f){
+  return byotaiYomikae(f).split("虚（気虚・陽虚）：").join("虚（陽虚）：");
+}

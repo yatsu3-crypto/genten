@@ -20,7 +20,7 @@ var ALERT_IDS = ["R1", "R10", "R38", "R57", "R60", "R61", "R82"];
 })();
 
 function rxHTML(f){
-  var h = linkify(byotaiYomikae(f));
+  var h = linkify(byotaiZesshin(f));
   NO_EXT.forEach(function(n){ h = h.split(n).join(n + '<span class="unreg">エキス剤なし／一般用</span>'); });
   return h;
 }
