@@ -84,7 +84,7 @@ function renderList(){
 }
 
 /* 「‹ 戻る」の文言：ほかのタブから飛んできたときはそのタブ名、それ以外は一覧へ */
-var BACK_LABEL = {shou: "‹ 証ナビへ", myaku: "‹ 脈診へ", fuku: "‹ 副作用へ"};
+var BACK_LABEL = {shou: "‹ 証ナビへ", myaku: "‹ 脈診へ", fuku: "‹ 副作用へ", zesshin: "‹ 舌診へ"};
 function renderDetail(e){
   var h = '<button class="back" id="gback">' + (BACK_LABEL[ROUTER.prevMod()] || "‹ 一覧へ") + '</button>';
   h += '<div class="dhead"><h2>' + esc(e["名前"]) + '</h2>' +

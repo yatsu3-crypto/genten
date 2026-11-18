@@ -14,7 +14,7 @@
   - 共通部品 modules/common/ は決まった順で先に入れる（router.js だけは最後）。
 - 公開用で modules/<名前>/placeholder.html があれば、view.html の代わりにそれを入れる（脈診＝「手元版のみ」）。
 - 手元用で modules-local/<名前>/ があれば、そのモジュールは丸ごとそちらを使う（modules-local/ は .gitignore 済み）。
-- 安全装置（設計案 4-3）：手元版にしか無い語句（modules-local/*/data.js の文字列と、脈診の目印の語句）が
+- 安全装置（設計案 4-3）：手元版にしか無い語句（modules-local/*/data.js の文字列と、脈診・舌診の目印の語句）が
   公開用に1つでも入っていたら、どちらのファイルも書かずにエラーで止める。entries（原典の本文）にもある語句は数えない。
 
 共通の方剤データ（2日目。中身は formulas.py）:
@@ -44,15 +44,19 @@ EKISU = ROOT / "data" / "ekisu.tsv"
 PMDA_CHECK = ROOT / "sources" / "pmda-check.md"
 
 # 下部タブの順。template.html の .apptab と同じ並び
-MODULE_ORDER = ["genten", "shou", "myaku", "fuku"]
+MODULE_ORDER = ["genten", "shou", "zesshin", "myaku", "fuku"]
 COMMON_CSS = ["base.css", "dark.css"]
-COMMON_JS_FIRST = ["store.js", "linkify.js", "subtabs.js"]
+# byotai.js：脈診・舌診で共通の病態（BYOTAI）。各モジュールの data.js より先に入れる
+COMMON_JS_FIRST = ["store.js", "byotai.js", "linkify.js", "subtabs.js"]
+BYOTAI_JS = MODULES / "common" / "byotai.js"
 COMMON_JS_LAST = ["router.js"]
 SLOTS = ["__MODULES_CSS__", "__MODULES_HEAD__", "__MODULES_HTML__", "__MODULES_JS__", "__GENTEN_DATA__"]
 
 # 安全装置：公開用に入ってはいけない語句。modules-local/*/data.js の文字列（この字数以上・漢字かなを含む）を自動で拾い、目印の語句を足す
 LOCAL_ONLY_MIN = 10
-LOCAL_ONLY_FIXED = ["如盤走珠", "如軽刀刮竹", "葱管", "p.102", "p.104"]
+LOCAL_ONLY_FIXED = ["如盤走珠", "如軽刀刮竹", "葱管", "p.102", "p.104",
+                    # 舌診（2026-11-18）：総合判断のページ番号と、書籍版の舌診にしか無い語
+                    "p.53–55", "真退真化", "捨症従舌", "捨舌従症", "胃気暴絶"]
 # 安全装置から外す語句（語句単位）。古典の翻刻（sources/koten/）に同じ表現があるものだけを、
 # sources/koten/ に除外語一覧（ファイル・箇所）を記録したうえで足す。2026-10-30 公開版の脈診の組み込みでは除外なし。
 LOCAL_ONLY_EXCLUDE = []
@@ -206,7 +210,9 @@ def render(edition, entries, shared):
 def app_side_spans(src):
     """手元版 data.js のうち、語句一覧の元から外す文字列の位置（開始, 終了）の並び。
     2026-10-30 院長決定：病態（const SYN = {...}）の病態名 n・治療の方針 rx・参考処方 f はアプリ側の補足（書籍外）なので外す。
-    病態の鑑別 next と、ほかの部分（二十八脈の表・相兼脈・判定の項目名・部位・注意の札など）は今までどおり照合の対象。"""
+    病態の鑑別 next と、ほかの部分（二十八脈の表・相兼脈・判定の項目名・部位・注意の札など）は今までどおり照合の対象。
+    2026-11-18（舌診）：modules-local/zesshin/data.js の const SYN も同じ考え方で n・rx・f を外す（旧 舌診ナビで「書籍外」と注記のあるもの）。
+    判定ルール R・総合判断 COMBOS・一覧 ITEMS・注意の札・舌診の要点の文は照合の対象。"""
     spans = []
     for blk in re.finditer(r"const SYN = \{.*?\n\};", src, re.S):
         for m in re.finditer(r'\b(?:n|rx|f):"(?:[^"\\\n])*"', blk.group(0)):
@@ -214,21 +220,71 @@ def app_side_spans(src):
     return spans
 
 
+def js_strings(src):
+    """JS の文字列リテラル（"…"）を（開始位置, 中身）で順に返す。コメント・'…'・`…` は読み飛ばす。
+    前から順に読むので、短い文字列のあとで引用符の組がずれることがない（2026-11-18。以前の正規表現は、短い文字列の直後の
+    長い文字列を取りこぼすことがあった）。"""
+    i, n, out = 0, len(src), []
+    while i < n:
+        c = src[i]
+        if src.startswith("/*", i):
+            j = src.find("*/", i + 2)
+            i = n if j == -1 else j + 2
+        elif src.startswith("//", i):
+            j = src.find("\n", i)
+            i = n if j == -1 else j
+        elif c in "\"'`":
+            j = i + 1
+            while j < n and src[j] != c and not (c != "`" and src[j] == "\n"):
+                j += 2 if src[j] == "\\" else 1
+            if c == '"':
+                out.append((i, src[i + 1:j]))
+            i = j + 1
+        else:
+            i += 1
+    return out
+
+
 def local_only_phrases():
     """手元版にしか無い語句。modules-local/*/data.js の文字列リテラルと目印の語句から、entries の本文にも出てくるものを除いたもの。"""
     found = set(LOCAL_ONLY_FIXED)
-    pat = re.compile(r'"([^"\\\n]{%d,})"' % LOCAL_ONLY_MIN)
     kana_kanji = re.compile("[\u3040-\u30ff\u4e00-\u9fff]")
     for p in sorted(MODULES_LOCAL.glob("*/data.js")):
         src = read(p)
         skip = app_side_spans(src)
-        for m in pat.finditer(src):
-            if any(a <= m.start() < b for a, b in skip):
+        for start, s in js_strings(src):
+            if len(s) < LOCAL_ONLY_MIN or "\\" in s or any(a <= start < b for a, b in skip):
                 continue
-            if kana_kanji.search(m.group(1)):
-                found.add(m.group(1))
+            if kana_kanji.search(s):
+                found.add(s)
     body = "\n".join(p.read_text(encoding="utf-8") for p in md_files(ENTRIES))
     return sorted(x for x in found if x not in body and x not in LOCAL_ONLY_EXCLUDE)
+
+
+SYN_ENTRY = r'(?<!\w)"?%s"?:\{"?n"?:"([^"\\\n]*)","?rx"?:"([^"\\\n]*)","?f"?:"([^"\\\n]*)"'
+
+
+def check_byotai():
+    """脈診・舌診で共通の病態（modules/common/byotai.js の BYOTAI）が、各モジュールの data.js に文字で書かれていたら同じかを確かめる。
+    違っていたら止める（共通の病態は byotai.js だけを直す）。"""
+    shared = {m.group(1): m.groups()[1:] for m in
+              re.finditer(r'(\w+):\{n:"([^"\\\n]*)",rx:"([^"\\\n]*)",f:"([^"\\\n]*)"\}', read(BYOTAI_JS))}
+    if not shared:
+        fail("modules/common/byotai.js に共通の病態がありません。")
+    refs, bad = set(), []
+    for p in sorted(MODULES.glob("*/data.js")) + sorted(MODULES_LOCAL.glob("*/data.js")):
+        src = read(p)
+        for blk in re.finditer(r"const SYN = \{.*?\n\};", src, re.S):
+            for sid, vals in shared.items():
+                if re.search(r'"?%s"?:BYOTAI\.%s\b' % (sid, sid), blk.group(0)):
+                    refs.add("%s/%s" % (p.parent.parent.name, p.parent.name))
+                m = re.search(SYN_ENTRY % sid, blk.group(0))
+                if m and m.groups() != vals:
+                    bad.append("%s（%s）" % (p.relative_to(ROOT), sid))
+    if bad:
+        fail("共通の病態（byotai.js）と食い違う病態があります：%s。" % "、".join(bad))
+    print("共通の病態：%d 件（%s）。参照 %s。食い違いなし"
+          % (len(shared), "・".join(sorted(shared)), "・".join(sorted(refs)) or "なし"))
 
 
 def check_public(text):
@@ -253,6 +309,7 @@ def main():
         print("警告: entries/ に対応する方剤がない private/ のファイルは読みません: %s"
               % "、".join(n + ".md" for n in orphans), file=sys.stderr)
     shared = formula_data(entries)
+    check_byotai()
     # 原典タブの「構成」は ekisu.tsv（PMDA 添付文書）から作る（院長決定 2026-10-29）。手元版は private の構成表をこの後ろに足す
     for e in entries:
         text = fm.kousei_md(shared["formulas"][e["file"]])

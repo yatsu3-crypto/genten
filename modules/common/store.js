@@ -16,7 +16,7 @@ function norm(s){
 /* localStorage：キーは genten.<モジュール>.<項目>.v1。
    保存してよいのは画面の状態（タブ・表示の明るさ）だけ。所見・リスク因子・選んだ処方は保存しない（院長決定 Q7）。
    保存できない環境（プライベートブラウズ等）では黙って何もしない。 */
-var STORE_ALLOWED = ["common.theme", "common.tab", "genten.tab", "shou.tab", "shou.topic", "myaku.tab", "fuku.tab"];
+var STORE_ALLOWED = ["common.theme", "common.tab", "genten.tab", "shou.tab", "shou.topic", "myaku.tab", "zesshin.tab", "fuku.tab"];
 var store = {
   key: function(mod, item){ return "genten." + mod + "." + item + ".v1"; },
   get: function(mod, item){

@@ -1,11 +1,11 @@
 /* ===== 共通：ルーター（最後に読み込む） =====
-   #/genten …, #/shou/…, #/myaku/…, #/fuku/…。旧形式 #葛根湯 は #/genten/葛根湯 に置き換える（履歴は積まない）。
+   #/genten …, #/shou/…, #/zesshin/…, #/myaku/…, #/fuku/…。旧形式 #葛根湯 は #/genten/葛根湯 に置き換える（履歴は積まない）。
    - 下部タブ（アプリ切替）は履歴を積まない。各タブの最後のハッシュとスクロール位置をメモリに覚えて、戻ってきたら復元する。
    - 方剤名ジャンプ（location.hash = …）は履歴を積む。「‹ 戻る」は、アプリ内で積んだ履歴があれば history.back()、無ければ既定の画面へ。
      ホーム画面アプリ（standalone）にはブラウザの戻るボタンが無いので、履歴の有無はメモリ上のスタックで判断する。
    - 所見などの入力内容はハッシュに入れない。 */
 var ROUTER = (function(){
-  var ORDER = ["genten", "shou", "myaku", "fuku"];
+  var ORDER = ["genten", "shou", "zesshin", "myaku", "fuku"];
   var current = null, lastHash = {}, scrollPos = {};
   var stack = [], replacing = false, restoring = false;
 

@@ -1,0 +1,98 @@
+/* ===== 舌診ナビ（公開版・手元版で同じ。modules-local/zesshin/zesshin.css も同じ中身にする） =====
+   旧 舌診ナビ（zesshin-iphone.html）の見た目を washi のトークンに合わせたもの（脈診の myaku.css と同じ読み替え）：
+   --paper→--card、--ink→--sumi、--kincha→--kin、--matsuba→--matsu、--warn→--shu-d。薄い色の面は color-mix で作る。
+   タップする所見・ボタンは 44px 以上。 */
+#m-zesshin{
+  --zs-shu-bg:color-mix(in srgb,var(--shu) 13%,var(--card));
+  --zs-ai-bg:color-mix(in srgb,var(--ai) 12%,var(--card));
+  --zs-matsu-bg:color-mix(in srgb,var(--matsu) 13%,var(--card));
+  --zs-kin-bg:color-mix(in srgb,var(--kin) 15%,var(--card));
+  --zs-warn-bg:color-mix(in srgb,var(--shu) 16%,var(--card));
+}
+#m-zesshin h2{font-size:19px;margin:6px 0 0;letter-spacing:.04em;text-wrap:balance}
+#m-zesshin h3{font-size:14px;margin:0;font-weight:700}
+.zs-stack{display:grid;gap:12px;margin-top:4px}
+.zs-panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px;box-shadow:var(--shadow)}
+.zs-stack .zs-panel{margin-bottom:0}
+.zs-muted{color:var(--sumi2);font-size:12px}
+
+/* 模式図と要約 */
+.zs-tongue-row{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center;margin-bottom:12px}
+.zs-tongue{margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 6px 4px;text-align:center}
+.zs-tongue svg{width:100%;height:auto;display:block}
+.zs-tongue figcaption{font-size:10.5px}
+.zs-side{display:grid;gap:8px;font-size:13.5px;min-width:0}
+.zs-side > div{display:grid;grid-template-columns:2.6em 1fr;gap:6px}
+.zs-side .k{font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;font-weight:700;color:var(--matsu)}
+.zs-side p{margin:0}
+@media (max-width:380px){.zs-tongue-row{grid-template-columns:120px 1fr}.zs-hakko4 .v{font-size:15px}}
+
+/* 公開版：手元版のみの案内 */
+.zs-ph{display:grid;gap:8px;font-size:13.5px;color:var(--sumi2);min-width:0}
+.zs-ph b{font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;font-size:18px;color:var(--sumi)}
+.zs-ph p{margin:0}
+
+/* 入力 */
+.zs-sec{font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;font-weight:700;color:var(--matsu);font-size:15px;letter-spacing:.2em;padding-block:6px 2px;border-bottom:2px solid var(--zs-matsu-bg)}
+.zs-grp{display:grid;grid-template-columns:4.2em 1fr;gap:8px;align-items:start;padding-block:7px;border-bottom:1px dashed var(--line)}
+.zs-grp:last-child{border-bottom:0}
+.zs-grp .lab{font-size:12px;color:var(--sumi2);padding-top:11px;letter-spacing:.05em}
+.zs-chips{display:flex;flex-wrap:wrap;gap:6px}
+.zs-chip{font:inherit;font-size:15px;min-width:50px;min-height:44px;padding:4px 11px;border-radius:999px;border:1px solid var(--line);background:var(--washi);color:var(--sumi);cursor:pointer;line-height:1.25}
+.zs-chip small{display:block;font-size:10px;color:var(--sumi2)}
+.zs-chip[aria-pressed="true"]{background:var(--shu);border-color:var(--shu);color:var(--on)}
+.zs-chip[aria-pressed="true"] small{color:var(--on);opacity:.85}
+.zs-chip:focus-visible,.zs-btn:focus-visible{outline:2px solid var(--ai);outline-offset:2px}
+.zs-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.zs-btn{font:inherit;font-size:13px;font-weight:700;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--sumi);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;justify-self:start}
+.zs-btn.pri{background:var(--matsu);border-color:var(--matsu);color:var(--on)}
+
+/* 判定 */
+.zs-summary{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
+.zs-tag{padding:3px 10px;border-radius:999px;background:var(--zs-ai-bg);color:var(--ai);font-weight:500;font-size:12px;white-space:nowrap}
+.zs-tag.r{background:var(--zs-shu-bg);color:var(--shu);font-size:13px}
+.zs-tag.k{background:var(--zs-kin-bg);color:var(--kin-d)}
+.zs-hakko4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.zs-hk{background:var(--washi);border-radius:10px;padding:8px 4px;text-align:center;min-width:0}
+.zs-hk .t{font-size:11px;color:var(--sumi2)}
+.zs-hk .v{font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;font-size:17px;font-weight:700}
+.zs-hk .v.sm{font-size:14px;padding-top:3px}
+.zs-alert{background:var(--zs-warn-bg);color:var(--shu-d);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:500}
+.zs-cand{display:grid;gap:10px}
+.zs-c{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card)}
+.zs-c.top{border-color:var(--shu);box-shadow:inset 3px 0 0 var(--shu)}
+.zs-c .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.zs-c .nm{font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;font-size:18px;font-weight:700;flex:1;min-width:0}
+.zs-c .sc{font-variant-numeric:tabular-nums;font-size:12px;color:var(--sumi2)}
+.zs-bar{height:5px;background:var(--line);border-radius:3px;margin:6px 0 4px;overflow:hidden}
+.zs-bar i{display:block;height:100%;background:var(--kin);border-radius:3px}
+.zs-c.top .zs-bar i{background:var(--shu)}
+.zs-why{font-size:12.5px;color:var(--sumi2);margin:0;padding-left:1.1em}
+.zs-why li{margin:1px 0}
+.zs-rx{font-size:13.5px;margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);line-height:1.9}
+.zs-rx b{color:var(--matsu)}
+.zs-rx a.fx{display:inline-block;padding:2px 0}
+.zs-rx .unreg{white-space:nowrap}
+.zs-rx .ext{font-size:10.5px;color:var(--sumi2);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:4px;white-space:nowrap}
+.zs-combo{background:var(--zs-kin-bg);border-radius:10px;padding:10px 12px}
+.zs-combo .nm{font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;font-weight:700;font-size:17px;color:var(--kin-d)}
+.zs-combo dl{margin:4px 0 0;font-size:13.5px}
+.zs-combo dt{font-weight:700;display:inline}
+.zs-combo dd{display:inline;margin:0}
+.zs-combo dd::after{content:"";display:block;margin-bottom:3px}
+
+/* 一覧・要点 */
+.zs-search{margin:0 0 10px}
+.zs-search input{font-size:16px}
+.zs-item .ih{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.zs-item .in{font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;font-weight:700;font-size:17px;color:var(--shu)}
+.zs-item ul{margin:6px 0 0;padding-left:1.2em;font-size:13.5px}
+.zs-tip h3{font-size:16px;color:var(--ai);margin-bottom:4px}
+.zs-tip p,.zs-tip li{font-size:14px;margin:0 0 4px}
+.zs-tip ul{margin:0;padding-left:1.2em}
+.zs-mini3{display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:4px 10px;font-size:13.5px}
+.zs-mini3 .h{color:var(--sumi2);font-size:12px}
+.zs-toast{position:fixed;left:50%;bottom:calc(var(--tabbar-h) + 14px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--sumi);color:var(--washi);padding:8px 16px;border-radius:999px;font-size:13px;z-index:50;max-width:90vw}
+#zsCopytxt{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--washi);color:var(--sumi);padding:8px}
+@media (prefers-reduced-motion: no-preference){.zs-chip,.zs-btn{transition:background .15s,border-color .15s}}
+@media print{.zs-tongue-row{grid-template-columns:120px 1fr}.zs-c,.zs-combo,.zs-panel{break-inside:avoid}.zs-btn,.zs-toast{display:none!important}}

@@ -84,7 +84,7 @@ a.fx{color:var(--ai);text-decoration:none;font-family:"Shippori Mincho","Hiragin
   border-radius:999px;min-height:44px;min-width:64px;padding:0 12px;cursor:pointer}
 .theme button.on{border:1.5px solid var(--ai);color:var(--ai);font-weight:700}
 
-/* 下部タブ（アプリ切替・4つ固定） */
+/* 下部タブ（アプリ切替・5つ固定。375px で1つ 75px） */
 .apptabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;
   background:linear-gradient(180deg,var(--head2),var(--head1));
   backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);

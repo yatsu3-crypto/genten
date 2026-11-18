@@ -1,7 +1,7 @@
 # genten — 漢方総合アプリ（やまもと皮膚科・漢方クリニック）
 
-診察中に院長が漢方方剤の原典（条文・出典・構成・方意）を3秒で引くための参照アプリに、証ナビ・脈診ナビ・副作用ナビを
-1枚の HTML にまとめたもの。下部タブは **原典｜証ナビ｜脈診｜副作用** の4つ。
+診察中に院長が漢方方剤の原典（条文・出典・構成・方意）を3秒で引くための参照アプリに、証ナビ・脈診ナビ・副作用ナビ・舌診ナビを
+1枚の HTML にまとめたもの。下部タブは **原典｜証ナビ｜舌診｜脈診｜副作用** の5つ（望診→切診の順。舌診は 2026-11-18 から。375px で1つ 75px）。
 担当は `shinsatsu-dev` エージェント（`~/.claude/agents/shinsatsu-dev.md`）。
 
 ## ファイル構成
@@ -10,13 +10,14 @@
 |---|---|---|
 | `entries/<方剤名>.md` | 方剤ごとのデータ。**1方剤＝1ファイル** | リポジトリには入る（下の注意） |
 | `entries/_template.md` | 新しい方剤を足すときの雛形。`_` で始まるファイルは build で読まない | 同上 |
-| `template.html` | 外枠（header・下部タブ4つ・表示の明るさの切替）。`__MODULES_CSS__` `__MODULES_HEAD__` `__MODULES_HTML__` `__MODULES_JS__` `__GENTEN_DATA__` の置き場所に build が中身を入れる | 同上 |
-| `modules/common/` | 共通部品：`store.js`（データ・保存・表示の明るさ）、`linkify.js`（方剤名→原典へのリンク）、`subtabs.js`（ヘッダー内のサブタブ）、`router.js`（ハッシュの切替。最後に入る）、`base.css`・`dark.css` | 同上 |
+| `template.html` | 外枠（header・下部タブ5つ・表示の明るさの切替）。`__MODULES_CSS__` `__MODULES_HEAD__` `__MODULES_HTML__` `__MODULES_JS__` `__GENTEN_DATA__` の置き場所に build が中身を入れる | 同上 |
+| `modules/common/` | 共通部品：`store.js`（データ・保存・表示の明るさ）、`byotai.js`（脈診・舌診で ID・名前・治法・参考処方がすべて同じ病態 `BYOTAI`。いまは気血両虚だけ。build の `check_byotai` が各 data.js との食い違いを見張る。残り13件の統合案は `sources/koten/byotai-merge.md`。院長が選ぶまで両モジュールのデータは今のまま）、`linkify.js`（方剤名→原典へのリンク）、`subtabs.js`（ヘッダー内のサブタブ）、`router.js`（ハッシュの切替。最後に入る）、`base.css`・`dark.css` | 同上 |
 | `modules/genten/` | 原典タブ（一覧・詳細） | 同上 |
 | `modules/shou/` | 証ナビタブ。`data.js` は17テーマの所見・判定・方剤詳細・患者説明（院長の自作）と注意文（PMDA 添付文書に合わせたもの。出典の確かめは `sources/shou-citations.md`） | 同上 |
 | `modules/fuku/` | 副作用タブ（生薬別・併用チェック・甘草リスク・経過観察）。出典の確かめは `sources/fukusayou-citations.md` | 同上 |
 | `modules/myaku/` | 脈診タブの**公開版**（2026-10-30 から）：判定・二十八脈・各脈の解説。`data.js` の文は院長確認済みの `sources/koten/myaku28-draft.md`（古典の翻刻から書き直したもの）からだけ取る。判定の仕組み（重み）は手元版と同じ。治法・参考処方はアプリ側の補足（書籍外。2026-10-30 院長確認）で、病態名とあわせて全件出す（「参考処方・書籍外」の札つき。経過は `sources/koten/myaku-hidden.md`）。書籍の表は入れない。翻刻に根拠のない相兼脈（弦滑数）は入れない | 同上 |
-| `modules-local/` | 手元版だけに入るモジュール。いまは `modules-local/myaku/`（脈診の書籍版。書籍の表を含む。手元版ではこちらが `modules/myaku/` の代わりに入る） | **非公開**（`.gitignore` 済み。コミットしない） |
+| `modules/zesshin/` | 舌診タブの**公開版**（2026-11-18 から）：「判定は手元版のみ」の案内と舌の模式図（`tongue.js`）、病態ごとの治法・参考処方の一覧（「参考処方・書籍外」の札。方剤名は原典へのリンク）。`data.js` の病態は旧 舌診ナビ（`sources/zesshin-iphone.html`）の SYN をそのまま（アプリ側の補足・書籍外）。判定ルール・総合判断・所見一覧・舌診の要点（書籍由来）は入れない。書き直しの下書きは `sources/koten/zesshin-draft.md`（未反映）、経過は `sources/koten/zesshin-hidden.md` | 同上 |
+| `modules-local/` | 手元版だけに入るモジュール。`modules-local/myaku/`（脈診の書籍版。書籍の表を含む）と `modules-local/zesshin/`（舌診の書籍版：判定ルール R・総合判断 COMBOS（p.53–55）・所見一覧 ITEMS・注意の札・舌診の要点）。手元版ではこちらが `modules/<名前>/` の代わりに入る | **非公開**（`.gitignore` 済み。コミットしない） |
 | `build.py` | `entries/*.md`（と `private/*.md`）を読み、モジュールを組み立てて `genten.html` と `genten-local.html` を出力する | リポジトリに入る |
 | `formulas.py` | build が使う共通の方剤データ（構成・量・生薬の寄せ方・方剤名の表記ゆれ）と、`data/ekisu.tsv` の検査。結果は `sources/pmda-check.md`（社員に渡す PMDA 確認リスト）にも出る | 同上 |
 | `data/ekisu.tsv` | エキス剤の構成と生薬量（1日量中の g）。**原典・証ナビ・副作用の構成の表示はここから出す**（院長決定 2026-10-29。entries の `## 構成` はこの表の表記に合わせる）。ツムラの添付文書（PMDA）を正とし、クリニックの社員が確認・記入する。空欄＝「量 要確認」。記憶や他アプリの数字で埋めない。併用チェックの甘草合計などはここから計算する | 公開してよい |
@@ -30,10 +31,10 @@
 1. `cp entries/_template.md entries/<方剤名>.md` で新しい方剤を作る（ファイル名は方剤名そのまま。例：`entries/葛根湯.md`）。
    量は `data/ekisu.tsv` にも行を足す（社員が PMDA で確認して記入。空欄のままでもよい）。
 2. frontmatter（名前・読み・ツムラ番号・出典）と本文の各見出しを埋める。
-3. `python3 build.py` で `genten.html` と `genten-local.html` を作り直す（方剤が0件でも動く）。検査の出力（構成と量の表の食い違い・量の空欄）を読む。
+3. `/usr/bin/python3 build.py` で `genten.html` と `genten-local.html` を作り直す（方剤が0件でも動く。この Mac では PATH の先頭の `python3` が動かないので、`/usr/bin/python3` を使う）。検査の出力（構成と量の表の食い違い・量の空欄）を読む。
 4. 表示を確認する：`~/.claude/skills/washi-design/scripts/iphone-shot.sh genten.html 390 1200`。
-   タブを指定するときはハッシュを付ける（`genten.html#/genten/葛根湯`、`#/shou/bempi/rx`、`#/myaku`、`#/fuku/check`。旧形式 `#葛根湯` も動く）。
-   脈診は公開版を `genten.html#/myaku/judge`、書籍版を `genten-local.html#/myaku/judge` で確認する。
+   タブを指定するときはハッシュを付ける（`genten.html#/genten/葛根湯`、`#/shou/bempi/rx`、`#/myaku`、`#/fuku/check`、`#/zesshin/byotai`。旧形式 `#葛根湯` も動く）。
+   脈診は公開版を `genten.html#/myaku/judge`、書籍版を `genten-local.html#/myaku/judge` で確認する。舌診も同じ（`#/zesshin/judge`）。
 5. 公開版に手元版の中身が入っていないことを確かめる（下の「公開版の安全装置」）。
 6. コミット・push は院長の確認を得てから。`git add -A` は使わず、ファイルを個別に指定する。
 
@@ -48,6 +49,8 @@
   添付文書に無い飲み方の工夫などは「臨床上の工夫（分類：院長）」の札を付けて、本文とは別の行にする。
 - **書籍の表を転記したもの（脈診の書籍版の表など）は `modules-local/` にだけ置く。** `modules/` に入れると公開される。
   公開版の脈診の文は `sources/koten/myaku28-draft.md` から取る（書籍の表から写さない）。
+  舌診の判定ルール・総合判断・所見一覧・舌診の要点も書籍由来なので `modules-local/zesshin/` にだけ置く。公開版に出すのは、
+  `sources/koten/zesshin-draft.md`（古典の翻刻からの書き直し）を院長が確認してから。
 
 ## 公開版の安全装置
 
@@ -61,9 +64,12 @@
 - 念のための確かめ（0件が正しい。除外していない語句：書籍のページ番号・書籍版にしか無い語）：
   `grep -c -e "p.102" -e "p.104" -e "葱管" -e "如軽刀刮竹" -e "元気離散" -e "舎脈従症" /Users/atsushiyamamoto/genten/genten.html`
   （「如盤走珠」などを `LOCAL_ONLY_EXCLUDE` に入れたら、その語句はこの確かめから外す）
-- 手元版専用の語句の一覧（2026-10-30 から78語）は、`modules-local/*/data.js` の10字以上の文字列と目印の語句から作る。
-  ただし脈診の病態（`const SYN`）の病態名 n・治療の方針 rx・参考処方 f はアプリ側の補足（書籍外。院長確認）なので元から外す（`build.py` の `app_side_spans`）。
-  病態の鑑別 next、二十八脈の表、相兼脈、判定の項目名・部位・注意の札などは今までどおり照合の対象。手元版のデータには印を付けない。
+  舌診（0件が正しい）：
+  `grep -c -e "p.53" -e "p.54" -e "p.55" -e "（p.1" -e "（p.2" -e "（p.3" -e "（p.4" -e "舌診テキスト" -e "捨症従舌" -e "真退真化" -e "営血不足" -e "陽虚寒湿" -e "胃熱心火" -e "気血不続" -e "臓腑分画" -e "苗竅" -e "霉腐苔" /Users/atsushiyamamoto/genten/genten.html`
+- 手元版専用の語句の一覧（2026-11-18 から364語：脈診 78・舌診 281・舌診の目印 5）は、`modules-local/*/data.js` の10字以上の文字列と目印の語句から作る。
+  文字列は `build.py` の `js_strings` で前から順に読む（2026-11-18 から。前の正規表現は舌診の判定ルールの文を116件取りこぼしていた）。
+  ただし脈診・舌診の病態（`const SYN`）の病態名 n・治療の方針 rx・参考処方 f はアプリ側の補足（書籍外）なので元から外す（`build.py` の `app_side_spans`）。
+  病態の鑑別 next、二十八脈の表、相兼脈、判定の項目名・部位・注意の札、舌診の判定ルール R・総合判断 COMBOS・所見一覧 ITEMS・舌診の要点などは照合の対象。手元版のデータには印を付けない。
 - この語句一覧がすべて公開版に無いことは、build の
   「安全装置：手元版だけの語句 N 件は公開用に入っていません」の行で確かめる。どの語句が掛かったかは build のエラーに例が3つ出る。
 - `git -C ~/genten status --short --untracked-files=all` に `private/`・`modules-local/`・`genten-local.html`・`sources/` が出ないこと。
@@ -73,7 +79,7 @@
 - 単一HTML・オフラインで動作。外部依存は Google Fonts のみ。見た目は washi-design スキル（`~/.claude/skills/washi-design/SKILL.md`）に従う。明るい／暗い表示の両方で確認する。
 - 390px 幅基準、375〜430px で崩れないこと。タップ領域 44px 以上、入力欄 16px 以上。
 - 印刷（A4）：ヘッダー・下部タブ・ボタンは `@media print` で隠す。原典の詳細・副作用のカード・証ナビの方剤詳細が紙に収まること。
-- localStorage を使う場合のキーは `genten.<モジュール>.<項目>.v1`（モジュールは `common`・`genten`・`shou`・`myaku`・`fuku`。例：`genten.common.theme.v1`、`genten.fuku.tab.v1`）。読み書きは `modules/common/store.js` の `store` を通し、保存してよい項目は `STORE_ALLOWED` に足してから使う。
+- localStorage を使う場合のキーは `genten.<モジュール>.<項目>.v1`（モジュールは `common`・`genten`・`shou`・`myaku`・`fuku`・`zesshin`。例：`genten.common.theme.v1`、`genten.fuku.tab.v1`、`genten.zesshin.tab.v1`）。読み書きは `modules/common/store.js` の `store` を通し、保存してよい項目は `STORE_ALLOWED` に足してから使う。
 - 保存してよいのは画面の状態（タブ・表示の明るさなど）だけ。患者情報は一切扱わない・保存しない。所見・リスク因子・選んだ処方の組み合わせもメモリのみで保存しない。
-  旧アプリのキー（`kampoNavi.mod`・`fk_tab`・`myakushin.tab`）は、新しいキーが空のときだけ画面の状態として写す。`fk_sel`・`fk_risk`・`myakushin.v1` は写さない。旧キーは消さない。
-- `genten.html`・`genten-local.html` は手で直さない（build で上書きされる）。画面を直すときは `template.html` か `modules/`（脈診の本体は `modules-local/`）を、データを直すときは `entries/` か `data/ekisu.tsv` を直す。
+  旧アプリのキー（`kampoNavi.mod`・`fk_tab`・`myakushin.tab`・`zesshin.tab`）は、新しいキーが空のときだけ画面の状態として写す。`fk_sel`・`fk_risk`・`myakushin.v1`・`zesshin.v1`（舌の所見）は写さない。旧キーは消さない。
+- `genten.html`・`genten-local.html` は手で直さない（build で上書きされる）。画面を直すときは `template.html` か `modules/`（脈診・舌診の本体は `modules-local/`）を、データを直すときは `entries/` か `data/ekisu.tsv` を直す。
