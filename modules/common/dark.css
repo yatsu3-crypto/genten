@@ -23,6 +23,9 @@
   --head1:rgba(28,26,23,.97);--head2:rgba(28,26,23,.9);
   color-scheme:dark;
 }
+/* 札「社員案」（証ナビ shou.css の .sh-shain）：暗い表示でも藍。地はカードの色にして、朱の小見出しの中でも藍に見えるようにする */
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .sh-shain{color:var(--ai);border-color:var(--ai);background:var(--card)}}
+:root[data-theme="dark"] .sh-shain{color:var(--ai);border-color:var(--ai);background:var(--card)}
 /* 印刷は暗い表示でも明るい配色にする（base.css の :root と同じ値。カードの地は白） */
 @media print{:root,:root[data-theme="dark"],:root:not([data-theme="light"]){
   --washi:#fff;--washi-d:#F2E9D2;--card:#fff;--line:#D9CDB3;

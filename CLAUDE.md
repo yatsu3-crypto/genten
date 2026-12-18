@@ -12,6 +12,7 @@
 | `entries/_template.md` | 新しい方剤を足すときの雛形。`_` で始まるファイルは build で読まない | 同上 |
 | `template.html` | 外枠（header・下部タブ5つ・表示の明るさの切替）。`__MODULES_CSS__` `__MODULES_HEAD__` `__MODULES_HTML__` `__MODULES_JS__` `__GENTEN_DATA__` の置き場所に build が中身を入れる | 同上 |
 | `modules/common/` | 共通部品：`store.js`（データ・保存・表示の明るさ）、`byotai.js`（脈診・舌診で ID・名前・治法・参考処方がすべて同じ病態 `BYOTAI`。気血両虚 kiketsu は全項目、瘀血 oketsu は参考処方 f だけ（前置き「実（気滞・寒凝）／虚（気虚・陽虚）」。脈診の「有力／無力」・舌診の「実／虚寒」は `byotaiYomikae()` で読み替えて表示。2026-11-18 院長決定）。build の `check_byotai` が各 data.js との食い違いを、読み替えたうえで見張る。残り13件の統合案は `sources/koten/byotai-merge.md`。院長が選ぶまで両モジュールのデータは今のまま）、`linkify.js`（方剤名→原典へのリンク）、`subtabs.js`（ヘッダー内のサブタブ）、`router.js`（ハッシュの切替。最後に入る）、`base.css`・`dark.css` | 同上 |
+| `modules/common/chui.js` | **方剤ごとの注意文の共通データ** `CHUI`（2026-12-18 から。院長決定）。証ナビの各テーマに手で書いていた方剤ごとの注意文を文のまま移したもの（出典の札は文の中）。証ナビの方剤詳細（その証に出てくる方剤。代替・鑑別だけの方剤は折りたたみ）・原典の詳細・副作用の併用チェックに自動で付く。新しい注意文はここに足し、出典の確かめを `sources/shou-citations.md` に書く。テーマの `caution` には方剤に結びつかない文（生薬ごと・診療の手順・臨床上の工夫）だけを残す。証ごとの例外は `chuiSkip`・`chuiAdd`（使い方は chui.js の先頭） | リポジトリに入る |
 | `modules/genten/` | 原典タブ（一覧・詳細） | 同上 |
 | `modules/shou/` | 証ナビタブ。`data.js` は17テーマの所見・判定・方剤詳細・患者説明（院長の自作）と注意文（PMDA 添付文書に合わせたもの。出典の確かめは `sources/shou-citations.md`） | 同上 |
 | `modules/fuku/` | 副作用タブ（生薬別・併用チェック・甘草リスク・経過観察）。出典の確かめは `sources/fukusayou-citations.md` | 同上 |

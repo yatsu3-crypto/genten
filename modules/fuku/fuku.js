@@ -244,6 +244,11 @@ function drawResult(){
       (ALERT[m[0]][1] ? "<br>" + ALERT[m[0]][1] : "") +
       (other.length ? '<span class="sub">' + other.join("<br>") + "</span>" : "") + "</div>";
   });
+
+  /* 方剤ごとの注意（共通の注意 chui.js。証ナビ・原典と同じ文）。開閉の状態は保存しない */
+  var ch = chuiPick(picked);
+  if (ch.length) h += '<details class="fk-chui"><summary>選んだ方剤の注意（' + ch.length + '件）</summary><ul>' +
+    ch.map(function(c){ return "<li>" + c.t + "</li>"; }).join("") + "</ul></details>";
   out.innerHTML = h;
 }
 

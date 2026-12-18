@@ -47,7 +47,8 @@ PMDA_CHECK = ROOT / "sources" / "pmda-check.md"
 MODULE_ORDER = ["genten", "shou", "zesshin", "myaku", "fuku"]
 COMMON_CSS = ["base.css", "dark.css"]
 # byotai.js：脈診・舌診で共通の病態（BYOTAI）。各モジュールの data.js より先に入れる
-COMMON_JS_FIRST = ["store.js", "byotai.js", "linkify.js", "subtabs.js"]
+# chui.js：方剤ごとの注意文（CHUI）。方剤名の索引を使うので linkify.js の後、証ナビ・原典・副作用より先に入れる
+COMMON_JS_FIRST = ["store.js", "byotai.js", "linkify.js", "chui.js", "subtabs.js"]
 BYOTAI_JS = MODULES / "common" / "byotai.js"
 COMMON_JS_LAST = ["router.js"]
 SLOTS = ["__MODULES_CSS__", "__MODULES_HEAD__", "__MODULES_HTML__", "__MODULES_JS__", "__GENTEN_DATA__"]

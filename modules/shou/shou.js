@@ -61,7 +61,15 @@ function chip(id, label, color, set, bold){
 function buildFindings(){
   var m = M(), s = S();
   $("#shRedTitle").textContent = m.redTitle;
-  $("#shIntro").innerHTML = m.intro ? '<div class="sh-card sh-intro">' + m.intro + "</div>" : "";
+  if (m.intro && m.introFold){
+    /* 折りたたみ（イライラなど）：最初は1段落目の1行目だけ。タップで全文。開閉の状態は保存しない。印刷では全文（下の beforeprint） */
+    var tmp = document.createElement("div"); tmp.innerHTML = m.intro;
+    var p1 = tmp.querySelector("p");
+    $("#shIntro").innerHTML = '<details class="sh-card sh-intro sh-fold"><summary><span class="sh-fold-l">' +
+      esc(p1 ? p1.textContent : "") + "</span></summary>" + m.intro + "</details>";
+  } else {
+    $("#shIntro").innerHTML = m.intro ? '<div class="sh-card sh-intro">' + m.intro + "</div>" : "";
+  }
   var box = $("#shGroups"); box.innerHTML = "";
   m.groups.forEach(function(g){
     var h = document.createElement("div"); h.className = "sh-grp";
@@ -140,6 +148,26 @@ function seg(el, sel, fn){
   el.innerHTML = ks.map(function(k){ return '<button type="button" data-k="' + k + '" class="' + (k === sel ? "on" : "") + '" style="--c:' + T[k].color + '">' + T[k].seg + "</button>"; }).join("");
   Array.prototype.forEach.call(el.querySelectorAll("button"), function(b){ b.onclick = function(){ fn(b.dataset.k); }; });
 }
+/* 証の方剤詳細に出てくる方剤の id を、出てくる順に。core＝対応処方・処方の分け方・中医の代表方の表、alt＝代替・鑑別だけに出るもの */
+function rxIds(r){
+  var core = formulaIds(r.main);
+  r.groups.forEach(function(g){ g[1].forEach(function(n){ var id = idOf(n); if (id) core.push(id); }); });
+  (r.tcm || []).forEach(function(t){ core = core.concat(formulaIds(t[1])); });
+  var alt = formulaIds(r.alt.join("\n")).filter(function(id){ return core.indexOf(id) === -1; });
+  return {core: core, alt: alt};
+}
+/* 注意：方剤ごとの共通の注意（chui.js）のあとに、テーマの注意（方剤に結びつかない文）。
+   代替・鑑別にだけ出る方剤の注意は、長くなるので折りたたみに分ける（開閉は保存しない） */
+function cautionHTML(r){
+  var x = rxIds(r), add = r.chuiAdd || [];
+  var all = chuiPick(x.core.concat(x.alt), r.chuiSkip, add);
+  var main = all.filter(function(e){ return add.indexOf(e.id) !== -1 || e.ids.every(function(id){ return x.core.indexOf(id) !== -1; }); });
+  var sub = all.filter(function(e){ return main.indexOf(e) === -1; });
+  var li = function(a){ return "<li>" + a + "</li>"; };
+  return '<ul class="tight">' + main.map(function(e){ return li(e.t); }).join("") + r.caution.map(li).join("") + "</ul>" +
+    (sub.length ? '<details class="sh-chui-alt"><summary>代替・鑑別の方剤の注意（' + sub.length + "件）</summary>" +
+      '<ul class="tight">' + sub.map(function(e){ return li(e.t); }).join("") + "</ul></details>" : "");
+}
 function renderDetail(){
   var s = S(), T = M().types;
   seg($("#shSeg"), s.cur, function(k){ s.cur = k; renderDetail(); });
@@ -158,7 +186,7 @@ function renderDetail(){
     }).join("") + "</div>" +
     (r.tcm ? '<div class="sh-card sh-kin"><h3>中医の代表方 → エキス剤</h3><table class="kv">' + r.tcm.map(function(t){ return "<tr><td>" + t[0] + "</td><td>" + linkHTML(t[1]) + "</td></tr>"; }).join("") + "</table></div>" : "") +
     '<div class="sh-card"><h3>代替・鑑別</h3><ul class="tight">' + r.alt.map(function(a){ return "<li>" + linkHTML(a) + "</li>"; }).join("") + "</ul></div>" +
-    '<div class="sh-card sh-caution"><h3>注意</h3><ul class="tight">' + r.caution.map(function(a){ return "<li>" + a + "</li>"; }).join("") + "</ul>" +
+    '<div class="sh-card sh-caution"><h3>注意</h3>' + cautionHTML(r) +
     '<p class="hint">赤い生薬＝重複・副作用に注意。構成は PMDA 添付文書の組成（ツムラ。ツムラに無い方剤は他社）から。<br>注意文は各製剤の PMDA 添付文書（ツムラ。多くは2023年12月改訂 第1版、葛根湯は2026年8月改訂 第2版）の使用上の注意・用法に合わせた。「臨床上の工夫（分類：院長）」の札の行は添付文書に無い院長の工夫。' +
       '大腸メラノーシス：Zhang R, et al. Front Pharmacol 2023;14:1160480／富田ほか. medicina 2016;53(9):1374-1376。</p>' +
     '<div class="sh-row"><a class="sh-btn pri" href="#/fuku/check">併用チェックへ ›<small>' + (SELECTED.size ? SELECTED.size + "処方を選択中" : "") + "</small></a></div></div>";
@@ -189,6 +217,14 @@ function buildAll(){
   $("#appsub").textContent = M().sub;
   markTopic(); buildFindings(); buildCmp(); render();
 }
+
+/* 印刷では折りたたみ（説明・代替の方剤の注意）を全文で出す（閉じていたものは印刷のあと閉じ直す） */
+window.addEventListener("beforeprint", function(){
+  Array.prototype.forEach.call(document.querySelectorAll(".sh-fold:not([open]), .sh-chui-alt:not([open])"), function(d){ d.open = true; d.dataset.printOpen = "1"; });
+});
+window.addEventListener("afterprint", function(){
+  Array.prototype.forEach.call(document.querySelectorAll("[data-print-open]"), function(d){ d.open = false; delete d.dataset.printOpen; });
+});
 
 /* ---------- 操作 ---------- */
 $("#shReset").addEventListener("click", function(){ S().on.clear(); S().red.clear(); buildFindings(); render(); });
