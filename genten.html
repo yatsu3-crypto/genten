@@ -132,6 +132,13 @@ a.fx{color:var(--ai);text-decoration:none;font-family:"Shippori Mincho","Hiragin
   .disc{margin-top:16px;padding-top:8px;font-size:8.5pt}
   .foot{font-size:8.5pt;margin-top:4px}
 }
+
+/* 共通の注意：院長の要約がある文（chui.js の chuiItem）。閉じた状態は要約の1行、タップで原文と出典 */
+details.chui-sum>summary{cursor:pointer;list-style:none;min-height:44px;display:flex;align-items:center;gap:6px;color:var(--shu-d);font-weight:700}
+details.chui-sum>summary::-webkit-details-marker{display:none}
+details.chui-sum>summary::before{content:"▸";flex:none}
+details.chui-sum[open]>summary::before{content:"▾"}
+@media print{details.chui-sum>summary{min-height:0}details.chui-sum>summary::before{content:none}}
 /* ===== 共通：ダークモード（脈診ナビ方式） =====
    端末が暗い設定のとき（data-theme="light" で明るさを固定している場合を除く）と、
    data-theme="dark" で暗さを固定したときの2本立て。値は同じものを2か所に書く。
@@ -279,7 +286,7 @@ a.fx{color:var(--ai);text-decoration:none;font-family:"Shippori Mincho","Hiragin
 .sh-result{border-left:5px solid var(--sumi)}
 .sh-kin{border-left:5px solid var(--kin)}
 .sh-caution{border-left:5px solid var(--shu-d)}
-/* 代替・鑑別にだけ出る方剤の注意（共通の注意 chui.js）。折りたたみ */
+/* ほかの方剤の注意（共通の注意 chui.js）。折りたたみ */
 .sh-chui-alt{margin-top:6px;border-top:1px dashed var(--line)}
 .sh-chui-alt summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:13.5px;font-weight:700;color:var(--shu-d)}
 .sh-note{font-size:12px;color:var(--usu);margin:4px 2px 0}
@@ -646,11 +653,12 @@ a.fx{color:var(--ai);text-decoration:none;font-family:"Shippori Mincho","Hiragin
 .fk-alert .unk{color:var(--shu);font-weight:700}
 .fk-dup{border:1.5px dashed var(--shu);border-radius:10px;padding:8px 12px;margin-top:10px;font-size:14px}
 .fk-dup b{color:var(--shu)}
-/* 選んだ方剤の注意（共通の注意 chui.js） */
+/* 重なりの注意・選んだ方剤の注意（共通の注意 chui.js） */
 .fk-chui{margin-top:12px;border:1px solid var(--line);border-left:4px solid var(--shu-d);border-radius:10px;background:var(--card)}
 .fk-chui summary{cursor:pointer;min-height:44px;display:flex;align-items:center;padding:0 12px;font-size:14px;font-weight:700;color:var(--shu-d)}
 .fk-chui ul{margin:0;padding:0 12px 10px 2em;font-size:14px}
 .fk-chui li{margin:4px 0}
+.fk-chui-h{min-height:44px;display:flex;align-items:center;padding:0 12px;font-size:14px;font-weight:700;color:var(--shu-d)}
 .fk-note{font-size:12px;color:var(--sumi2);margin-top:14px}
 
 /* 甘草リスク */
@@ -1037,13 +1045,16 @@ function formulaIds(text){
 }
 /* ===== 共通：方剤ごとの注意文（2026-12-18 から） =====
    証ナビの各テーマに手で書いていた方剤ごとの注意文を、ここ1か所に集めたもの。文は移す前のまま（出典の札も文の中にある）。
-   - f：その文が対象にする方剤（表記は証ナビのまま。NAME_INDEX で原典の id に直す）。
-   - 証ナビ：証の方剤詳細に出てくる方剤（対応処方・処方の分け方・中医の代表方の表・代替）に、f の方剤が「すべて」含まれていれば、その証の注意に出す。
-     代替・鑑別にだけ出る方剤の文は、注意の下の折りたたみ「代替・鑑別の方剤の注意」に入れる。
-   - 原典タブ：その方剤を f に含む文を出す。副作用タブ（併用チェック）：選んだ方剤に f の方剤がすべて含まれていれば出す。
+   - f：その文が対象にする方剤（表記は証ナビのまま。NAME_INDEX で原典の id に直す）。s：院長の要約（あれば閉じた状態はこの1行、タップで原文）。
    - hide：この文を出すときに出さない文（同じ内容がこの文に含まれているもの）。
-   - 証ナビの data.js の chuiSkip：その証で出さない文（その証の文がすでに同じ内容を含むとき）。
-     chuiAdd：その証で必ず本文に出す文（移す前からその証にあった文で、方剤が代替だけに出る・方剤詳細に出てこないもの）。
+   付け方（全テーマ共通。証ごとの例外の指定は作らない。2026-12-19 院長決定）：
+   - 証ナビ：判定で推奨される方剤（その証の recommend が返す処方）に f の方剤がすべて入る文は、注意の本文に出す。
+     それ以外で、f の方剤がすべてその証の画面（方剤詳細の対応処方・処方の分け方・中医の代表方の表・代替、判定の理由・併存）に
+     出る文は、折りたたみ「ほかの方剤の注意（N件）」に入れる。
+     重複の除去：共通の文の出典（製剤と欄）がすべて、その証のテーマ側の文の出典にすでにあれば出さない。
+   - 原典タブ：その方剤だけについての文（文に出てくる方剤名がその1剤だけ）。
+   - 副作用タブ（併用チェック）：1剤だけの文は選んだ方剤の分を「選んだ方剤の注意」に。複数の方剤にまたがる文は、
+     そのうち2剤以上が選ばれているときに「重なりの注意」に。
    出典の確かめは sources/shou-citations.md。方剤に結びつかない注意（生薬ごと・診療の手順）は各テーマの caution に残す。 */
 var CHUI = [
 {"id": "yokukan-hf", "f": ["抑肝散"], "t": "抑肝散：心不全（体液貯留・急激な体重増加・息切れ等）の報告あり<span class='ref'>PMDA 添付文書：ツムラ抑肝散 11.1.3（2023年12月改訂 第1版）</span>"},
@@ -1056,7 +1067,7 @@ var CHUI = [
 {"id": "kami-ninpu", "f": ["加味逍遥散"], "t": "加味逍遥散：牡丹皮を含む → 妊婦には投与しないことが望ましい（流早産の危険）<span class='ref'>PMDA 添付文書：ツムラ加味逍遙散 9.5（2023年12月改訂 第1版）</span>"},
 {"id": "saikoryu-ip", "f": ["柴胡加竜骨牡蛎湯"], "t": "柴胡加竜骨牡蛎湯：間質性肺炎・肝機能障害の報告（咳・呼吸困難・発熱で服用を中止し、すぐ連絡）<span class='ref'>PMDA 添付文書：ツムラ柴胡加竜骨牡蛎湯 11.1.1・11.1.2（2023年12月改訂 第1版）</span>"},
 {"id": "saikoryu-maker", "f": ["柴胡加竜骨牡蛎湯"], "t": "柴胡加竜骨牡蛎湯は、メーカーによって大黄の有無が異なる"},
-{"id": "saikoryu-15-1", "f": ["柴胡加竜骨牡蛎湯"], "t": "柴胡加竜骨牡蛎湯（その他の注意・臨床使用に基づく情報）：「海外で実施された複数の抗てんかん薬における、てんかん、精神疾患等を対象とした199のプラセボ対照臨床試験の検討結果において、自殺念慮及び自殺企図の発現のリスクが、抗てんかん薬の服用群でプラセボ群と比較して約2倍高く（抗てんかん薬服用群：0.43%、プラセボ群：0.24%）、抗てんかん薬の服用群では、プラセボ群と比べ1000人あたり1.9人多いと計算された（95%信頼区間：0.6-3.9）。また、てんかん患者のサブグループでは、プラセボ群と比べ1000人あたり2.4人多いと計算されている。」<span class='ref'>PMDA 添付文書：ツムラ柴胡加竜骨牡蛎湯 15.1（2023年12月改訂 第1版）</span>"},
+{"id": "saikoryu-15-1", "f": ["柴胡加竜骨牡蛎湯"], "s": "抗てんかん薬で自殺念慮の海外報告あり（添付文書15.1）", "t": "柴胡加竜骨牡蛎湯（その他の注意・臨床使用に基づく情報）：「海外で実施された複数の抗てんかん薬における、てんかん、精神疾患等を対象とした199のプラセボ対照臨床試験の検討結果において、自殺念慮及び自殺企図の発現のリスクが、抗てんかん薬の服用群でプラセボ群と比較して約2倍高く（抗てんかん薬服用群：0.43%、プラセボ群：0.24%）、抗てんかん薬の服用群では、プラセボ群と比べ1000人あたり1.9人多いと計算された（95%信頼区間：0.6-3.9）。また、てんかん患者のサブグループでは、プラセボ群と比べ1000人あたり2.4人多いと計算されている。」<span class='ref'>PMDA 添付文書：ツムラ柴胡加竜骨牡蛎湯 15.1（2023年12月改訂 第1版）</span>"},
 {"id": "ryutan-ip", "f": ["竜胆瀉肝湯"], "t": "竜胆瀉肝湯：間質性肺炎・肝機能障害の報告（咳・呼吸困難・発熱などがあれば中止）<span class='ref'>PMDA 添付文書：ツムラ竜胆瀉肝湯 11.1.1・11.1.4（2023年12月改訂 第1版）</span>"},
 {"id": "ryutan-sanshishi", "f": ["竜胆瀉肝湯"], "t": "竜胆瀉肝湯は山梔子を含む。長期（多くは5年以上）で腸間膜静脈硬化症 → 定期的な CT・大腸内視鏡を<span class='ref'>PMDA 添付文書：ツムラ竜胆瀉肝湯 8.3・11.1.5（2023年12月改訂 第1版）</span>"},
 {"id": "ryutan-kanzo", "f": ["竜胆瀉肝湯"], "t": "竜胆瀉肝湯は甘草を含む → 偽アルドステロン症。血清K・血圧を確認<span class='ref'>PMDA 添付文書：ツムラ竜胆瀉肝湯 8.2・11.1.2（2023年12月改訂 第1版）</span>"},
@@ -1156,34 +1167,75 @@ var CHUI = [
 {"id": "maobushi", "f": ["麻黄附子細辛湯"], "t": "麻黄附子細辛湯は麻黄と附子の両方を含む"}
 ];
 var CHUI_BY_ID = {};
+/* 出典の札から「製剤名|欄」を取り出す（例：ツムラ八味地黄丸 9.1.2・9.5 → 八味地黄丸|9.1.2、八味地黄丸|9.5）。
+   「大黄甘草湯ほか」のように製剤が特定できない札は数えない */
+function chuiRefPairs(t){
+  var out = [], re = /<span class='ref'>PMDA 添付文書：ツムラ([^ <]+) ([0-9][0-9.・〜]*)/g, m;
+  while ((m = re.exec(String(t)))){
+    if (/ほか$/.test(m[1])) continue;
+    m[2].split("・").forEach(function(s){ if (s) out.push(m[1] + "|" + s); });
+  }
+  return out;
+}
+function chuiStrip(t){ return String(t).replace(/<span class='ref'>[\s\S]*?<\/span>/g, ""); }
 CHUI.forEach(function(e){
   CHUI_BY_ID[e.id] = e;
   e.ids = e.f.map(function(n){ return NAME_INDEX[n] || n; });
+  e.names = formulaIds(chuiStrip(e.t));   /* 文（出典の札を除く）に出てくる方剤 */
+  e.refs = chuiRefPairs(e.t);
 });
-/* 方剤の id の並び（ids）に対して出す注意を、方剤の並び順で返す。
-   skip：出さない文の id。add：方剤の並びに無くても出す文の id（証の文が、方剤詳細に出てこない方剤に触れているとき） */
-function chuiPick(ids, skip, add){
+function chuiHidden(list){
+  var h = {};
+  list.forEach(function(e){ (e.hide || []).forEach(function(x){ h[x] = 1; }); });
+  return h;
+}
+function chuiSort(list, order){
   var pos = {};
-  ids.forEach(function(id, i){ if (!(id in pos)) pos[id] = i; });
-  var hit = CHUI.filter(function(e){
-    if (skip && skip.indexOf(e.id) !== -1) return false;
-    return (add && add.indexOf(e.id) !== -1) || e.ids.every(function(id){ return id in pos; });
-  });
-  var hidden = {};
-  hit.forEach(function(e){ (e.hide || []).forEach(function(h){ hidden[h] = 1; }); });
-  hit = hit.filter(function(e){ return !hidden[e.id]; });
-  var first = function(e){ var p = e.ids.filter(function(id){ return id in pos; }).map(function(id){ return pos[id]; }); return p.length ? Math.min.apply(null, p) : ids.length; };
-  return hit.map(function(e, i){ return {e: e, k: first(e), i: i}; })
-    .sort(function(a, b){ return a.k - b.k || a.i - b.i; })
-    .map(function(x){ return x.e; });
+  order.forEach(function(id, i){ if (!(id in pos)) pos[id] = i; });
+  var first = function(e){ var p = e.ids.filter(function(id){ return id in pos; }).map(function(id){ return pos[id]; }); return p.length ? Math.min.apply(null, p) : order.length; };
+  return list.map(function(e, i){ return {e: e, k: first(e), i: i}; })
+    .sort(function(a, b){ return a.k - b.k || a.i - b.i; }).map(function(x){ return x.e; });
 }
-/* 1つの方剤（原典の id）を f に含む文 */
+/* 証ナビ：rec＝判定で推奨される方剤の id、shown＝その証の画面に出る方剤の id（rec を含む）、theme＝テーマ側の注意の文。
+   body：文の方剤（f）がすべて rec に入っているもの。fold：それ以外で、f がすべて shown に入っているもの（折りたたみ）。
+   重複の除去（全テーマ共通）：共通の文の出典（製剤と欄）がすべてテーマ側の文の出典にすでにあれば出さない。hide の文は出さない */
+function chuiForShou(rec, shown, theme){
+  var cov = {};
+  theme.forEach(function(t){ chuiRefPairs(t).forEach(function(p){ cov[p] = 1; }); });
+  var ok = CHUI.filter(function(e){ return !(e.refs.length && e.refs.every(function(p){ return cov[p]; })); });
+  var inRec = function(e){ return e.ids.every(function(id){ return rec.indexOf(id) !== -1; }); };
+  var body = ok.filter(inRec);
+  var hb = chuiHidden(body);
+  body = body.filter(function(e){ return !hb[e.id]; });
+  var fold = ok.filter(function(e){ return !inRec(e) && e.ids.filter(function(id){ return shown.indexOf(id) !== -1; }).length >= Math.min(2, e.ids.length); });
+  var hf = chuiHidden(body.concat(fold));
+  fold = fold.filter(function(e){ return !hf[e.id]; });
+  var order = rec.concat(shown);
+  return {body: chuiSort(body, order), fold: chuiSort(fold, order)};
+}
+/* 原典：その方剤だけについての文（文に出てくる方剤名がその1剤だけ） */
 function chuiOf(id){
-  var hit = CHUI.filter(function(e){ return e.ids.indexOf(id) !== -1; });
-  var hidden = {};
-  hit.forEach(function(e){ (e.hide || []).forEach(function(h){ hidden[h] = 1; }); });
-  return hit.filter(function(e){ return !hidden[e.id]; });
+  return CHUI.filter(function(e){ return e.names.length === 1 && e.names[0] === id; });
 }
+/* 併用チェック：one＝選んだ方剤1剤だけについての文、over＝複数の方剤にまたがる文で、そのうち2剤以上が選ばれているもの（重なりの注意） */
+function chuiForPicked(picked){
+  var one = CHUI.filter(function(e){ return e.names.length === 1 && picked.indexOf(e.names[0]) !== -1; });
+  var over = CHUI.filter(function(e){ return e.names.length >= 2 && e.names.filter(function(id){ return picked.indexOf(id) !== -1; }).length >= 2; });
+  var h = chuiHidden(one.concat(over));
+  return {one: chuiSort(one.filter(function(e){ return !h[e.id]; }), picked), over: chuiSort(over.filter(function(e){ return !h[e.id]; }), picked)};
+}
+/* 1件の表示。s（院長の要約）がある文は、閉じた状態では要約の1行だけ、タップで原文と出典 */
+function chuiItem(e){
+  return e.s ? '<details class="chui-sum"><summary>' + e.s + "</summary>" + e.t + "</details>" : e.t;
+}
+/* 印刷では、注意と説明の折りたたみを開いて全文を出す（印刷のあと閉じ直す。開閉の状態は保存しない） */
+window.addEventListener("beforeprint", function(){
+  Array.prototype.forEach.call(document.querySelectorAll("details.chui-sum:not([open]), details.sh-chui-alt:not([open]), details.sh-fold:not([open]), details.fk-chui:not([open])"),
+    function(d){ d.open = true; d.dataset.printOpen = "1"; });
+});
+window.addEventListener("afterprint", function(){
+  Array.prototype.forEach.call(document.querySelectorAll("details[data-print-open]"), function(d){ d.open = false; delete d.dataset.printOpen; });
+});
 /* ===== 共通：サブタブ（ヘッダー内 pill）を持つモジュールの骨組み =====
    subtabModule(名前, {title, sub, subs:[[id,表示名],…], fit})
    fit:true … サブタブを横スクロールさせず、幅を分け合って全部見せる（4つ以下のとき）。
@@ -1337,10 +1389,10 @@ function renderDetail(e){
       (priv && LOCAL ? '<span class="privbadge">非公開を含む</span>' : '') + '</h3>' +
       '<div class="body">' + body + '</div></div>';
   });
-  /* 方剤ごとの注意（共通の注意 chui.js。証ナビ・併用チェックと同じ文） */
+  /* 方剤ごとの注意（共通の注意 chui.js）。その方剤だけについての文に絞る（複数の方剤にまたがる文は併用チェックの「重なりの注意」） */
   var ch = chuiOf(e.file);
   if (ch.length) h += '<div class="sec chui"><h3>注意</h3><div class="body"><ul class="chui-list">' +
-    ch.map(function(c){ return "<li>" + c.t + "</li>"; }).join("") + '</ul></div></div>';
+    ch.map(function(c){ return "<li>" + chuiItem(c) + "</li>"; }).join("") + '</ul></div></div>';
   $("#v-detail").innerHTML = h;
 }
 
@@ -1392,7 +1444,7 @@ renderList();
      ある証すべて（痒み・肝鬱、不眠・火、頭痛・肝陽、耳鳴り・肝火、めまい・肝、肩こり・気滞血瘀）の注意文に。
      2026-12-18（院長決定）：方剤に結びつく注意文は共通の注意 modules/common/chui.js に移した（文はそのまま）。各証の caution に残すのは
      方剤に結びつかない文（生薬ごと・診療の手順・臨床上の工夫）だけ。方剤詳細の注意には、証に出てくる方剤の共通の注意が先に、caution が後に出る。
-     chuiSkip：その証の caution がすでに同じ内容を含むので出さない共通の注意。chuiAdd：その証で必ず本文に出す共通の注意（使い方は chui.js の先頭）。 */
+     どの共通の注意を本文・折りたたみに出すかは全テーマ共通のルール（chui.js の先頭）。証ごとの例外の指定は作らない（2026-12-19 院長決定）。 */
 var SHOU_D = {
 "真武湯": "附子で腎陽を温め、茯苓・朮で利水する。めまい・下痢を伴う冷えのむくみに。甘草を含まない。",
 "五苓散": "臓を問わず使える利水のベース。口渇＋尿不利に。甘草を含まない。",
@@ -1599,8 +1651,7 @@ mukumi:{
       main:"防己黄耆湯",
       groups:[["益気固表利水",["防己黄耆湯"]]],
       alt:["補中益気湯＋五苓散：気虚全般が強いとき","玉屏風散（黄耆・白朮・防風）：風邪をひきやすい・自汗が主。医療用エキスはなく一般用医薬品で","鑑別：急性の顔面浮腫・熱感がある実証（風水）なら越婢加朮湯（麻黄含有）"],
-      caution:["甘草：補中益気湯と併用すると甘草が重なり、偽アルドステロン症が出やすくなる"],
-      chuiAdd:["eppi-mao"]
+      caution:["甘草：補中益気湯と併用すると甘草が重なり、偽アルドステロン症が出やすくなる"]
     }
   },
   cmpTitle:"水液代謝の3臓 比較",
@@ -1749,8 +1800,7 @@ kayumi:{
       main:"当帰飲子 ＋ 六味丸",
       groups:[["養血潤燥・熄風",["当帰飲子"]],["滋陰（陰虚所見があれば）",["六味丸"]]],
       alt:["八味地黄丸・牛車腎気丸：冷え・夜間頻尿など陽虚を伴う高齢者（附子含有）","温経湯：血虚＋瘀血。手掌や唇が乾く女性","温清飲：乾燥しつつ赤み・熱感が残る（血虚＋血熱）"],
-      caution:["<span class='sh-kufu'>臨床上の工夫（分類：院長）</span>脾虚なら食後服用や六君子湯の併用を", "漢方だけでは効きが遅い。保湿外用の徹底が前提"],
-      chuiAdd:["toki-shimotsu-ichou"]
+      caution:["<span class='sh-kufu'>臨床上の工夫（分類：院長）</span>脾虚なら食後服用や六君子湯の併用を", "漢方だけでは効きが遅い。保湿外用の徹底が前提"]
     },
     liver:{
       path:"ストレスで肝の疏泄が乱れ、気滞が熱（火）に変わって血分に及ぶ。情動と掻破が悪循環（itch-scratch cycle）を作る。",
@@ -1759,8 +1809,7 @@ kayumi:{
       main:"温清飲／柴胡清肝湯／柴胡剤",
       groups:[["血熱＋乾燥",["温清飲"]],["解毒証体質・若年",["柴胡清肝湯"]],["柴胡剤",["加味逍遥散","抑肝散"]]],
       alt:["四逆散：緊張が強く、腹直筋の緊張・手足の冷えがある","柴胡加竜骨牡蛎湯：不安・動悸・不眠を伴う実証","大柴胡湯：便秘・胸脇苦満が強い実証"],
-      caution:[],
-      chuiAdd:["saikoryu-daisaiko-unsei-yokukan-ip"]
+      caution:[]
     }
   },
   cmpTitle:"痒みの4証 比較",
@@ -1894,8 +1943,7 @@ hie:{
       main:"腎→真武湯・八味地黄丸／脾→附子理中湯／心→真武湯・苓桂朮甘湯",
       groups:[["腎陽虚",["真武湯","八味地黄丸"]],["脾陽虚",["附子理中湯","人参湯"]],["心陽虚（心腎陽虚）",["苓桂朮甘湯"]]],
       alt:["牛車腎気丸：下肢のしびれ・むくみを伴う腎陽虚","桂枝加朮附湯：冷えで関節・神経の痛みが出る","真武湯＋人参湯：脾腎陽虚（附子の重複を避ける組み方）"],
-      caution:["附子：暑がり・のぼせ・赤ら顔の人では動悸・のぼせ・舌のしびれ。妊婦には投与しないことが望ましい（八味地黄丸・牛車腎気丸は牡丹皮、牛車腎気丸は牛膝も含み、流早産の危険もある）。小児は慎重に、高齢者は減量など<span class='ref'>PMDA 添付文書：ツムラ八味地黄丸 9.1.2・9.5・9.7・9.8（2023年12月改訂 第1版）</span><span class='ref'>PMDA 添付文書：ツムラ牛車腎気丸 9.1.2・9.5・9.7・9.8（2023年12月改訂 第1版）</span>", "八味地黄丸：胃腸の著しく弱い人では食欲不振・胃部不快感・腹痛・下痢等。胃腸が弱ければ真武湯を", "心陽虚の動悸・息切れは、心不全・不整脈を除外してから"],
-      chuiSkip:["hachimi-ninpu", "hachimi-gosha-ninpu"]
+      caution:["附子：暑がり・のぼせ・赤ら顔の人では動悸・のぼせ・舌のしびれ。妊婦には投与しないことが望ましい（八味地黄丸・牛車腎気丸は牡丹皮、牛車腎気丸は牛膝も含み、流早産の危険もある）。小児は慎重に、高齢者は減量など<span class='ref'>PMDA 添付文書：ツムラ八味地黄丸 9.1.2・9.5・9.7・9.8（2023年12月改訂 第1版）</span><span class='ref'>PMDA 添付文書：ツムラ牛車腎気丸 9.1.2・9.5・9.7・9.8（2023年12月改訂 第1版）</span>", "八味地黄丸：胃腸の著しく弱い人では食欲不振・胃部不快感・腹痛・下痢等。胃腸が弱ければ真武湯を", "心陽虚の動悸・息切れは、心不全・不整脈を除外してから"]
     },
     cold:{
       path:"外から寒邪が入り表を閉ざす（外感寒邪）。あるいは寒が経絡に凝滞し、血の巡りを止める（寒凝経絡）。",
@@ -2255,8 +2303,7 @@ iraira:{
       groups:[["疏肝瀉火",["加味逍遥散"]]],
       tcm:[["加味逍遙散","医療用エキスあり（そのまま）"]],
       alt:["<span class='sh-shain'>社員案</span>柴胡加竜骨牡蛎湯：驚きやすい・動悸・胸脇苦満・臍上悸を伴う","<span class='sh-shain'>社員案</span>抑肝散：肝陽が昂ぶり、歯ぎしり・こわばりを伴う（⑥）"],
-      caution:[],
-      chuiAdd:["saikoryu-ip", "saikoryu-maker", "saikoryu-15-1"]
+      caution:[]
     },
     kanka:{
       path:"肝の経絡に強い実熱が生じ、その火熱が直接上方へ突き上げて心神を激しく擾乱する。",
@@ -2276,8 +2323,7 @@ iraira:{
       groups:[["清心瀉火（便秘あり）",["三黄瀉心湯"]],["清心瀉火（便秘なし）",["黄連解毒湯"]]],
       tcm:[["三黄瀉心湯","医療用エキスあり（便秘がなければ黄連解毒湯）"]],
       alt:["<span class='sh-shain'>社員案</span>竹茹温胆湯：痰熱擾心。痰が多い・胃もたれ・眠りが浅く夢が多い","<span class='sh-shain'>社員案</span>酸棗仁湯：舌が紅・少苔なら虚熱（④）を考える"],
-      caution:[],
-      chuiAdd:["chikujo-kanzo"]
+      caution:[]
     },
     shinin:{
       path:"心を潤す陰液（血や津液）が不足すると、陽気を抑えられなくなって内側から「虚熱」が発生し（虚熱内生）、心神をかき乱す。",
@@ -2922,8 +2968,7 @@ tahan:{
       groups:[["四逆（手足の冷え＋汗）",["四逆散"]],["肝鬱化火",["加味逍遥散"]],["重鎮安神",["柴胡加竜骨牡蛎湯","桂枝加竜骨牡蛎湯"]]],
       tcm:[["加味逍遙散・柴胡加竜骨牡蛎湯","医療用エキスあり（そのまま）"],["（追加）","四逆散：手掌多汗＋手足の冷え・腹直筋の緊張に"]],
       alt:["抑肝散：イライラ・食いしばり","半夏厚朴湯：不安・喉のつかえ","柴胡桂枝湯：緊張＋胃腸症状・虚実中間"],
-      caution:["抗コリン外用薬と併用可。漢方単独より、西洋治療＋漢方で"],
-      chuiAdd:["shosaiko-daisaiko-saikoryu-ip"]
+      caution:["抗コリン外用薬と併用可。漢方単独より、西洋治療＋漢方で"]
     }
   },
   cmpTitle:"多汗症の4証 比較",
@@ -4650,8 +4695,7 @@ himan:{
       groups:[["益気利水（水太り）",["防己黄耆湯"]],["健脾化痰",["六君子湯","二陳湯"]],["血虚＋水滞（女性）",["当帰芍薬散"]],["利水",["五苓散"]]],
       tcm:[["防己黄耆湯","医療用エキスあり（「汗っかきで水太り体質の改善剤」）"],["参苓白朮散","医療用エキスなし → 構成が近い啓脾湯"]],
       alt:["啓脾湯：胃腸虚弱・軟便が主","半夏白朮天麻湯：痰湿で頭重・めまい","九味檳榔湯：むくみ・倦怠感・便秘傾向"],
-      caution:[],
-      chuiAdd:["bofu-ichou"]
+      caution:[]
     },
     i:{
       path:"暴飲暴食・脂っこいもの・甘いもので胃に実熱がこもり、消化が異常に早まる（消穀善飢）。熱が大腸に及んで便秘となり、老廃物・熱・脂が腹にたまって太鼓腹をつくる。",
@@ -5115,25 +5159,46 @@ function seg(el, sel, fn){
   el.innerHTML = ks.map(function(k){ return '<button type="button" data-k="' + k + '" class="' + (k === sel ? "on" : "") + '" style="--c:' + T[k].color + '">' + T[k].seg + "</button>"; }).join("");
   Array.prototype.forEach.call(el.querySelectorAll("button"), function(b){ b.onclick = function(){ fn(b.dataset.k); }; });
 }
-/* 証の方剤詳細に出てくる方剤の id を、出てくる順に。core＝対応処方・処方の分け方・中医の代表方の表、alt＝代替・鑑別だけに出るもの */
-function rxIds(r){
-  var core = formulaIds(r.main);
-  r.groups.forEach(function(g){ g[1].forEach(function(n){ var id = idOf(n); if (id) core.push(id); }); });
-  (r.tcm || []).forEach(function(t){ core = core.concat(formulaIds(t[1])); });
-  var alt = formulaIds(r.alt.join("\n")).filter(function(id){ return core.indexOf(id) === -1; });
-  return {core: core, alt: alt};
+/* 判定で推奨される方剤：その証の recommend が返す処方（所見の組み合わせすべて）と、方剤詳細の「対応処方」（main）。
+   所見のタグは recommend が問い合わせたものを順に足して、組み合わせを全部たどる。テーマ・証ごとに1回だけ数える */
+var REC_CACHE = {};
+function recIds(k){
+  var key = mod + "/" + k;
+  if (REC_CACHE[key]) return REC_CACHE[key];
+  var m = M(), out = formulaIds(m.rx[k].main), why = [], q = [], grew = true;
+  var add = function(a){ a.forEach(function(id){ if (out.indexOf(id) === -1) out.push(id); }); };
+  while (grew){
+    grew = false;
+    for (var b = 0; b < (1 << q.length) && !grew; b++){
+      var r = m.recommend(k, function(t){
+        var i = q.indexOf(t);
+        if (i === -1){ q.push(t); grew = true; return 0; }
+        return (b >> i) & 1;
+      });
+      add(formulaIds(r.rx)); why = why.concat(r.why);
+    }
+  }
+  return (REC_CACHE[key] = {rec: out, why: why.join("\n")});
 }
-/* 注意：方剤ごとの共通の注意（chui.js）のあとに、テーマの注意（方剤に結びつかない文）。
-   代替・鑑別にだけ出る方剤の注意は、長くなるので折りたたみに分ける（開閉は保存しない） */
-function cautionHTML(r){
-  var x = rxIds(r), add = r.chuiAdd || [];
-  var all = chuiPick(x.core.concat(x.alt), r.chuiSkip, add);
-  var main = all.filter(function(e){ return add.indexOf(e.id) !== -1 || e.ids.every(function(id){ return x.core.indexOf(id) !== -1; }); });
-  var sub = all.filter(function(e){ return main.indexOf(e) === -1; });
+/* その証の画面に出る方剤：推奨の方剤＋処方の分け方（各方剤の説明の文を含む）・中医の代表方の表・代替・鑑別、判定の理由・併存、病態と特徴の文 */
+function shownIds(k){
+  var m = M(), r = m.rx[k], x = recIds(k), out = x.rec.slice();
+  var add = function(a){ a.forEach(function(id){ if (out.indexOf(id) === -1) out.push(id); }); };
+  r.groups.forEach(function(g){ g[1].forEach(function(n){ var id = idOf(n); if (id) add([id]); add(formulaIds(SHOU_D[n] || "")); }); });
+  (r.tcm || []).forEach(function(t){ add(formulaIds(t[1])); });
+  add(formulaIds(r.alt.join("\n")));
+  add(formulaIds(x.why));
+  Object.keys(m.combo || {}).forEach(function(c){ if (c.split("+").indexOf(k) !== -1) add(formulaIds(m.combo[c])); });
+  add(formulaIds(r.path + "\n" + r.feat));
+  return out;
+}
+/* 注意（全テーマ共通のルール。chui.js の先頭）：推奨の方剤の共通の注意とテーマの注意を本文に、ほかの方剤の注意は折りたたみに（開閉は保存しない） */
+function cautionHTML(k){
+  var r = M().rx[k], x = chuiForShou(recIds(k).rec, shownIds(k), r.caution);
   var li = function(a){ return "<li>" + a + "</li>"; };
-  return '<ul class="tight">' + main.map(function(e){ return li(e.t); }).join("") + r.caution.map(li).join("") + "</ul>" +
-    (sub.length ? '<details class="sh-chui-alt"><summary>代替・鑑別の方剤の注意（' + sub.length + "件）</summary>" +
-      '<ul class="tight">' + sub.map(function(e){ return li(e.t); }).join("") + "</ul></details>" : "");
+  return '<ul class="tight">' + x.body.map(function(e){ return li(chuiItem(e)); }).join("") + r.caution.map(li).join("") + "</ul>" +
+    (x.fold.length ? '<details class="sh-chui-alt"><summary>ほかの方剤の注意（' + x.fold.length + "件）</summary>" +
+      '<ul class="tight">' + x.fold.map(function(e){ return li(chuiItem(e)); }).join("") + "</ul></details>" : "");
 }
 function renderDetail(){
   var s = S(), T = M().types;
@@ -5153,7 +5218,7 @@ function renderDetail(){
     }).join("") + "</div>" +
     (r.tcm ? '<div class="sh-card sh-kin"><h3>中医の代表方 → エキス剤</h3><table class="kv">' + r.tcm.map(function(t){ return "<tr><td>" + t[0] + "</td><td>" + linkHTML(t[1]) + "</td></tr>"; }).join("") + "</table></div>" : "") +
     '<div class="sh-card"><h3>代替・鑑別</h3><ul class="tight">' + r.alt.map(function(a){ return "<li>" + linkHTML(a) + "</li>"; }).join("") + "</ul></div>" +
-    '<div class="sh-card sh-caution"><h3>注意</h3>' + cautionHTML(r) +
+    '<div class="sh-card sh-caution"><h3>注意</h3>' + cautionHTML(s.cur) +
     '<p class="hint">赤い生薬＝重複・副作用に注意。構成は PMDA 添付文書の組成（ツムラ。ツムラに無い方剤は他社）から。<br>注意文は各製剤の PMDA 添付文書（ツムラ。多くは2023年12月改訂 第1版、葛根湯は2026年8月改訂 第2版）の使用上の注意・用法に合わせた。「臨床上の工夫（分類：院長）」の札の行は添付文書に無い院長の工夫。' +
       '大腸メラノーシス：Zhang R, et al. Front Pharmacol 2023;14:1160480／富田ほか. medicina 2016;53(9):1374-1376。</p>' +
     '<div class="sh-row"><a class="sh-btn pri" href="#/fuku/check">併用チェックへ ›<small>' + (SELECTED.size ? SELECTED.size + "処方を選択中" : "") + "</small></a></div></div>";
@@ -5185,13 +5250,7 @@ function buildAll(){
   markTopic(); buildFindings(); buildCmp(); render();
 }
 
-/* 印刷では折りたたみ（説明・代替の方剤の注意）を全文で出す（閉じていたものは印刷のあと閉じ直す） */
-window.addEventListener("beforeprint", function(){
-  Array.prototype.forEach.call(document.querySelectorAll(".sh-fold:not([open]), .sh-chui-alt:not([open])"), function(d){ d.open = true; d.dataset.printOpen = "1"; });
-});
-window.addEventListener("afterprint", function(){
-  Array.prototype.forEach.call(document.querySelectorAll("[data-print-open]"), function(d){ d.open = false; delete d.dataset.printOpen; });
-});
+/* 印刷で折りたたみを開くのは chui.js（全タブ共通） */
 
 /* ---------- 操作 ---------- */
 $("#shReset").addEventListener("click", function(){ S().on.clear(); S().red.clear(); buildFindings(); render(); });
@@ -6257,10 +6316,13 @@ function drawResult(){
       (other.length ? '<span class="sub">' + other.join("<br>") + "</span>" : "") + "</div>";
   });
 
-  /* 方剤ごとの注意（共通の注意 chui.js。証ナビ・原典と同じ文）。開閉の状態は保存しない */
-  var ch = chuiPick(picked);
-  if (ch.length) h += '<details class="fk-chui"><summary>選んだ方剤の注意（' + ch.length + '件）</summary><ul>' +
-    ch.map(function(c){ return "<li>" + c.t + "</li>"; }).join("") + "</ul></details>";
+  /* 方剤ごとの注意（共通の注意 chui.js。証ナビ・原典と同じ文）。
+     重なりの注意：複数の方剤にまたがる文で、そのうち2剤以上を選んだもの（閉じずに出す）。選んだ方剤の注意：1剤だけの文（折りたたみ。開閉の状態は保存しない） */
+  var ch = chuiForPicked(picked);
+  if (ch.over.length) h += '<div class="fk-chui fk-over"><div class="fk-chui-h">重なりの注意（' + ch.over.length + '件）</div><ul>' +
+    ch.over.map(function(c){ return "<li>" + chuiItem(c) + "</li>"; }).join("") + "</ul></div>";
+  if (ch.one.length) h += '<details class="fk-chui"><summary>選んだ方剤の注意（' + ch.one.length + '件）</summary><ul>' +
+    ch.one.map(function(c){ return "<li>" + chuiItem(c) + "</li>"; }).join("") + "</ul></details>";
   out.innerHTML = h;
 }
 

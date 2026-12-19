@@ -245,10 +245,13 @@ function drawResult(){
       (other.length ? '<span class="sub">' + other.join("<br>") + "</span>" : "") + "</div>";
   });
 
-  /* 方剤ごとの注意（共通の注意 chui.js。証ナビ・原典と同じ文）。開閉の状態は保存しない */
-  var ch = chuiPick(picked);
-  if (ch.length) h += '<details class="fk-chui"><summary>選んだ方剤の注意（' + ch.length + '件）</summary><ul>' +
-    ch.map(function(c){ return "<li>" + c.t + "</li>"; }).join("") + "</ul></details>";
+  /* 方剤ごとの注意（共通の注意 chui.js。証ナビ・原典と同じ文）。
+     重なりの注意：複数の方剤にまたがる文で、そのうち2剤以上を選んだもの（閉じずに出す）。選んだ方剤の注意：1剤だけの文（折りたたみ。開閉の状態は保存しない） */
+  var ch = chuiForPicked(picked);
+  if (ch.over.length) h += '<div class="fk-chui fk-over"><div class="fk-chui-h">重なりの注意（' + ch.over.length + '件）</div><ul>' +
+    ch.over.map(function(c){ return "<li>" + chuiItem(c) + "</li>"; }).join("") + "</ul></div>";
+  if (ch.one.length) h += '<details class="fk-chui"><summary>選んだ方剤の注意（' + ch.one.length + '件）</summary><ul>' +
+    ch.one.map(function(c){ return "<li>" + chuiItem(c) + "</li>"; }).join("") + "</ul></details>";
   out.innerHTML = h;
 }
 

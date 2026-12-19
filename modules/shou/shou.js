@@ -148,25 +148,46 @@ function seg(el, sel, fn){
   el.innerHTML = ks.map(function(k){ return '<button type="button" data-k="' + k + '" class="' + (k === sel ? "on" : "") + '" style="--c:' + T[k].color + '">' + T[k].seg + "</button>"; }).join("");
   Array.prototype.forEach.call(el.querySelectorAll("button"), function(b){ b.onclick = function(){ fn(b.dataset.k); }; });
 }
-/* 証の方剤詳細に出てくる方剤の id を、出てくる順に。core＝対応処方・処方の分け方・中医の代表方の表、alt＝代替・鑑別だけに出るもの */
-function rxIds(r){
-  var core = formulaIds(r.main);
-  r.groups.forEach(function(g){ g[1].forEach(function(n){ var id = idOf(n); if (id) core.push(id); }); });
-  (r.tcm || []).forEach(function(t){ core = core.concat(formulaIds(t[1])); });
-  var alt = formulaIds(r.alt.join("\n")).filter(function(id){ return core.indexOf(id) === -1; });
-  return {core: core, alt: alt};
+/* 判定で推奨される方剤：その証の recommend が返す処方（所見の組み合わせすべて）と、方剤詳細の「対応処方」（main）。
+   所見のタグは recommend が問い合わせたものを順に足して、組み合わせを全部たどる。テーマ・証ごとに1回だけ数える */
+var REC_CACHE = {};
+function recIds(k){
+  var key = mod + "/" + k;
+  if (REC_CACHE[key]) return REC_CACHE[key];
+  var m = M(), out = formulaIds(m.rx[k].main), why = [], q = [], grew = true;
+  var add = function(a){ a.forEach(function(id){ if (out.indexOf(id) === -1) out.push(id); }); };
+  while (grew){
+    grew = false;
+    for (var b = 0; b < (1 << q.length) && !grew; b++){
+      var r = m.recommend(k, function(t){
+        var i = q.indexOf(t);
+        if (i === -1){ q.push(t); grew = true; return 0; }
+        return (b >> i) & 1;
+      });
+      add(formulaIds(r.rx)); why = why.concat(r.why);
+    }
+  }
+  return (REC_CACHE[key] = {rec: out, why: why.join("\n")});
 }
-/* 注意：方剤ごとの共通の注意（chui.js）のあとに、テーマの注意（方剤に結びつかない文）。
-   代替・鑑別にだけ出る方剤の注意は、長くなるので折りたたみに分ける（開閉は保存しない） */
-function cautionHTML(r){
-  var x = rxIds(r), add = r.chuiAdd || [];
-  var all = chuiPick(x.core.concat(x.alt), r.chuiSkip, add);
-  var main = all.filter(function(e){ return add.indexOf(e.id) !== -1 || e.ids.every(function(id){ return x.core.indexOf(id) !== -1; }); });
-  var sub = all.filter(function(e){ return main.indexOf(e) === -1; });
+/* その証の画面に出る方剤：推奨の方剤＋処方の分け方（各方剤の説明の文を含む）・中医の代表方の表・代替・鑑別、判定の理由・併存、病態と特徴の文 */
+function shownIds(k){
+  var m = M(), r = m.rx[k], x = recIds(k), out = x.rec.slice();
+  var add = function(a){ a.forEach(function(id){ if (out.indexOf(id) === -1) out.push(id); }); };
+  r.groups.forEach(function(g){ g[1].forEach(function(n){ var id = idOf(n); if (id) add([id]); add(formulaIds(SHOU_D[n] || "")); }); });
+  (r.tcm || []).forEach(function(t){ add(formulaIds(t[1])); });
+  add(formulaIds(r.alt.join("\n")));
+  add(formulaIds(x.why));
+  Object.keys(m.combo || {}).forEach(function(c){ if (c.split("+").indexOf(k) !== -1) add(formulaIds(m.combo[c])); });
+  add(formulaIds(r.path + "\n" + r.feat));
+  return out;
+}
+/* 注意（全テーマ共通のルール。chui.js の先頭）：推奨の方剤の共通の注意とテーマの注意を本文に、ほかの方剤の注意は折りたたみに（開閉は保存しない） */
+function cautionHTML(k){
+  var r = M().rx[k], x = chuiForShou(recIds(k).rec, shownIds(k), r.caution);
   var li = function(a){ return "<li>" + a + "</li>"; };
-  return '<ul class="tight">' + main.map(function(e){ return li(e.t); }).join("") + r.caution.map(li).join("") + "</ul>" +
-    (sub.length ? '<details class="sh-chui-alt"><summary>代替・鑑別の方剤の注意（' + sub.length + "件）</summary>" +
-      '<ul class="tight">' + sub.map(function(e){ return li(e.t); }).join("") + "</ul></details>" : "");
+  return '<ul class="tight">' + x.body.map(function(e){ return li(chuiItem(e)); }).join("") + r.caution.map(li).join("") + "</ul>" +
+    (x.fold.length ? '<details class="sh-chui-alt"><summary>ほかの方剤の注意（' + x.fold.length + "件）</summary>" +
+      '<ul class="tight">' + x.fold.map(function(e){ return li(chuiItem(e)); }).join("") + "</ul></details>" : "");
 }
 function renderDetail(){
   var s = S(), T = M().types;
@@ -186,7 +207,7 @@ function renderDetail(){
     }).join("") + "</div>" +
     (r.tcm ? '<div class="sh-card sh-kin"><h3>中医の代表方 → エキス剤</h3><table class="kv">' + r.tcm.map(function(t){ return "<tr><td>" + t[0] + "</td><td>" + linkHTML(t[1]) + "</td></tr>"; }).join("") + "</table></div>" : "") +
     '<div class="sh-card"><h3>代替・鑑別</h3><ul class="tight">' + r.alt.map(function(a){ return "<li>" + linkHTML(a) + "</li>"; }).join("") + "</ul></div>" +
-    '<div class="sh-card sh-caution"><h3>注意</h3>' + cautionHTML(r) +
+    '<div class="sh-card sh-caution"><h3>注意</h3>' + cautionHTML(s.cur) +
     '<p class="hint">赤い生薬＝重複・副作用に注意。構成は PMDA 添付文書の組成（ツムラ。ツムラに無い方剤は他社）から。<br>注意文は各製剤の PMDA 添付文書（ツムラ。多くは2023年12月改訂 第1版、葛根湯は2026年8月改訂 第2版）の使用上の注意・用法に合わせた。「臨床上の工夫（分類：院長）」の札の行は添付文書に無い院長の工夫。' +
       '大腸メラノーシス：Zhang R, et al. Front Pharmacol 2023;14:1160480／富田ほか. medicina 2016;53(9):1374-1376。</p>' +
     '<div class="sh-row"><a class="sh-btn pri" href="#/fuku/check">併用チェックへ ›<small>' + (SELECTED.size ? SELECTED.size + "処方を選択中" : "") + "</small></a></div></div>";
@@ -218,13 +239,7 @@ function buildAll(){
   markTopic(); buildFindings(); buildCmp(); render();
 }
 
-/* 印刷では折りたたみ（説明・代替の方剤の注意）を全文で出す（閉じていたものは印刷のあと閉じ直す） */
-window.addEventListener("beforeprint", function(){
-  Array.prototype.forEach.call(document.querySelectorAll(".sh-fold:not([open]), .sh-chui-alt:not([open])"), function(d){ d.open = true; d.dataset.printOpen = "1"; });
-});
-window.addEventListener("afterprint", function(){
-  Array.prototype.forEach.call(document.querySelectorAll("[data-print-open]"), function(d){ d.open = false; delete d.dataset.printOpen; });
-});
+/* 印刷で折りたたみを開くのは chui.js（全タブ共通） */
 
 /* ---------- 操作 ---------- */
 $("#shReset").addEventListener("click", function(){ S().on.clear(); S().red.clear(); buildFindings(); render(); });

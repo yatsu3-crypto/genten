@@ -1,12 +1,15 @@
 /* ===== 共通：方剤ごとの注意文（2026-12-18 から） =====
    証ナビの各テーマに手で書いていた方剤ごとの注意文を、ここ1か所に集めたもの。文は移す前のまま（出典の札も文の中にある）。
-   - f：その文が対象にする方剤（表記は証ナビのまま。NAME_INDEX で原典の id に直す）。
-   - 証ナビ：証の方剤詳細に出てくる方剤（対応処方・処方の分け方・中医の代表方の表・代替）に、f の方剤が「すべて」含まれていれば、その証の注意に出す。
-     代替・鑑別にだけ出る方剤の文は、注意の下の折りたたみ「代替・鑑別の方剤の注意」に入れる。
-   - 原典タブ：その方剤を f に含む文を出す。副作用タブ（併用チェック）：選んだ方剤に f の方剤がすべて含まれていれば出す。
+   - f：その文が対象にする方剤（表記は証ナビのまま。NAME_INDEX で原典の id に直す）。s：院長の要約（あれば閉じた状態はこの1行、タップで原文）。
    - hide：この文を出すときに出さない文（同じ内容がこの文に含まれているもの）。
-   - 証ナビの data.js の chuiSkip：その証で出さない文（その証の文がすでに同じ内容を含むとき）。
-     chuiAdd：その証で必ず本文に出す文（移す前からその証にあった文で、方剤が代替だけに出る・方剤詳細に出てこないもの）。
+   付け方（全テーマ共通。証ごとの例外の指定は作らない。2026-12-19 院長決定）：
+   - 証ナビ：判定で推奨される方剤（その証の recommend が返す処方）に f の方剤がすべて入る文は、注意の本文に出す。
+     それ以外で、f の方剤がすべてその証の画面（方剤詳細の対応処方・処方の分け方・中医の代表方の表・代替、判定の理由・併存）に
+     出る文は、折りたたみ「ほかの方剤の注意（N件）」に入れる。
+     重複の除去：共通の文の出典（製剤と欄）がすべて、その証のテーマ側の文の出典にすでにあれば出さない。
+   - 原典タブ：その方剤だけについての文（文に出てくる方剤名がその1剤だけ）。
+   - 副作用タブ（併用チェック）：1剤だけの文は選んだ方剤の分を「選んだ方剤の注意」に。複数の方剤にまたがる文は、
+     そのうち2剤以上が選ばれているときに「重なりの注意」に。
    出典の確かめは sources/shou-citations.md。方剤に結びつかない注意（生薬ごと・診療の手順）は各テーマの caution に残す。 */
 var CHUI = [
 {"id": "yokukan-hf", "f": ["抑肝散"], "t": "抑肝散：心不全（体液貯留・急激な体重増加・息切れ等）の報告あり<span class='ref'>PMDA 添付文書：ツムラ抑肝散 11.1.3（2023年12月改訂 第1版）</span>"},
@@ -19,7 +22,7 @@ var CHUI = [
 {"id": "kami-ninpu", "f": ["加味逍遥散"], "t": "加味逍遥散：牡丹皮を含む → 妊婦には投与しないことが望ましい（流早産の危険）<span class='ref'>PMDA 添付文書：ツムラ加味逍遙散 9.5（2023年12月改訂 第1版）</span>"},
 {"id": "saikoryu-ip", "f": ["柴胡加竜骨牡蛎湯"], "t": "柴胡加竜骨牡蛎湯：間質性肺炎・肝機能障害の報告（咳・呼吸困難・発熱で服用を中止し、すぐ連絡）<span class='ref'>PMDA 添付文書：ツムラ柴胡加竜骨牡蛎湯 11.1.1・11.1.2（2023年12月改訂 第1版）</span>"},
 {"id": "saikoryu-maker", "f": ["柴胡加竜骨牡蛎湯"], "t": "柴胡加竜骨牡蛎湯は、メーカーによって大黄の有無が異なる"},
-{"id": "saikoryu-15-1", "f": ["柴胡加竜骨牡蛎湯"], "t": "柴胡加竜骨牡蛎湯（その他の注意・臨床使用に基づく情報）：「海外で実施された複数の抗てんかん薬における、てんかん、精神疾患等を対象とした199のプラセボ対照臨床試験の検討結果において、自殺念慮及び自殺企図の発現のリスクが、抗てんかん薬の服用群でプラセボ群と比較して約2倍高く（抗てんかん薬服用群：0.43%、プラセボ群：0.24%）、抗てんかん薬の服用群では、プラセボ群と比べ1000人あたり1.9人多いと計算された（95%信頼区間：0.6-3.9）。また、てんかん患者のサブグループでは、プラセボ群と比べ1000人あたり2.4人多いと計算されている。」<span class='ref'>PMDA 添付文書：ツムラ柴胡加竜骨牡蛎湯 15.1（2023年12月改訂 第1版）</span>"},
+{"id": "saikoryu-15-1", "f": ["柴胡加竜骨牡蛎湯"], "s": "抗てんかん薬で自殺念慮の海外報告あり（添付文書15.1）", "t": "柴胡加竜骨牡蛎湯（その他の注意・臨床使用に基づく情報）：「海外で実施された複数の抗てんかん薬における、てんかん、精神疾患等を対象とした199のプラセボ対照臨床試験の検討結果において、自殺念慮及び自殺企図の発現のリスクが、抗てんかん薬の服用群でプラセボ群と比較して約2倍高く（抗てんかん薬服用群：0.43%、プラセボ群：0.24%）、抗てんかん薬の服用群では、プラセボ群と比べ1000人あたり1.9人多いと計算された（95%信頼区間：0.6-3.9）。また、てんかん患者のサブグループでは、プラセボ群と比べ1000人あたり2.4人多いと計算されている。」<span class='ref'>PMDA 添付文書：ツムラ柴胡加竜骨牡蛎湯 15.1（2023年12月改訂 第1版）</span>"},
 {"id": "ryutan-ip", "f": ["竜胆瀉肝湯"], "t": "竜胆瀉肝湯：間質性肺炎・肝機能障害の報告（咳・呼吸困難・発熱などがあれば中止）<span class='ref'>PMDA 添付文書：ツムラ竜胆瀉肝湯 11.1.1・11.1.4（2023年12月改訂 第1版）</span>"},
 {"id": "ryutan-sanshishi", "f": ["竜胆瀉肝湯"], "t": "竜胆瀉肝湯は山梔子を含む。長期（多くは5年以上）で腸間膜静脈硬化症 → 定期的な CT・大腸内視鏡を<span class='ref'>PMDA 添付文書：ツムラ竜胆瀉肝湯 8.3・11.1.5（2023年12月改訂 第1版）</span>"},
 {"id": "ryutan-kanzo", "f": ["竜胆瀉肝湯"], "t": "竜胆瀉肝湯は甘草を含む → 偽アルドステロン症。血清K・血圧を確認<span class='ref'>PMDA 添付文書：ツムラ竜胆瀉肝湯 8.2・11.1.2（2023年12月改訂 第1版）</span>"},
@@ -119,31 +122,72 @@ var CHUI = [
 {"id": "maobushi", "f": ["麻黄附子細辛湯"], "t": "麻黄附子細辛湯は麻黄と附子の両方を含む"}
 ];
 var CHUI_BY_ID = {};
+/* 出典の札から「製剤名|欄」を取り出す（例：ツムラ八味地黄丸 9.1.2・9.5 → 八味地黄丸|9.1.2、八味地黄丸|9.5）。
+   「大黄甘草湯ほか」のように製剤が特定できない札は数えない */
+function chuiRefPairs(t){
+  var out = [], re = /<span class='ref'>PMDA 添付文書：ツムラ([^ <]+) ([0-9][0-9.・〜]*)/g, m;
+  while ((m = re.exec(String(t)))){
+    if (/ほか$/.test(m[1])) continue;
+    m[2].split("・").forEach(function(s){ if (s) out.push(m[1] + "|" + s); });
+  }
+  return out;
+}
+function chuiStrip(t){ return String(t).replace(/<span class='ref'>[\s\S]*?<\/span>/g, ""); }
 CHUI.forEach(function(e){
   CHUI_BY_ID[e.id] = e;
   e.ids = e.f.map(function(n){ return NAME_INDEX[n] || n; });
+  e.names = formulaIds(chuiStrip(e.t));   /* 文（出典の札を除く）に出てくる方剤 */
+  e.refs = chuiRefPairs(e.t);
 });
-/* 方剤の id の並び（ids）に対して出す注意を、方剤の並び順で返す。
-   skip：出さない文の id。add：方剤の並びに無くても出す文の id（証の文が、方剤詳細に出てこない方剤に触れているとき） */
-function chuiPick(ids, skip, add){
+function chuiHidden(list){
+  var h = {};
+  list.forEach(function(e){ (e.hide || []).forEach(function(x){ h[x] = 1; }); });
+  return h;
+}
+function chuiSort(list, order){
   var pos = {};
-  ids.forEach(function(id, i){ if (!(id in pos)) pos[id] = i; });
-  var hit = CHUI.filter(function(e){
-    if (skip && skip.indexOf(e.id) !== -1) return false;
-    return (add && add.indexOf(e.id) !== -1) || e.ids.every(function(id){ return id in pos; });
-  });
-  var hidden = {};
-  hit.forEach(function(e){ (e.hide || []).forEach(function(h){ hidden[h] = 1; }); });
-  hit = hit.filter(function(e){ return !hidden[e.id]; });
-  var first = function(e){ var p = e.ids.filter(function(id){ return id in pos; }).map(function(id){ return pos[id]; }); return p.length ? Math.min.apply(null, p) : ids.length; };
-  return hit.map(function(e, i){ return {e: e, k: first(e), i: i}; })
-    .sort(function(a, b){ return a.k - b.k || a.i - b.i; })
-    .map(function(x){ return x.e; });
+  order.forEach(function(id, i){ if (!(id in pos)) pos[id] = i; });
+  var first = function(e){ var p = e.ids.filter(function(id){ return id in pos; }).map(function(id){ return pos[id]; }); return p.length ? Math.min.apply(null, p) : order.length; };
+  return list.map(function(e, i){ return {e: e, k: first(e), i: i}; })
+    .sort(function(a, b){ return a.k - b.k || a.i - b.i; }).map(function(x){ return x.e; });
 }
-/* 1つの方剤（原典の id）を f に含む文 */
+/* 証ナビ：rec＝判定で推奨される方剤の id、shown＝その証の画面に出る方剤の id（rec を含む）、theme＝テーマ側の注意の文。
+   body：文の方剤（f）がすべて rec に入っているもの。fold：それ以外で、f がすべて shown に入っているもの（折りたたみ）。
+   重複の除去（全テーマ共通）：共通の文の出典（製剤と欄）がすべてテーマ側の文の出典にすでにあれば出さない。hide の文は出さない */
+function chuiForShou(rec, shown, theme){
+  var cov = {};
+  theme.forEach(function(t){ chuiRefPairs(t).forEach(function(p){ cov[p] = 1; }); });
+  var ok = CHUI.filter(function(e){ return !(e.refs.length && e.refs.every(function(p){ return cov[p]; })); });
+  var inRec = function(e){ return e.ids.every(function(id){ return rec.indexOf(id) !== -1; }); };
+  var body = ok.filter(inRec);
+  var hb = chuiHidden(body);
+  body = body.filter(function(e){ return !hb[e.id]; });
+  var fold = ok.filter(function(e){ return !inRec(e) && e.ids.filter(function(id){ return shown.indexOf(id) !== -1; }).length >= Math.min(2, e.ids.length); });
+  var hf = chuiHidden(body.concat(fold));
+  fold = fold.filter(function(e){ return !hf[e.id]; });
+  var order = rec.concat(shown);
+  return {body: chuiSort(body, order), fold: chuiSort(fold, order)};
+}
+/* 原典：その方剤だけについての文（文に出てくる方剤名がその1剤だけ） */
 function chuiOf(id){
-  var hit = CHUI.filter(function(e){ return e.ids.indexOf(id) !== -1; });
-  var hidden = {};
-  hit.forEach(function(e){ (e.hide || []).forEach(function(h){ hidden[h] = 1; }); });
-  return hit.filter(function(e){ return !hidden[e.id]; });
+  return CHUI.filter(function(e){ return e.names.length === 1 && e.names[0] === id; });
 }
+/* 併用チェック：one＝選んだ方剤1剤だけについての文、over＝複数の方剤にまたがる文で、そのうち2剤以上が選ばれているもの（重なりの注意） */
+function chuiForPicked(picked){
+  var one = CHUI.filter(function(e){ return e.names.length === 1 && picked.indexOf(e.names[0]) !== -1; });
+  var over = CHUI.filter(function(e){ return e.names.length >= 2 && e.names.filter(function(id){ return picked.indexOf(id) !== -1; }).length >= 2; });
+  var h = chuiHidden(one.concat(over));
+  return {one: chuiSort(one.filter(function(e){ return !h[e.id]; }), picked), over: chuiSort(over.filter(function(e){ return !h[e.id]; }), picked)};
+}
+/* 1件の表示。s（院長の要約）がある文は、閉じた状態では要約の1行だけ、タップで原文と出典 */
+function chuiItem(e){
+  return e.s ? '<details class="chui-sum"><summary>' + e.s + "</summary>" + e.t + "</details>" : e.t;
+}
+/* 印刷では、注意と説明の折りたたみを開いて全文を出す（印刷のあと閉じ直す。開閉の状態は保存しない） */
+window.addEventListener("beforeprint", function(){
+  Array.prototype.forEach.call(document.querySelectorAll("details.chui-sum:not([open]), details.sh-chui-alt:not([open]), details.sh-fold:not([open]), details.fk-chui:not([open])"),
+    function(d){ d.open = true; d.dataset.printOpen = "1"; });
+});
+window.addEventListener("afterprint", function(){
+  Array.prototype.forEach.call(document.querySelectorAll("details[data-print-open]"), function(d){ d.open = false; delete d.dataset.printOpen; });
+});

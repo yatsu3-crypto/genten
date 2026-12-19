@@ -115,3 +115,10 @@ a.fx{color:var(--ai);text-decoration:none;font-family:"Shippori Mincho","Hiragin
   .disc{margin-top:16px;padding-top:8px;font-size:8.5pt}
   .foot{font-size:8.5pt;margin-top:4px}
 }
+
+/* 共通の注意：院長の要約がある文（chui.js の chuiItem）。閉じた状態は要約の1行、タップで原文と出典 */
+details.chui-sum>summary{cursor:pointer;list-style:none;min-height:44px;display:flex;align-items:center;gap:6px;color:var(--shu-d);font-weight:700}
+details.chui-sum>summary::-webkit-details-marker{display:none}
+details.chui-sum>summary::before{content:"▸";flex:none}
+details.chui-sum[open]>summary::before{content:"▾"}
+@media print{details.chui-sum>summary{min-height:0}details.chui-sum>summary::before{content:none}}

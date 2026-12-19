@@ -99,10 +99,10 @@ function renderDetail(e){
       (priv && LOCAL ? '<span class="privbadge">非公開を含む</span>' : '') + '</h3>' +
       '<div class="body">' + body + '</div></div>';
   });
-  /* 方剤ごとの注意（共通の注意 chui.js。証ナビ・併用チェックと同じ文） */
+  /* 方剤ごとの注意（共通の注意 chui.js）。その方剤だけについての文に絞る（複数の方剤にまたがる文は併用チェックの「重なりの注意」） */
   var ch = chuiOf(e.file);
   if (ch.length) h += '<div class="sec chui"><h3>注意</h3><div class="body"><ul class="chui-list">' +
-    ch.map(function(c){ return "<li>" + c.t + "</li>"; }).join("") + '</ul></div></div>';
+    ch.map(function(c){ return "<li>" + chuiItem(c) + "</li>"; }).join("") + '</ul></div></div>';
   $("#v-detail").innerHTML = h;
 }
 

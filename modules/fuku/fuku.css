@@ -90,11 +90,12 @@
 .fk-alert .unk{color:var(--shu);font-weight:700}
 .fk-dup{border:1.5px dashed var(--shu);border-radius:10px;padding:8px 12px;margin-top:10px;font-size:14px}
 .fk-dup b{color:var(--shu)}
-/* 選んだ方剤の注意（共通の注意 chui.js） */
+/* 重なりの注意・選んだ方剤の注意（共通の注意 chui.js） */
 .fk-chui{margin-top:12px;border:1px solid var(--line);border-left:4px solid var(--shu-d);border-radius:10px;background:var(--card)}
 .fk-chui summary{cursor:pointer;min-height:44px;display:flex;align-items:center;padding:0 12px;font-size:14px;font-weight:700;color:var(--shu-d)}
 .fk-chui ul{margin:0;padding:0 12px 10px 2em;font-size:14px}
 .fk-chui li{margin:4px 0}
+.fk-chui-h{min-height:44px;display:flex;align-items:center;padding:0 12px;font-size:14px;font-weight:700;color:var(--shu-d)}
 .fk-note{font-size:12px;color:var(--sumi2);margin-top:14px}
 
 /* 甘草リスク */
