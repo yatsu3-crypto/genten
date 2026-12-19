@@ -3,10 +3,10 @@
    - f：その文が対象にする方剤（表記は証ナビのまま。NAME_INDEX で原典の id に直す）。s：院長の要約（あれば閉じた状態はこの1行、タップで原文）。
    - hide：この文を出すときに出さない文（同じ内容がこの文に含まれているもの）。
    付け方（全テーマ共通。証ごとの例外の指定は作らない。2026-12-19 院長決定）：
-   - 証ナビ：判定で推奨される方剤（その証の recommend が返す処方）に f の方剤がすべて入る文は、注意の本文に出す。
-     それ以外で、f の方剤がすべてその証の画面（方剤詳細の対応処方・処方の分け方・中医の代表方の表・代替、判定の理由・併存）に
-     出る文は、折りたたみ「ほかの方剤の注意（N件）」に入れる。
-     重複の除去：共通の文の出典（製剤と欄）がすべて、その証のテーマ側の文の出典にすでにあれば出さない。
+   - 証ナビ：証ごとに付く文の集合は modules/shou/chui-sets.js（所見に左右されない固定の集合）。その集合を、
+     文の方剤（f）のうち1剤でもいま判定で推奨されている方剤（入力中の所見で recommend が返す処方。所見が無いときは対応処方 main）に
+     入る文は注意の本文、それ以外は折りたたみ「ほかの方剤の注意（N件）」に分けるだけ（どの所見の状態でも、どちらかに必ず出る）。
+     テーマ側の caution は常に本文。build が集合を data/chui-baseline.tsv と照らし、欠けていたら止まる。
    - 原典タブ：その方剤だけについての文（文に出てくる方剤名がその1剤だけ）。
    - 副作用タブ（併用チェック）：1剤だけの文は選んだ方剤の分を「選んだ方剤の注意」に。複数の方剤にまたがる文は、
      そのうち2剤以上が選ばれているときに「重なりの注意」に。
@@ -122,22 +122,11 @@ var CHUI = [
 {"id": "maobushi", "f": ["麻黄附子細辛湯"], "t": "麻黄附子細辛湯は麻黄と附子の両方を含む"}
 ];
 var CHUI_BY_ID = {};
-/* 出典の札から「製剤名|欄」を取り出す（例：ツムラ八味地黄丸 9.1.2・9.5 → 八味地黄丸|9.1.2、八味地黄丸|9.5）。
-   「大黄甘草湯ほか」のように製剤が特定できない札は数えない */
-function chuiRefPairs(t){
-  var out = [], re = /<span class='ref'>PMDA 添付文書：ツムラ([^ <]+) ([0-9][0-9.・〜]*)/g, m;
-  while ((m = re.exec(String(t)))){
-    if (/ほか$/.test(m[1])) continue;
-    m[2].split("・").forEach(function(s){ if (s) out.push(m[1] + "|" + s); });
-  }
-  return out;
-}
 function chuiStrip(t){ return String(t).replace(/<span class='ref'>[\s\S]*?<\/span>/g, ""); }
 CHUI.forEach(function(e){
   CHUI_BY_ID[e.id] = e;
   e.ids = e.f.map(function(n){ return NAME_INDEX[n] || n; });
   e.names = formulaIds(chuiStrip(e.t));   /* 文（出典の札を除く）に出てくる方剤 */
-  e.refs = chuiRefPairs(e.t);
 });
 function chuiHidden(list){
   var h = {};
@@ -151,22 +140,11 @@ function chuiSort(list, order){
   return list.map(function(e, i){ return {e: e, k: first(e), i: i}; })
     .sort(function(a, b){ return a.k - b.k || a.i - b.i; }).map(function(x){ return x.e; });
 }
-/* 証ナビ：rec＝判定で推奨される方剤の id、shown＝その証の画面に出る方剤の id（rec を含む）、theme＝テーマ側の注意の文。
-   body：文の方剤（f）がすべて rec に入っているもの。fold：それ以外で、f がすべて shown に入っているもの（折りたたみ）。
-   重複の除去（全テーマ共通）：共通の文の出典（製剤と欄）がすべてテーマ側の文の出典にすでにあれば出さない。hide の文は出さない */
-function chuiForShou(rec, shown, theme){
-  var cov = {};
-  theme.forEach(function(t){ chuiRefPairs(t).forEach(function(p){ cov[p] = 1; }); });
-  var ok = CHUI.filter(function(e){ return !(e.refs.length && e.refs.every(function(p){ return cov[p]; })); });
-  var inRec = function(e){ return e.ids.every(function(id){ return rec.indexOf(id) !== -1; }); };
-  var body = ok.filter(inRec);
-  var hb = chuiHidden(body);
-  body = body.filter(function(e){ return !hb[e.id]; });
-  var fold = ok.filter(function(e){ return !inRec(e) && e.ids.filter(function(id){ return shown.indexOf(id) !== -1; }).length >= Math.min(2, e.ids.length); });
-  var hf = chuiHidden(body.concat(fold));
-  fold = fold.filter(function(e){ return !hf[e.id]; });
-  var order = rec.concat(shown);
-  return {body: chuiSort(body, order), fold: chuiSort(fold, order)};
+/* 証ナビ：ids＝その証の集合（chui-sets.js）、rec＝いま推奨されている方剤の id。文の方剤が1剤でも rec に入れば body、ほかは fold */
+function chuiSplit(ids, rec){
+  var list = ids.map(function(id){ return CHUI_BY_ID[id]; }).filter(Boolean);
+  var inRec = function(e){ return e.ids.some(function(id){ return rec.indexOf(id) !== -1; }); };
+  return {body: chuiSort(list.filter(inRec), rec), fold: chuiSort(list.filter(function(e){ return !inRec(e); }), rec)};
 }
 /* 原典：その方剤だけについての文（文に出てくる方剤名がその1剤だけ） */
 function chuiOf(id){

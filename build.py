@@ -41,6 +41,10 @@ OUT_LOCAL = ROOT / "genten-local.html"
 MODULES = ROOT / "modules"
 MODULES_LOCAL = ROOT / "modules-local"
 EKISU = ROOT / "data" / "ekisu.tsv"
+# 証ナビの注意文：共通の文・証ごとの集合・基準の一覧（基準は build が読むだけ。公開版には入らない）
+CHUI_JS = MODULES / "common" / "chui.js"
+CHUI_SETS = MODULES / "shou" / "chui-sets.js"
+CHUI_BASE = ROOT / "data" / "chui-baseline.tsv"
 PMDA_CHECK = ROOT / "sources" / "pmda-check.md"
 
 # 下部タブの順。template.html の .apptab と同じ並び
@@ -321,6 +325,58 @@ def check_byotai():
              "・".join(sorted(refs)) or "なし", len(yomikae)))
 
 
+def check_chui():
+    """証ナビの注意文が消えていないかを確かめる（2026-12-19 院長決定）。
+    modules/shou/chui-sets.js の証ごとの集合（所見に左右されない）が、基準 data/chui-baseline.tsv の文をすべて含むこと。
+    共通の文は、その証の集合にあるか、集合の文の hide に含まれること。テーマの文は modules/shou/data.js にあること。
+    shou.js はこの集合を本文と折りたたみに分けるだけなので、どの所見の状態でも文はどちらかに残る。欠けていたら止める。"""
+    chui = {}
+    for line in read(CHUI_JS).splitlines():
+        line = line.strip()
+        if line.startswith('{"id"'):
+            e = json.loads(line.rstrip(","))
+            chui[e["id"]] = e
+    src = read(CHUI_SETS)
+    m = re.search(r"var SHOU_CHUI = (\{.*?\n\});", src, re.S)
+    if not m:
+        fail("modules/shou/chui-sets.js に SHOU_CHUI がありません。")
+    sets = json.loads(m.group(1))
+    unknown = sorted({"%s %s" % (k, i) for k, ids in sets.items() for i in ids if i not in chui})
+    if unknown:
+        fail("chui-sets.js に chui.js に無い id があります（例：%s）。" % "、".join(unknown[:3]))
+    if not CHUI_BASE.is_file():
+        fail("注意文の基準 %s がありません。" % CHUI_BASE.relative_to(ROOT))
+    data_src = read(MODULES / "shou" / "data.js")
+
+    def covered(ids):
+        seen, todo = set(), list(ids)
+        while todo:
+            i = todo.pop()
+            if i in seen or i not in chui:
+                continue
+            seen.add(i)
+            todo += chui[i].get("hide", [])
+        return seen
+
+    missing, n = [], 0
+    cov = {k: covered(v) for k, v in sets.items()}
+    for line in read(CHUI_BASE).splitlines():
+        if not line or line.startswith("#") or line.startswith("証\t"):
+            continue
+        key, kind, val, origin = line.split("\t")
+        n += 1
+        if kind == "共通":
+            ok = val in cov.get(key, ())
+        else:
+            ok = val in data_src
+        if not ok:
+            missing.append("%s（%s・%s）%s" % (key, kind, origin, re.sub(r"<[^>]+>", "", val)[:40]))
+    if missing:
+        fail("証ナビの注意文が %d 件、本文にも折りたたみにも残りません（例：%s）。modules/shou/chui-sets.js の集合か chui.js の文を確かめてください。"
+             % (len(missing), "／".join(missing[:3])))
+    print("安全装置：注意文 %d 件（基準の一覧）はすべて本文か折りたたみに残っています（%d 証）" % (n, len(sets)))
+
+
 def check_public(text):
     """公開用の出力に手元版だけの語句が入っていたら止める（何も書かない）。"""
     phrases = local_only_phrases()
@@ -344,6 +400,7 @@ def main():
               % "、".join(n + ".md" for n in orphans), file=sys.stderr)
     shared = formula_data(entries)
     check_byotai()
+    check_chui()
     # 原典タブの「構成」は ekisu.tsv（PMDA 添付文書）から作る（院長決定 2026-10-29）。手元版は private の構成表をこの後ろに足す
     for e in entries:
         text = fm.kousei_md(shared["formulas"][e["file"]])

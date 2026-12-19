@@ -148,42 +148,14 @@ function seg(el, sel, fn){
   el.innerHTML = ks.map(function(k){ return '<button type="button" data-k="' + k + '" class="' + (k === sel ? "on" : "") + '" style="--c:' + T[k].color + '">' + T[k].seg + "</button>"; }).join("");
   Array.prototype.forEach.call(el.querySelectorAll("button"), function(b){ b.onclick = function(){ fn(b.dataset.k); }; });
 }
-/* 判定で推奨される方剤：その証の recommend が返す処方（所見の組み合わせすべて）と、方剤詳細の「対応処方」（main）。
-   所見のタグは recommend が問い合わせたものを順に足して、組み合わせを全部たどる。テーマ・証ごとに1回だけ数える */
-var REC_CACHE = {};
-function recIds(k){
-  var key = mod + "/" + k;
-  if (REC_CACHE[key]) return REC_CACHE[key];
-  var m = M(), out = formulaIds(m.rx[k].main), why = [], q = [], grew = true;
-  var add = function(a){ a.forEach(function(id){ if (out.indexOf(id) === -1) out.push(id); }); };
-  while (grew){
-    grew = false;
-    for (var b = 0; b < (1 << q.length) && !grew; b++){
-      var r = m.recommend(k, function(t){
-        var i = q.indexOf(t);
-        if (i === -1){ q.push(t); grew = true; return 0; }
-        return (b >> i) & 1;
-      });
-      add(formulaIds(r.rx)); why = why.concat(r.why);
-    }
-  }
-  return (REC_CACHE[key] = {rec: out, why: why.join("\n")});
+/* いま判定で推奨されている方剤：入力中の所見で recommend が返す処方。所見が無いときはその証の対応処方（main）。所見は保存しない */
+function recNow(k){
+  var m = M();
+  return S().on.size ? formulaIds(m.recommend(k, hasTag).rx) : formulaIds(m.rx[k].main);
 }
-/* その証の画面に出る方剤：推奨の方剤＋処方の分け方（各方剤の説明の文を含む）・中医の代表方の表・代替・鑑別、判定の理由・併存、病態と特徴の文 */
-function shownIds(k){
-  var m = M(), r = m.rx[k], x = recIds(k), out = x.rec.slice();
-  var add = function(a){ a.forEach(function(id){ if (out.indexOf(id) === -1) out.push(id); }); };
-  r.groups.forEach(function(g){ g[1].forEach(function(n){ var id = idOf(n); if (id) add([id]); add(formulaIds(SHOU_D[n] || "")); }); });
-  (r.tcm || []).forEach(function(t){ add(formulaIds(t[1])); });
-  add(formulaIds(r.alt.join("\n")));
-  add(formulaIds(x.why));
-  Object.keys(m.combo || {}).forEach(function(c){ if (c.split("+").indexOf(k) !== -1) add(formulaIds(m.combo[c])); });
-  add(formulaIds(r.path + "\n" + r.feat));
-  return out;
-}
-/* 注意（全テーマ共通のルール。chui.js の先頭）：推奨の方剤の共通の注意とテーマの注意を本文に、ほかの方剤の注意は折りたたみに（開閉は保存しない） */
+/* 注意：その証の集合（chui-sets.js）を、推奨の方剤の文（本文）とほかの方剤の文（折りたたみ。開閉は保存しない）に分ける。テーマの注意は本文 */
 function cautionHTML(k){
-  var r = M().rx[k], x = chuiForShou(recIds(k).rec, shownIds(k), r.caution);
+  var r = M().rx[k], x = chuiSplit(SHOU_CHUI[mod + "/" + k] || [], recNow(k));
   var li = function(a){ return "<li>" + a + "</li>"; };
   return '<ul class="tight">' + x.body.map(function(e){ return li(chuiItem(e)); }).join("") + r.caution.map(li).join("") + "</ul>" +
     (x.fold.length ? '<details class="sh-chui-alt"><summary>ほかの方剤の注意（' + x.fold.length + "件）</summary>" +
