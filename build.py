@@ -325,10 +325,55 @@ def check_byotai():
              "・".join(sorted(refs)) or "なし", len(yomikae)))
 
 
+def js_array_end(src, i):
+    """src[i] の "[" に対応する "]" の位置。文字列（"…"・'…'・`…`）の中の括弧は数えない。"""
+    depth, n = 0, len(src)
+    while i < n:
+        c = src[i]
+        if c in "\"'`":
+            j = i + 1
+            while j < n and src[j] != c:
+                j += 2 if src[j] == "\\" else 1
+            i = j + 1
+            continue
+        if c == "[":
+            depth += 1
+        elif c == "]":
+            depth -= 1
+            if depth == 0:
+                return i
+        i += 1
+    return -1
+
+
+def shou_cautions(src):
+    """modules/shou/data.js から、証ごと（"テーマ/証"）のテーマ側の注意（rx の各証の caution 配列の文字列）を読む。
+    テーマは行頭の「名前:{」、rx は「  rx:{」、証は「    名前:{」。文字列は "…" だけ（JSON と同じ読み方で戻す）。"""
+    out = {}
+    heads = [(m.start(), m.group(1)) for m in re.finditer(r"^(\w+):\{", src, re.M)]
+    for n, (pos, th) in enumerate(heads):
+        end = heads[n + 1][0] if n + 1 < len(heads) else len(src)
+        blk = src[pos:end]
+        rx = re.search(r"^  rx:\{", blk, re.M)
+        if not rx:
+            continue
+        types = [(m.start(), m.group(1)) for m in re.finditer(r"^    (\w+):\{", blk[rx.end():], re.M)]
+        for t, (tp, k) in enumerate(types):
+            tend = types[t + 1][0] if t + 1 < len(types) else len(blk) - rx.end()
+            part = blk[rx.end() + tp: rx.end() + tend]
+            c = part.find("caution:[")
+            if c == -1:
+                continue
+            a = c + len("caution:")
+            arr = part[a: js_array_end(part, a) + 1]
+            out.setdefault("%s/%s" % (th, k), [json.loads('"' + v + '"') for _, v in js_strings(arr)])
+    return out
+
+
 def check_chui():
     """証ナビの注意文が消えていないかを確かめる（2026-12-19 院長決定）。
     modules/shou/chui-sets.js の証ごとの集合（所見に左右されない）が、基準 data/chui-baseline.tsv の文をすべて含むこと。
-    共通の文は、その証の集合にあるか、集合の文の hide に含まれること。テーマの文は modules/shou/data.js にあること。
+    共通の文は、その証の集合にあるか、集合の文の hide に含まれること。テーマの文は、data.js のその証の caution 配列にあること（2026-12-19 から証ごと）。
     shou.js はこの集合を本文と折りたたみに分けるだけなので、どの所見の状態でも文はどちらかに残る。欠けていたら止める。"""
     chui = {}
     for line in read(CHUI_JS).splitlines():
@@ -346,7 +391,7 @@ def check_chui():
         fail("chui-sets.js に chui.js に無い id があります（例：%s）。" % "、".join(unknown[:3]))
     if not CHUI_BASE.is_file():
         fail("注意文の基準 %s がありません。" % CHUI_BASE.relative_to(ROOT))
-    data_src = read(MODULES / "shou" / "data.js")
+    theme_cautions = shou_cautions(read(MODULES / "shou" / "data.js"))
 
     def covered(ids):
         seen, todo = set(), list(ids)
@@ -358,6 +403,18 @@ def check_chui():
             todo += chui[i].get("hide", [])
         return seen
 
+    # 生薬ごとの短い語は新しく書かない：元の文（chui.js の文か、テーマの注意）にある語であること
+    hm = re.search(r"var CHUI_HERB_SHORT = (\{.*?\});", read(CHUI_JS))
+    if not hm:
+        fail("chui.js に CHUI_HERB_SHORT がありません。")
+    texts = [e["t"] for e in chui.values()] + [t for v in theme_cautions.values() for t in v]
+    new_words = ["%s：%s" % (h, w) for h, w in json.loads(hm.group(1)).items() if not any(w in t for t in texts)]
+    if new_words:
+        fail("生薬ごとの短い語が元の文にありません（%s）。語は元の文から取ってください。" % "、".join(new_words))
+    untagged = sorted({h for e in chui.values() for h in ([e["herb"]] if isinstance(e.get("herb"), str) else e.get("herb", []))
+                       if h not in json.loads(hm.group(1))})
+    if untagged:
+        fail("chui.js の herb に、短い語の表に無い生薬があります（%s）。" % "、".join(untagged))
     missing, n = [], 0
     cov = {k: covered(v) for k, v in sets.items()}
     for line in read(CHUI_BASE).splitlines():
@@ -368,13 +425,13 @@ def check_chui():
         if kind == "共通":
             ok = val in cov.get(key, ())
         else:
-            ok = val in data_src
+            ok = val in theme_cautions.get(key, ())
         if not ok:
             missing.append("%s（%s・%s）%s" % (key, kind, origin, re.sub(r"<[^>]+>", "", val)[:40]))
     if missing:
-        fail("証ナビの注意文が %d 件、本文にも折りたたみにも残りません（例：%s）。modules/shou/chui-sets.js の集合か chui.js の文を確かめてください。"
+        fail("証ナビの注意文が %d 件、その証の本文にも折りたたみにも残りません（例：%s）。modules/shou/chui-sets.js の集合か chui.js の文、data.js のその証の caution を確かめてください。"
              % (len(missing), "／".join(missing[:3])))
-    print("安全装置：注意文 %d 件（基準の一覧）はすべて本文か折りたたみに残っています（%d 証）" % (n, len(sets)))
+    print("安全装置：注意文 %d 件（基準の一覧）はすべてその証の本文か折りたたみに残っています（%d 証）" % (n, len(sets)))
 
 
 def check_public(text):

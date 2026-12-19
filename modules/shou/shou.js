@@ -99,7 +99,7 @@ function render(){
   }).join("") + "</div>";
   var html;
   if (sc[top] === 0){
-    html = '<h3>所見を選択してください</h3><p class="hint">判定結果と推奨方剤がここに表示されます。</p>' + bars;
+    html = '<h3>所見を選択してください</h3><p class="hint">判定結果と処方がここに表示されます。</p>' + bars;
   } else {
     var combo = sec && sc[sec] > 0 && sc[sec] >= sc[top] * 0.6;
     var key = [top, sec].sort().join("+");
@@ -148,18 +148,32 @@ function seg(el, sel, fn){
   el.innerHTML = ks.map(function(k){ return '<button type="button" data-k="' + k + '" class="' + (k === sel ? "on" : "") + '" style="--c:' + T[k].color + '">' + T[k].seg + "</button>"; }).join("");
   Array.prototype.forEach.call(el.querySelectorAll("button"), function(b){ b.onclick = function(){ fn(b.dataset.k); }; });
 }
-/* いま判定で推奨されている方剤：入力中の所見で recommend が返す処方。所見が無いときはその証の対応処方（main）。所見は保存しない */
+/* 本文の対象の方剤（所見は保存しない）。
+   判定が当てはまるとき（所見がある・この証が判定の1位・この証の点が0でない・recommend が所見なしのときと違う処方を返す＝既定の else 側でない）は、
+   recommend が返す処方（「判定で推奨」）。当てはまらないとき（所見なしを含む）は、その証の対応処方の1剤目（「主の処方」）だけ */
 function recNow(k){
-  var m = M();
-  return S().on.size ? formulaIds(m.recommend(k, hasTag).rx) : formulaIds(m.rx[k].main);
+  var m = M(), sc = scores().sc, main1 = formulaIds(m.rx[k].main).slice(0, 1);
+  if (!S().on.size) return {ids: main1, why: "所見なし"};
+  var top = KEYS().slice().sort(function(a, b){ return sc[b] - sc[a]; })[0];
+  if (k !== top) return {ids: main1, why: "判定の1位ではない"};
+  if (!sc[k]) return {ids: main1, why: "この証の点が0"};
+  var now = m.recommend(k, hasTag).rx, none = m.recommend(k, function(){ return 0; }).rx;
+  if (now === none) return {ids: main1, why: "所見が処方の分かれ目に当たらない"};
+  return {ids: formulaIds(now), rec: true};
 }
-/* 注意：その証の集合（chui-sets.js）を、推奨の方剤の文（本文）とほかの方剤の文（折りたたみ。開閉は保存しない）に分ける。テーマの注意は本文 */
+/* 注意：その証の集合（chui-sets.js）を、本文の対象の方剤の文（本文）とほかの方剤の文（折りたたみ。開閉は保存しない）に分ける。
+   本文の生薬についての文は生薬ごとに1行にまとめ（chuiHerbLines）、元の文は折りたたみに残す。テーマの注意は本文 */
 function cautionHTML(k){
-  var r = M().rx[k], x = chuiSplit(SHOU_CHUI[mod + "/" + k] || [], recNow(k));
+  var r = M().rx[k], n = recNow(k), x = chuiSplit(SHOU_CHUI[mod + "/" + k] || [], n.ids), hb = chuiHerbLines(x.body, n.ids);
   var li = function(a){ return "<li>" + a + "</li>"; };
-  return '<ul class="tight">' + x.body.map(function(e){ return li(chuiItem(e)); }).join("") + r.caution.map(li).join("") + "</ul>" +
-    (x.fold.length ? '<details class="sh-chui-alt"><summary>ほかの方剤の注意（' + x.fold.length + "件）</summary>" +
-      '<ul class="tight">' + x.fold.map(function(e){ return li(chuiItem(e)); }).join("") + "</ul></details>" : "");
+  var names = n.ids.map(function(id){ return linkify(FX[id] ? FX[id].name : id); }).join("・");
+  var cnt = hb.merged.length + x.fold.length;
+  var sub = function(label, list){ return list.length ? '<div class="sh-sublabel">' + label + "（" + list.length + "件）</div>" + '<ul class="tight">' + list.map(function(e){ return li(chuiItem(e)); }).join("") + "</ul>" : ""; };
+  return '<p class="hint sh-chui-for">' + (n.rec ? "判定で推奨：" : "主の処方：") + names + (n.rec ? "" : "（" + n.why + "）") + " の注意</p>" +
+    (hb.lines.length + hb.rest.length + r.caution.length ? '<ul class="tight">' + hb.lines.map(li).join("") + hb.rest.map(function(e){ return li(chuiItem(e)); }).join("") + r.caution.map(li).join("") + "</ul>"
+      : '<p class="hint">この処方についての注意文は、この証の一覧にありません（添付文書で確認）。ほかの方剤の注意は下の折りたたみに。</p>') +
+    (cnt ? '<details class="sh-chui-alt"><summary>' + (hb.merged.length ? "元の文とほかの方剤の注意" : "ほかの方剤の注意") + "（" + cnt + "件）</summary>" +
+      sub("生薬ごとにまとめた行の元の文", hb.merged) + sub("ほかの方剤の注意", x.fold) + "</details>" : "");
 }
 function renderDetail(){
   var s = S(), T = M().types;
