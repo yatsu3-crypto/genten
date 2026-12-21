@@ -408,7 +408,14 @@ def check_chui():
     if not hm:
         fail("chui.js に CHUI_HERB_SHORT がありません。")
     texts = [e["t"] for e in chui.values()] + [t for v in theme_cautions.values() for t in v]
-    new_words = ["%s：%s" % (h, w) for h, w in json.loads(hm.group(1)).items() if not any(w in t for t in texts)]
+    # 院長が決めた語（CHUI_HERB_DECIDED。根拠の添付文書の欄 basis が要る）は通す（2026-12-19 院長決定）
+    dm = re.search(r"var CHUI_HERB_DECIDED = (\{.*?\}\});", read(CHUI_JS))
+    decided = json.loads(dm.group(1)) if dm else {}
+    no_basis = [h for h, d in decided.items() if not d.get("basis")]
+    if no_basis:
+        fail("CHUI_HERB_DECIDED に根拠（basis）の無い語があります（%s）。" % "、".join(no_basis))
+    new_words = ["%s：%s" % (h, w) for h, w in json.loads(hm.group(1)).items()
+                 if not (h in decided and decided[h].get("w") == w) and not any(w in t for t in texts)]
     if new_words:
         fail("生薬ごとの短い語が元の文にありません（%s）。語は元の文から取ってください。" % "、".join(new_words))
     untagged = sorted({h for e in chui.values() for h in ([e["herb"]] if isinstance(e.get("herb"), str) else e.get("herb", []))

@@ -9,7 +9,7 @@ mukumi/kidney	共通	hachimi-gosha-ninpu	前回の折りたたみ
 mukumi/kidney	共通	rikkunshi-hochu-ninjin-kanzo	前回の折りたたみ
 mukumi/kidney	共通	boi-hochu-kanzo	前回の折りたたみ
 mukumi/kidney	共通	boi-kanzo	前回の折りたたみ
-mukumi/kidney	テーマ	附子（真武湯など）：暑がり・のぼせ・赤ら顔の人では動悸・のぼせ・舌のしびれ・悪心が出やすい。妊婦には投与しないことが望ましい	前回のテーマの注意・移す前の行1
+mukumi/kidney	テーマ	附子（真武湯など）：暑がり・のぼせ・赤ら顔の人では動悸・のぼせ・舌のしびれ・悪心が出やすい。妊婦には投与しないことが望ましい<span class='ref'>PMDA 添付文書：ツムラ真武湯 9.1.2・9.5（2023年12月改訂 第1版）</span>	前回のテーマの注意・移す前の行1
 mukumi/kidney	テーマ	エキスで温まりが足りなければ加工ブシ末の追加を検討	前回のテーマの注意・移す前の行2
 mukumi/spleen	共通	boi-hochu-kanzo	前回の折りたたみ
 mukumi/spleen	共通	rikkunshi-hochu-ninjin-kanzo	前回の折りたたみ
@@ -21,7 +21,7 @@ mukumi/lung	共通	boi-kanzo	前回の本文
 mukumi/lung	共通	boi-hochu-kanzo	前回の折りたたみ
 mukumi/lung	共通	eppi-mao	前回の折りたたみ・移す前の行6
 mukumi/lung	共通	shinbu-bushi	前回の折りたたみ
-mukumi/lung	テーマ	甘草：補中益気湯と併用すると甘草が重なり、偽アルドステロン症が出やすくなる	前回のテーマの注意・移す前の行5
+mukumi/lung	テーマ	甘草：補中益気湯と併用すると甘草が重なり、偽アルドステロン症が出やすくなる<span class='ref'>PMDA 添付文書：ツムラ防已黄耆湯 10.2（2023年12月改訂 第1版）</span>	前回のテーマの注意・移す前の行5
 kayumi/wind	共通	shofu-ichou	前回の本文・移す前の行8
 kayumi/wind	共通	jumi-kanzo	前回の折りたたみ
 kayumi/wind	共通	eppi-mao	前回の折りたたみ
@@ -85,7 +85,7 @@ hie/yang	共通	juzen-hachimi-ichou	前回の折りたたみ
 hie/yang	共通	maobushi	前回の折りたたみ
 hie/yang	共通	juzen-ninjin-ichou	前回の折りたたみ
 hie/yang	テーマ	附子：暑がり・のぼせ・赤ら顔の人では動悸・のぼせ・舌のしびれ。妊婦には投与しないことが望ましい（八味地黄丸・牛車腎気丸は牡丹皮、牛車腎気丸は牛膝も含み、流早産の危険もある）。小児は慎重に、高齢者は減量など<span class='ref'>PMDA 添付文書：ツムラ八味地黄丸 9.1.2・9.5・9.7・9.8（2023年12月改訂 第1版）</span><span class='ref'>PMDA 添付文書：ツムラ牛車腎気丸 9.1.2・9.5・9.7・9.8（2023年12月改訂 第1版）</span>	前回のテーマの注意・移す前の行16
-hie/yang	テーマ	八味地黄丸：胃腸の著しく弱い人では食欲不振・胃部不快感・腹痛・下痢等。胃腸が弱ければ真武湯を	前回のテーマの注意・移す前の行17
+hie/yang	テーマ	八味地黄丸：胃腸の著しく弱い人では食欲不振・胃部不快感・腹痛・下痢等。胃腸が弱ければ真武湯を<span class='ref'>PMDA 添付文書：ツムラ八味地黄丸 9.1.3（2023年12月改訂 第1版）</span>	前回のテーマの注意・移す前の行17
 hie/yang	テーマ	心陽虚の動悸・息切れは、心不全・不整脈を除外してから	前回のテーマの注意・移す前の行18
 hie/cold	共通	mao-makyo-maobushi	前回の折りたたみ
 hie/cold	共通	maobushi	前回の折りたたみ・移す前の行20
@@ -982,3 +982,202 @@ zessen/kyo	共通	sansonin-ichou	前回の本文
 zessen/kyo	共通	rokumi-ninpu	前回の本文・移す前の行205
 zessen/kyo	共通	rokumi-ichou	前回の本文・移す前の行204
 zessen/kyo	共通	oren-sanshishi	前回の折りたたみ
+mukumi/spleen	共通	pmda128-kanzo	2026-12-20 添付文書から追加
+kayumi/wind	共通	pmda45-kanzo	2026-12-20 添付文書から追加
+kayumi/damp	共通	pmda34-kanzo	2026-12-20 添付文書から追加
+kayumi/damp	共通	pmda34-9-1	2026-12-20 添付文書から追加
+kayumi/blood	共通	pmda106-kanzo	2026-12-20 添付文書から追加
+kayumi/blood	共通	pmda106-9-1	2026-12-20 添付文書から追加
+kayumi/blood	共通	pmda106-ninpu	2026-12-20 添付文書から追加
+kayumi/liver	共通	pmda35-kanzo	2026-12-20 添付文書から追加
+kayumi/liver	共通	pmda35-9-1	2026-12-20 添付文書から追加
+hie/yang	共通	pmda39-kanzo	2026-12-20 添付文書から追加
+hie/yang	共通	pmda18-kanzo	2026-12-20 添付文書から追加
+hie/yang	共通	pmda18-bushi	2026-12-20 添付文書から追加
+hie/yang	共通	pmda18-9-1	2026-12-20 添付文書から追加
+hie/yang	共通	pmda18-ninpu	2026-12-20 添付文書から追加
+hie/cold	共通	pmda45-kanzo	2026-12-20 添付文書から追加
+hie/cold	共通	pmda106-kanzo	2026-12-20 添付文書から追加
+hie/cold	共通	pmda106-9-1	2026-12-20 添付文書から追加
+hie/cold	共通	pmda106-ninpu	2026-12-20 添付文書から追加
+hie/cold	共通	pmda38-kanzo	2026-12-20 添付文書から追加
+hie/cold	共通	pmda38-9-1	2026-12-20 添付文書から追加
+hie/cold	共通	pmda63-kanzo	2026-12-20 添付文書から追加
+hie/cold	共通	pmda63-mao	2026-12-20 添付文書から追加
+hie/cold	共通	pmda63-9-1	2026-12-20 添付文書から追加
+hie/stag	共通	pmda106-kanzo	2026-12-20 添付文書から追加
+hie/stag	共通	pmda106-9-1	2026-12-20 添付文書から追加
+hie/stag	共通	pmda106-ninpu	2026-12-20 添付文書から追加
+hie/stag	共通	pmda35-kanzo	2026-12-20 添付文書から追加
+hie/stag	共通	pmda35-9-1	2026-12-20 添付文書から追加
+hie/qb	共通	pmda65-kanzo	2026-12-20 添付文書から追加
+hie/qb	共通	pmda65-9-1	2026-12-20 添付文書から追加
+hie/qb	共通	pmda23-9-1	2026-12-20 添付文書から追加
+fumin/xu	共通	pmda65-kanzo	2026-12-20 添付文書から追加
+fumin/xu	共通	pmda65-9-1	2026-12-20 添付文書から追加
+fumin/xu	共通	pmda26-kanzo	2026-12-20 添付文書から追加
+fumin/yin	共通	pmda26-kanzo	2026-12-20 添付文書から追加
+fumin/yin	共通	pmda120-kanzo	2026-12-20 添付文書から追加
+fumin/yin	共通	pmda11-kanzo	2026-12-20 添付文書から追加
+fumin/yin	共通	pmda11-ae	2026-12-20 添付文書から追加
+bempi/shitsu	共通	pmda84-kanzo	2026-12-20 添付文書から追加
+bempi/shitsu	共通	pmda84-daio	2026-12-20 添付文書から追加
+bempi/shitsu	共通	pmda84-9-1	2026-12-20 添付文書から追加
+bempi/shitsu	共通	pmda84-ninpu	2026-12-20 添付文書から追加
+bempi/qi	共通	pmda35-kanzo	2026-12-20 添付文書から追加
+bempi/qi	共通	pmda35-9-1	2026-12-20 添付文書から追加
+bempi/qi	共通	pmda84-kanzo	2026-12-20 添付文書から追加
+bempi/qi	共通	pmda84-daio	2026-12-20 添付文書から追加
+bempi/qi	共通	pmda84-9-1	2026-12-20 添付文書から追加
+bempi/qi	共通	pmda84-ninpu	2026-12-20 添付文書から追加
+bempi/qi	共通	pmda134-kanzo	2026-12-20 添付文書から追加
+bempi/qi	共通	pmda134-daio	2026-12-20 添付文書から追加
+bempi/qi	共通	pmda134-9-1	2026-12-20 添付文書から追加
+bempi/qi	共通	pmda134-ninpu	2026-12-20 添付文書から追加
+bempi/qi	共通	pmda60-kanzo	2026-12-20 添付文書から追加
+bempi/cold	共通	pmda84-kanzo	2026-12-20 添付文書から追加
+bempi/cold	共通	pmda84-daio	2026-12-20 添付文書から追加
+bempi/cold	共通	pmda84-9-1	2026-12-20 添付文書から追加
+bempi/cold	共通	pmda84-ninpu	2026-12-20 添付文書から追加
+bempi/cold	共通	pmda60-kanzo	2026-12-20 添付文書から追加
+bempi/dry	共通	pmda23-9-1	2026-12-20 添付文書から追加
+zutsu/gaikan	共通	pmda45-kanzo	2026-12-20 添付文書から追加
+zutsu/gaikan	共通	pmda124-kanzo	2026-12-20 添付文書から追加
+zutsu/gaikan	共通	pmda124-9-1	2026-12-20 添付文書から追加
+zutsu/gaikan	共通	pmda2-kanzo	2026-12-20 添付文書から追加
+zutsu/gaikan	共通	pmda2-mao	2026-12-20 添付文書から追加
+zutsu/gaikan	共通	pmda2-9-1	2026-12-20 添付文書から追加
+zutsu/gaikan	共通	pmda70-kanzo	2026-12-20 添付文書から追加
+zutsu/kanyo	共通	pmda46-9-1	2026-12-20 添付文書から追加
+zutsu/tan	共通	pmda39-kanzo	2026-12-20 添付文書から追加
+zutsu/oketsu	共通	pmda106-kanzo	2026-12-20 添付文書から追加
+zutsu/oketsu	共通	pmda106-9-1	2026-12-20 添付文書から追加
+zutsu/oketsu	共通	pmda106-ninpu	2026-12-20 添付文書から追加
+zutsu/oketsu	共通	pmda35-kanzo	2026-12-20 添付文書から追加
+zutsu/oketsu	共通	pmda35-9-1	2026-12-20 添付文書から追加
+zutsu/oketsu	共通	pmda23-9-1	2026-12-20 添付文書から追加
+zutsu/oketsu	共通	pmda89-kanzo	2026-12-20 添付文書から追加
+zutsu/oketsu	共通	pmda89-daio	2026-12-20 添付文書から追加
+zutsu/oketsu	共通	pmda89-9-1	2026-12-20 添付文書から追加
+zutsu/oketsu	共通	pmda89-ninpu	2026-12-20 添付文書から追加
+zutsu/oketsu	共通	pmda53-kanzo	2026-12-20 添付文書から追加
+zutsu/oketsu	共通	pmda53-9-1	2026-12-20 添付文書から追加
+zutsu/oketsu	共通	pmda53-ninpu	2026-12-20 添付文書から追加
+zutsu/kanin	共通	pmda38-kanzo	2026-12-20 添付文書から追加
+zutsu/kanin	共通	pmda38-9-1	2026-12-20 添付文書から追加
+zutsu/kanin	共通	pmda82-kanzo	2026-12-20 添付文書から追加
+zutsu/kyo	共通	pmda23-9-1	2026-12-20 添付文書から追加
+zutsu/kyo	共通	pmda46-9-1	2026-12-20 添付文書から追加
+tahan/jihan	共通	pmda45-kanzo	2026-12-20 添付文書から追加
+tahan/jihan	共通	pmda98-kanzo	2026-12-20 添付文書から追加
+tahan/tohan	共通	pmda11-kanzo	2026-12-20 添付文書から追加
+tahan/tohan	共通	pmda11-ae	2026-12-20 添付文書から追加
+tahan/tohan	共通	pmda98-kanzo	2026-12-20 添付文書から追加
+tahan/netsu	共通	pmda34-kanzo	2026-12-20 添付文書から追加
+tahan/netsu	共通	pmda34-9-1	2026-12-20 添付文書から追加
+tahan/kanutsu	共通	pmda35-kanzo	2026-12-20 添付文書から追加
+tahan/kanutsu	共通	pmda35-9-1	2026-12-20 添付文書から追加
+tahan/kanutsu	共通	pmda26-kanzo	2026-12-20 添付文書から追加
+tahan/kanutsu	共通	pmda10-kanzo	2026-12-20 添付文書から追加
+tahan/kanutsu	共通	pmda10-ae	2026-12-20 添付文書から追加
+tan2/hi	共通	pmda81-kanzo	2026-12-20 添付文書から追加
+tan2/hi	共通	pmda66-kanzo	2026-12-20 添付文書から追加
+tan2/hai	共通	pmda66-kanzo	2026-12-20 添付文書から追加
+tan2/netsu	共通	pmda109-kanzo	2026-12-20 添付文書から追加
+tan2/netsu	共通	pmda109-ae	2026-12-20 添付文書から追加
+tan2/netsu	共通	pmda109-9-1	2026-12-20 添付文書から追加
+tan2/netsu	共通	pmda95-kanzo	2026-12-20 添付文書から追加
+tan2/netsu	共通	pmda95-mao	2026-12-20 添付文書から追加
+tan2/netsu	共通	pmda95-9-1	2026-12-20 添付文書から追加
+tan2/jin	共通	pmda39-kanzo	2026-12-20 添付文書から追加
+tan2/jin	共通	pmda119-kanzo	2026-12-20 添付文書から追加
+jimei/jin	共通	pmda46-9-1	2026-12-20 添付文書から追加
+jimei/kanka	共通	pmda46-9-1	2026-12-20 添付文書から追加
+jimei/kyo	共通	pmda39-kanzo	2026-12-20 添付文書から追加
+jimei/tanka	共通	pmda39-kanzo	2026-12-20 添付文書から追加
+memai/tan	共通	pmda39-kanzo	2026-12-20 添付文書から追加
+memai/tan	共通	pmda23-9-1	2026-12-20 添付文書から追加
+memai/kan	共通	pmda46-9-1	2026-12-20 添付文書から追加
+memai/kyo	共通	pmda65-kanzo	2026-12-20 添付文書から追加
+memai/kyo	共通	pmda65-9-1	2026-12-20 添付文書から追加
+memai/kyo	共通	pmda23-9-1	2026-12-20 添付文書から追加
+memai/jin	共通	pmda46-9-1	2026-12-20 添付文書から追加
+nikibi/hai	共通	pmda34-kanzo	2026-12-20 添付文書から追加
+nikibi/hai	共通	pmda34-9-1	2026-12-20 添付文書から追加
+nikibi/netsu	共通	pmda106-kanzo	2026-12-20 添付文書から追加
+nikibi/netsu	共通	pmda106-9-1	2026-12-20 添付文書から追加
+nikibi/netsu	共通	pmda106-ninpu	2026-12-20 添付文書から追加
+nikibi/netsu	共通	pmda23-9-1	2026-12-20 添付文書から追加
+moukou/kyo	共通	pmda98-kanzo	2026-12-20 添付文書から追加
+datsumou/utsu	共通	pmda35-kanzo	2026-12-20 添付文書から追加
+datsumou/utsu	共通	pmda35-9-1	2026-12-20 添付文書から追加
+datsumou/utsu	共通	pmda26-kanzo	2026-12-20 添付文書から追加
+datsumou/kyo	共通	pmda65-kanzo	2026-12-20 添付文書から追加
+datsumou/kyo	共通	pmda65-9-1	2026-12-20 添付文書から追加
+datsumou/kyo	共通	pmda23-9-1	2026-12-20 添付文書から追加
+datsumou/netsu	共通	pmda34-kanzo	2026-12-20 添付文書から追加
+datsumou/netsu	共通	pmda34-9-1	2026-12-20 添付文書から追加
+datsumou/jin	共通	pmda26-kanzo	2026-12-20 添付文書から追加
+katakori/gai	共通	pmda18-kanzo	2026-12-20 添付文書から追加
+katakori/gai	共通	pmda18-bushi	2026-12-20 添付文書から追加
+katakori/gai	共通	pmda18-9-1	2026-12-20 添付文書から追加
+katakori/gai	共通	pmda18-ninpu	2026-12-20 添付文書から追加
+katakori/gai	共通	pmda63-kanzo	2026-12-20 添付文書から追加
+katakori/gai	共通	pmda63-mao	2026-12-20 添付文書から追加
+katakori/gai	共通	pmda63-9-1	2026-12-20 添付文書から追加
+katakori/gai	共通	pmda124-kanzo	2026-12-20 添付文書から追加
+katakori/gai	共通	pmda124-9-1	2026-12-20 添付文書から追加
+katakori/gai	共通	pmda2-kanzo	2026-12-20 添付文書から追加
+katakori/gai	共通	pmda2-mao	2026-12-20 添付文書から追加
+katakori/gai	共通	pmda2-9-1	2026-12-20 添付文書から追加
+katakori/oketsu	共通	pmda35-kanzo	2026-12-20 添付文書から追加
+katakori/oketsu	共通	pmda35-9-1	2026-12-20 添付文書から追加
+katakori/oketsu	共通	pmda89-kanzo	2026-12-20 添付文書から追加
+katakori/oketsu	共通	pmda89-daio	2026-12-20 添付文書から追加
+katakori/oketsu	共通	pmda89-9-1	2026-12-20 添付文書から追加
+katakori/oketsu	共通	pmda89-ninpu	2026-12-20 添付文書から追加
+katakori/oketsu	共通	pmda53-kanzo	2026-12-20 添付文書から追加
+katakori/oketsu	共通	pmda53-9-1	2026-12-20 添付文書から追加
+katakori/oketsu	共通	pmda53-ninpu	2026-12-20 添付文書から追加
+katakori/kyo	共通	pmda18-kanzo	2026-12-20 添付文書から追加
+katakori/kyo	共通	pmda18-bushi	2026-12-20 添付文書から追加
+katakori/kyo	共通	pmda18-9-1	2026-12-20 添付文書から追加
+katakori/kyo	共通	pmda18-ninpu	2026-12-20 添付文書から追加
+katakori/kyo	共通	pmda23-9-1	2026-12-20 添付文書から追加
+katakori/kyo	共通	pmda98-kanzo	2026-12-20 添付文書から追加
+katakori/tan	共通	pmda39-kanzo	2026-12-20 添付文書から追加
+katakori/tan	共通	pmda53-kanzo	2026-12-20 添付文書から追加
+katakori/tan	共通	pmda53-9-1	2026-12-20 添付文書から追加
+katakori/tan	共通	pmda53-ninpu	2026-12-20 添付文書から追加
+koe/gai	共通	pmda109-kanzo	2026-12-20 添付文書から追加
+koe/gai	共通	pmda109-ae	2026-12-20 添付文書から追加
+koe/gai	共通	pmda109-9-1	2026-12-20 添付文書から追加
+koe/gai	共通	pmda138-kanzo	2026-12-20 添付文書から追加
+koe/kanka	共通	pmda70-kanzo	2026-12-20 添付文書から追加
+koe/oketsu	共通	pmda138-kanzo	2026-12-20 添付文書から追加
+koe/yin	共通	pmda92-kanzo	2026-12-20 添付文書から追加
+koe/yin	共通	pmda92-9-1	2026-12-20 添付文書から追加
+koe/kyo	共通	pmda98-kanzo	2026-12-20 添付文書から追加
+koe/kyo	共通	pmda66-kanzo	2026-12-20 添付文書から追加
+hoteri/yin	共通	pmda11-kanzo	2026-12-20 添付文書から追加
+hoteri/yin	共通	pmda11-ae	2026-12-20 添付文書から追加
+hoteri/jitsu	共通	pmda34-kanzo	2026-12-20 添付文書から追加
+hoteri/jitsu	共通	pmda34-9-1	2026-12-20 添付文書から追加
+hoteri/kyo	共通	pmda98-kanzo	2026-12-20 添付文書から追加
+himan/hi	共通	pmda128-kanzo	2026-12-20 添付文書から追加
+himan/hi	共通	pmda23-9-1	2026-12-20 添付文書から追加
+himan/hi	共通	pmda81-kanzo	2026-12-20 添付文書から追加
+himan/i	共通	pmda34-kanzo	2026-12-20 添付文書から追加
+himan/i	共通	pmda34-9-1	2026-12-20 添付文書から追加
+himan/jin	共通	pmda39-kanzo	2026-12-20 添付文書から追加
+himan/jin	共通	pmda23-9-1	2026-12-20 添付文書から追加
+himan/kan	共通	pmda35-kanzo	2026-12-20 添付文書から追加
+himan/kan	共通	pmda35-9-1	2026-12-20 添付文書から追加
+himan/kan	共通	pmda10-kanzo	2026-12-20 添付文書から追加
+himan/kan	共通	pmda10-ae	2026-12-20 添付文書から追加
+natsuaki/hi	共通	pmda128-kanzo	2026-12-20 添付文書から追加
+natsuaki/hi	共通	pmda115-kanzo	2026-12-20 添付文書から追加
+natsuaki/ki	共通	pmda98-kanzo	2026-12-20 添付文書から追加
+natsuaki/yu	共通	pmda65-kanzo	2026-12-20 添付文書から追加
+natsuaki/yu	共通	pmda65-9-1	2026-12-20 添付文書から追加
+natsuaki/yu	共通	pmda70-kanzo	2026-12-20 添付文書から追加

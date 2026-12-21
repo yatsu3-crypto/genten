@@ -173,7 +173,7 @@ function cautionHTML(k){
     (hb.lines.length + hb.rest.length + r.caution.length ? '<ul class="tight">' + hb.lines.map(li).join("") + hb.rest.map(function(e){ return li(chuiItem(e)); }).join("") + r.caution.map(li).join("") + "</ul>"
       : '<p class="hint">この処方についての注意文は、この証の一覧にありません（添付文書で確認）。ほかの方剤の注意は下の折りたたみに。</p>') +
     (cnt ? '<details class="sh-chui-alt"><summary>' + (hb.merged.length ? "元の文とほかの方剤の注意" : "ほかの方剤の注意") + "（" + cnt + "件）</summary>" +
-      sub("生薬ごとにまとめた行の元の文", hb.merged) + sub("ほかの方剤の注意", x.fold) + "</details>" : "");
+      sub("生薬ごとにまとめた行の元の文・同じ内容の文", hb.merged) + sub("ほかの方剤の注意", x.fold) + "</details>" : "");
 }
 function renderDetail(){
   var s = S(), T = M().types;
