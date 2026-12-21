@@ -45,6 +45,8 @@ EKISU = ROOT / "data" / "ekisu.tsv"
 CHUI_JS = MODULES / "common" / "chui.js"
 CHUI_SETS = MODULES / "shou" / "chui-sets.js"
 CHUI_BASE = ROOT / "data" / "chui-baseline.tsv"
+# 対応・受診の指示とみなす語（生薬の行にまとまる文・same の文で、これを含むものは act の印が要る）
+ACT_WORDS = ["中止", "連絡", "受診", "止め", "やめ"]
 PMDA_CHECK = ROOT / "sources" / "pmda-check.md"
 
 # 下部タブの順。template.html の .apptab と同じ並び
@@ -422,6 +424,55 @@ def check_chui():
                        if h not in json.loads(hm.group(1))})
     if untagged:
         fail("chui.js の herb に、短い語の表に無い生薬があります（%s）。" % "、".join(untagged))
+    # 対応・受診の指示を含む文の印（2026-12-22 院長決定）：生薬の行にまとまる文（herb）・同じ内容として回す文（same）は
+    # 折りたたみに回りうる。指示の語を含むのに act の印が無い、または印の生薬に対応の文（CHUI_HERB_ACT）が無いときは止める
+    am = re.search(r"var CHUI_HERB_ACT = (\{.*?\}\});", read(CHUI_JS))
+    acts = json.loads(am.group(1)) if am else {}
+    no_act = []
+    for e in chui.values():
+        herbs = [e["herb"]] if isinstance(e.get("herb"), str) else list(e.get("herb", []))
+        if e.get("same"):
+            herbs.append(e["same"])
+        plain = re.sub(r"<[^>]+>", "", re.sub(r"<span class='ref'>.*?</span>", "", e["t"]))
+        if e.get("act") and e["act"] not in acts:
+            no_act.append("%s（印 %s の対応の文が無い）" % (e["id"], e["act"]))
+        elif herbs and any(w in plain for w in ACT_WORDS) and e.get("act") not in herbs:
+            no_act.append("%s（指示の語があるのに act の印が無い）" % e["id"])
+    if no_act:
+        fail("折りたたみに回りうる文の対応・受診の指示が、生薬の行の対応の文で置き換えられません：%s。chui.js の act と CHUI_HERB_ACT を確かめてください。"
+             % "、".join(no_act[:3]))
+    # 患者への指示（2026-12-22）：act の文に「連絡」「受診」があるとき、その文の方剤のうち印の生薬を含む製剤（本文の対象なら生薬の行の括弧に入る）は、
+    # 生薬の行に患者への指示（CHUI_HERB_ACT の pt）が出る製剤か、文の keep（本文に残す製剤）に書いた製剤のどちらかであること。
+    # keep に、患者への指示が出る製剤や、生薬を含まない製剤を書いていても止める
+    tsv = fm.read_tsv(EKISU)
+    herbs_of = {n: {r["生薬名"] for r in rows} | {fm.norm_herb(r["生薬名"]) for r in rows} for n, rows in tsv.items()}
+    no_pt, n_pt = [], 0
+    for e in chui.values():
+        plain = re.sub(r"<[^>]+>", "", re.sub(r"<span class='ref'>.*?</span>", "", e["t"]))
+        if not e.get("act") or not re.search("連絡|受診", plain):
+            if e.get("keep"):
+                no_pt.append("%s（患者への指示の語が無いのに keep がある）" % e["id"])
+            continue
+        n_pt += 1
+        a = acts.get(e["act"], {})
+        pt = set((a.get("pt") or {}).get("fs", []))
+        keep = set(e.get("keep", []))
+        for f in e["f"]:
+            name = fm.NAME_VARIANTS.get(f, f)
+            if e["act"] not in herbs_of.get(name, ()):
+                if f in keep:
+                    no_pt.append("%s の keep の %s（%s を含まない）" % (e["id"], f, e["act"]))
+                continue
+            if name in pt and f in keep:
+                no_pt.append("%s の keep の %s（患者への指示が出る製剤）" % (e["id"], f))
+            elif name not in pt and f not in keep:
+                no_pt.append("%s の %s（生薬の行に患者への指示が出ないのに keep に無い）" % (e["id"], f))
+    if no_pt:
+        fail("患者への指示（連絡・受診）を含む文が、生薬の行の患者への指示で置き換えられない組み合わせがあります：%s。"
+             "chui.js の CHUI_HERB_ACT の pt（添付文書の写しで確かめた製剤）か、文の keep を確かめてください。" % "、".join(no_pt[:3]))
+    print("安全装置：患者への指示（連絡・受診）を含む文 %d 件は、生薬の行に患者への指示が出る製剤のときだけ本文から外れます（keep %d 製剤は本文に残す）"
+          % (n_pt, sum(len(e.get("keep", [])) for e in chui.values())))
+    print("安全装置：対応・受診の指示を含む文 %d 件は、生薬の行の対応の文で置き換えられます" % sum(1 for e in chui.values() if e.get("act")))
     missing, n = [], 0
     cov = {k: covered(v) for k, v in sets.items()}
     for line in read(CHUI_BASE).splitlines():
