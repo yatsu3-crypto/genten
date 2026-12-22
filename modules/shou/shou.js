@@ -82,11 +82,21 @@ function buildFindings(){
   });
   var r = $("#shRed"); r.innerHTML = "";
   m.red.forEach(function(x){ r.appendChild(chip(x[0], x[1], "var(--alert)", s.red)); });
+  /* redFirst のテーマ（裂紋舌）は「先に確認」を判定結果より上に置く。ほかのテーマは判定結果の下 */
+  var card = $("#shRedCard"), res = $("#shRes");
+  if (m.redFirst) res.parentNode.insertBefore(card, res);
+  else res.parentNode.insertBefore(card, res.nextSibling);
 }
+/* base のあるテーマ（裂紋舌）：base の所見（舌色・苔・歯痕など）が1つも選ばれていなければ、どの型にも点を入れない */
+function gated(){ var b = M().base; return !!b && !b.some(function(id){ return S().on.has(id); }); }
+/* normal のあるテーマ（裂紋舌）：normal の所見がすべて選ばれたら、型と処方の代わりに normalMsg（「先に確認」に該当があれば normalRedMsg）を出す */
+function isNormal(){ var n = M().normal; return !!n && n.every(function(id){ return S().on.has(id); }); }
 function scores(){
-  var sc = {}, mx = {};
+  var sc = {}, mx = {}, g = gated();
   KEYS().forEach(function(k){ sc[k] = 0; mx[k] = 0; });
-  M().sx.forEach(function(x){ for (var k in x[3]){ mx[k] += x[3][k]; if (S().on.has(x[0])) sc[k] += x[3][k]; } });
+  M().sx.forEach(function(x){ for (var k in x[3]){ mx[k] += x[3][k]; if (!g && S().on.has(x[0])) sc[k] += x[3][k]; } });
+  /* adjust のあるテーマ（裂紋舌）：足したあとの点を、院長が決めた組み合わせの規則で直す */
+  if (!g && M().adjust) M().adjust(sc, hasTag);
   return {sc: sc, mx: mx};
 }
 function render(){
@@ -97,9 +107,13 @@ function render(){
     var p = mx[k] ? Math.round(sc[k] / mx[k] * 100) : 0;
     return '<div class="sh-bar"><span style="color:' + T[k].color + ';font-weight:700">' + T[k].bar + '</span><div class="sh-track"><div class="sh-fill" style="width:' + p + '%;background:' + T[k].color + '"></div></div><span>' + sc[k] + "</span></div>";
   }).join("") + "</div>";
-  var html;
-  if (sc[top] === 0){
-    html = '<h3>所見を選択してください</h3><p class="hint">判定結果と処方がここに表示されます。</p>' + bars;
+  var html, normal = isNormal();
+  if (normal){
+    /* 「先に確認」に1つでも該当したら「治療不要」は出さず、確認を優先する表示（裂紋舌。院長決定 2026-12-22） */
+    html = s.red.size && m.normalRedMsg ? m.normalRedMsg : m.normalMsg;
+  } else if (sc[top] === 0){
+    html = s.on.size && gated() && m.gateMsg ? m.gateMsg + bars
+      : '<h3>所見を選択してください</h3><p class="hint">判定結果と処方がここに表示されます。</p>' + bars;
   } else {
     var combo = sec && sc[sec] > 0 && sc[sec] >= sc[top] * 0.6;
     var key = [top, sec].sort().join("+");
@@ -116,11 +130,11 @@ function render(){
       '<div style="margin-top:12px">' + bars + "</div>";
     s.cur = top; s.curPt = top;
   }
-  html += linkHTML(m.addons(hasTag, sc[top] ? top : null));
+  if (!normal) html += linkHTML(m.addons(hasTag, sc[top] ? top : null));
   html += hfLine(html);
-  $("#shRes").style.borderLeftColor = sc[top] ? T[top].color : "var(--ink)";
+  $("#shRes").style.borderLeftColor = !normal && sc[top] ? T[top].color : "var(--ink)";
   $("#shRes").innerHTML = html;
-  $("#shRedMsg").innerHTML = s.red.size ? '<div class="alert">⚠ 該当あり：' + m.redMsg(s.red) + "</div>" : "";
+  $("#shRedMsg").innerHTML = (s.red.size ? '<div class="alert">⚠ 該当あり：' + m.redMsg(s.red) + "</div>" : "") + (m.redNote || "");
   renderDetail(); renderPt();
 }
 
@@ -154,6 +168,7 @@ function seg(el, sel, fn){
 function recNow(k){
   var m = M(), sc = scores().sc, main1 = formulaIds(m.rx[k].main).slice(0, 1);
   if (!S().on.size) return {ids: main1, why: "所見なし"};
+  if (isNormal()) return {ids: main1, why: "正常変異の可能性。判定では処方を出さない"};
   var top = KEYS().slice().sort(function(a, b){ return sc[b] - sc[a]; })[0];
   if (k !== top) return {ids: main1, why: "判定の1位ではない"};
   if (!sc[k]) return {ids: main1, why: "この証の点が0"};
@@ -192,7 +207,8 @@ function renderDetail(){
       }).join("");
     }).join("") + "</div>" +
     (r.tcm ? '<div class="sh-card sh-kin"><h3>中医の代表方 → エキス剤</h3><table class="kv">' + r.tcm.map(function(t){ return "<tr><td>" + t[0] + "</td><td>" + linkHTML(t[1]) + "</td></tr>"; }).join("") + "</table></div>" : "") +
-    '<div class="sh-card"><h3>代替・鑑別</h3><ul class="tight">' + r.alt.map(function(a){ return "<li>" + linkHTML(a) + "</li>"; }).join("") + "</ul></div>" +
+    (r.check ? '<div class="sh-card sh-kin"><h3>並行して確認</h3><p style="margin:0">' + r.check + "</p></div>" : "") +
+    (r.alt.length ? '<div class="sh-card"><h3>代替・鑑別</h3><ul class="tight">' + r.alt.map(function(a){ return "<li>" + linkHTML(a) + "</li>"; }).join("") + "</ul></div>" : "") +
     '<div class="sh-card sh-caution"><h3>注意</h3>' + cautionHTML(s.cur) +
     '<p class="hint">赤い生薬＝重複・副作用に注意。構成は PMDA 添付文書の組成（ツムラ。ツムラに無い方剤は他社）から。<br>注意文は各製剤の PMDA 添付文書（ツムラ。多くは2023年12月改訂 第1版、葛根湯は2026年8月改訂 第2版）の使用上の注意・用法に合わせた。「臨床上の工夫（分類：院長）」の札の行は添付文書に無い院長の工夫。' +
       '大腸メラノーシス：Zhang R, et al. Front Pharmacol 2023;14:1160480／富田ほか. medicina 2016;53(9):1374-1376。</p>' +

@@ -295,6 +295,13 @@ details.chui-sum[open]>summary::before{content:"▾"}
 /* 添付文書にない飲み方の工夫（院長の臨床判断）。注意文の本文とは別の行に出す（6日目・院長決定） */
 /* 社員が書いた文（原稿にない部分）。院長が確かめるまで付けておく札。色は藍の点線で「臨床上の工夫」と見分ける */
 .sh-shain{display:inline-block;font-size:11.5px;font-weight:700;color:var(--ai);border:1px dashed var(--ai);border-radius:999px;padding:0 8px;margin:0 6px 2px 0;line-height:1.6}
+/* 裂紋舌で使う札：出典（舌診タブの翻刻の札・文献）、中医診断学の一般的知識、要確認（出典を確かめていない）、院長確認待ち（処方） */
+.sh-src,.sh-gen,.sh-todo,.sh-wait{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:0 6px;margin:0 4px 2px 4px;line-height:1.6;vertical-align:baseline}
+.sh-src{color:var(--matsu);border:1px solid var(--matsu)}
+.sh-gen{color:var(--kin-d);border:1px solid var(--kin-d)}
+.sh-todo{color:var(--shu-d);border:1px dashed var(--shu-d)}
+.sh-wait{color:var(--kin-d);border:1.5px dashed var(--kin-d)}
+#m-shou a.sh-zs{color:var(--ai);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .sh-kufu{display:inline-block;font-size:11.5px;font-weight:700;color:var(--sumi2);border:1px dashed var(--sumi2);border-radius:999px;padding:0 8px;margin:0 6px 2px 0;line-height:1.6}
 
 /* 所見 */
@@ -388,6 +395,8 @@ details.chui-sum[open]>summary::before{content:"▾"}
 .zs-panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px;box-shadow:var(--shadow)}
 .zs-stack .zs-panel{margin-bottom:0}
 .zs-muted{color:var(--sumi2);font-size:12px}
+/* 証ナビ「裂紋舌」へのリンク（2026-12-22） */
+.zs-shou{display:flex;align-items:center;min-height:44px;font-weight:700;color:var(--ai);text-decoration:none}
 
 /* 模式図と要約 */
 .zs-tongue-row{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center;margin-bottom:12px}
@@ -738,7 +747,7 @@ details.chui-sum[open]>summary::before{content:"▾"}
 <div data-sub="dx">
   <div id="shIntro"></div>
   <div class="sh-card sh-result" id="shRes"></div>
-  <div class="sh-card">
+  <div class="sh-card" id="shRedCard">
     <div class="sh-grp"><span class="sh-dot" style="background:var(--alert)"></span><span id="shRedTitle"></span></div>
     <div class="sh-chips" id="shRed"></div>
     <div id="shRedMsg"></div>
@@ -1411,7 +1420,90 @@ var CHUI = [
 {"id": "pmdax143-9-6", "teikei": true, "f": ["大柴胡湯去大黄"], "t": "大柴胡湯去大黄：授乳婦では治療上の有益性及び母乳栄養の有益性を考慮し、授乳の継続又は中止を検討すること<span class='ref'>PMDA 添付文書：コタロー大柴胡湯去大黄 9.6（2023年7月改訂 第1版）</span>"},
 {"id": "pmdax144-9-6", "teikei": true, "f": ["腸癰湯"], "t": "腸癰湯：授乳婦では治療上の有益性及び母乳栄養の有益性を考慮し、授乳の継続又は中止を検討すること<span class='ref'>PMDA 添付文書：コタロー腸癰湯 9.6（2023年1月改訂 第1版）</span>"},
 {"id": "pmdax145-9-6", "teikei": true, "f": ["当帰芍薬散加附子"], "t": "当帰芍薬散加附子：授乳婦では治療上の有益性及び母乳栄養の有益性を考慮し、授乳の継続又は中止を検討すること<span class='ref'>PMDA 添付文書：三和当帰芍薬散加附子 9.6（2026年8月改訂 第3版）</span>"},
-{"id": "pmdax146-9-6", "teikei": true, "f": ["附子人参湯"], "t": "附子人参湯：授乳婦では治療上の有益性及び母乳栄養の有益性を考慮し、授乳の継続又は中止を検討すること<span class='ref'>PMDA 添付文書：三和附子理中湯 9.6（2025年9月改訂 第2版）</span>"}
+{"id": "pmdax146-9-6", "teikei": true, "f": ["附子人参湯"], "t": "附子人参湯：授乳婦では治療上の有益性及び母乳栄養の有益性を考慮し、授乳の継続又は中止を検討すること<span class='ref'>PMDA 添付文書：三和附子理中湯 9.6（2025年9月改訂 第2版）</span>"},
+{"id": "pmda1-11-1", "f": ["葛根湯"], "skin": true, "t": "葛根湯（重大な副作用）：偽アルドステロン症／ミオパチー／肝機能障害、黄疸／多形紅斑<span class='ref'>PMDA 添付文書：ツムラ葛根湯 11.1.1・11.1.2・11.1.3・11.1.4（2026年8月改訂 第2版）</span>"},
+{"id": "pmda3-11-1", "f": ["乙字湯"], "t": "乙字湯（重大な副作用）：間質性肺炎（咳嗽・呼吸困難・発熱等があらわれたら服用を中止し、ただちに連絡するよう患者に注意）／偽アルドステロン症／ミオパチー／肝機能障害、黄疸<span class='ref'>PMDA 添付文書：ツムラ乙字湯 11.1.1・11.1.2・11.1.3・11.1.4（2023年12月改訂 第1版）</span>"},
+{"id": "pmda5-11-1", "f": ["安中散"], "t": "安中散（重大な副作用）：偽アルドステロン症／ミオパチー<span class='ref'>PMDA 添付文書：ツムラ安中散 11.1.1・11.1.2（2023年12月改訂 第1版）</span>"},
+{"id": "pmda6-11-1", "f": ["十味敗毒湯"], "t": "十味敗毒湯（重大な副作用）：偽アルドステロン症／ミオパチー<span class='ref'>PMDA 添付文書：ツムラ十味敗毒湯 11.1.1・11.1.2（2023年12月改訂 第1版）</span>"},
+{"id": "pmda9-11-1", "f": ["小柴胡湯"], "t": "小柴胡湯（重大な副作用）：偽アルドステロン症／ミオパチー、横紋筋融解症<span class='ref'>PMDA 添付文書：ツムラ小柴胡湯 11.1.2・11.1.3（2023年12月改訂 第1版）</span>"},
+{"id": "pmda14-11-1", "f": ["半夏瀉心湯"], "t": "半夏瀉心湯（重大な副作用）：偽アルドステロン症／ミオパチー<span class='ref'>PMDA 添付文書：ツムラ半夏瀉心湯 11.1.2・11.1.3（2023年12月改訂 第1版）</span>"},
+{"id": "pmda19-11-1", "f": ["小青竜湯"], "t": "小青竜湯（重大な副作用）：偽アルドステロン症／ミオパチー／肝機能障害、黄疸<span class='ref'>PMDA 添付文書：ツムラ小青竜湯 11.1.2・11.1.3・11.1.4（2023年12月改訂 第1版）</span>"},
+{"id": "pmda20-11-1", "f": ["防已黄耆湯"], "t": "防已黄耆湯（重大な副作用）：間質性肺炎（咳嗽・呼吸困難・発熱等があらわれたら服用を中止し、ただちに連絡するよう患者に注意）／ミオパチー／肝機能障害、黄疸<span class='ref'>PMDA 添付文書：ツムラ防已黄耆湯 11.1.1・11.1.3・11.1.4（2023年12月改訂 第1版）</span>"},
+{"id": "pmda22-11-1", "f": ["消風散"], "t": "消風散（重大な副作用）：偽アルドステロン症／ミオパチー<span class='ref'>PMDA 添付文書：ツムラ消風散 11.1.1・11.1.2（2023年12月改訂 第1版）</span>"},
+{"id": "pmda24-11-1", "f": ["加味逍遙散"], "t": "加味逍遙散（重大な副作用）：ミオパチー<span class='ref'>PMDA 添付文書：ツムラ加味逍遙散 11.1.2（2023年12月改訂 第1版）</span>"},
+{"id": "pmda25-11-1", "f": ["桂枝茯苓丸"], "t": "桂枝茯苓丸（重大な副作用）：肝機能障害、黄疸<span class='ref'>PMDA 添付文書：ツムラ桂枝茯苓丸 11.1.1（2023年12月改訂 第1版）</span>"},
+{"id": "pmda27-11-1", "f": ["麻黄湯"], "t": "麻黄湯（重大な副作用）：偽アルドステロン症／ミオパチー<span class='ref'>PMDA 添付文書：ツムラ麻黄湯 11.1.1・11.1.2（2023年12月改訂 第1版）</span>"},
+{"id": "pmda28-11-1", "f": ["越婢加朮湯"], "t": "越婢加朮湯（重大な副作用）：偽アルドステロン症／ミオパチー<span class='ref'>PMDA 添付文書：ツムラ越婢加朮湯 11.1.1・11.1.2（2023年12月改訂 第1版）</span>"},
+{"id": "pmda29-11-1", "f": ["麦門冬湯"], "t": "麦門冬湯（重大な副作用）：間質性肺炎（咳嗽・呼吸困難・発熱等があらわれたら服用を中止し、ただちに連絡するよう患者に注意）／偽アルドステロン症／ミオパチー／肝機能障害、黄疸<span class='ref'>PMDA 添付文書：ツムラ麦門冬湯 11.1.1・11.1.2・11.1.3・11.1.4（2023年12月改訂 第1版）</span>"},
+{"id": "pmda32-11-1", "f": ["人参湯"], "t": "人参湯（重大な副作用）：偽アルドステロン症／ミオパチー<span class='ref'>PMDA 添付文書：ツムラ人参湯 11.1.1・11.1.2（2023年12月改訂 第1版）</span>"},
+{"id": "pmda41-11-1", "f": ["補中益気湯"], "t": "補中益気湯（重大な副作用）：間質性肺炎（咳嗽・呼吸困難・発熱等があらわれたら服用を中止し、ただちに連絡するよう患者に注意）／偽アルドステロン症／ミオパチー／肝機能障害、黄疸<span class='ref'>PMDA 添付文書：ツムラ補中益気湯 11.1.1・11.1.2・11.1.3・11.1.4（2023年12月改訂 第1版）</span>"},
+{"id": "pmda43-11-1", "f": ["六君子湯"], "t": "六君子湯（重大な副作用）：偽アルドステロン症／ミオパチー／肝機能障害、黄疸<span class='ref'>PMDA 添付文書：ツムラ六君子湯 11.1.1・11.1.2・11.1.3（2023年12月改訂 第1版）</span>"},
+{"id": "pmda47-11-1", "f": ["釣藤散"], "t": "釣藤散（重大な副作用）：ミオパチー<span class='ref'>PMDA 添付文書：ツムラ釣藤散 11.1.2（2023年12月改訂 第1版）</span>"},
+{"id": "pmda48-11-1", "f": ["十全大補湯"], "t": "十全大補湯（重大な副作用）：偽アルドステロン症／ミオパチー／肝機能障害、黄疸<span class='ref'>PMDA 添付文書：ツムラ十全大補湯 11.1.1・11.1.2・11.1.3（2023年12月改訂 第1版）</span>"},
+{"id": "pmda50-11-1", "f": ["荊芥連翹湯"], "t": "荊芥連翹湯（重大な副作用）：間質性肺炎／偽アルドステロン症／ミオパチー／肝機能障害、黄疸／腸間膜静脈硬化症<span class='ref'>PMDA 添付文書：ツムラ荊芥連翹湯 11.1.1・11.1.2・11.1.3・11.1.4・11.1.5（2023年12月改訂 第1版）</span>"},
+{"id": "pmda51-11-1", "f": ["潤腸湯"], "t": "潤腸湯（重大な副作用）：偽アルドステロン症／ミオパチー<span class='ref'>PMDA 添付文書：ツムラ潤腸湯 11.1.2・11.1.3（2023年12月改訂 第1版）</span>"},
+{"id": "pmda52-11-1", "f": ["薏苡仁湯"], "t": "薏苡仁湯（重大な副作用）：偽アルドステロン症／ミオパチー<span class='ref'>PMDA 添付文書：ツムラよく苡仁湯 11.1.1・11.1.2（2023年12月改訂 第1版）</span>"},
+{"id": "pmda54-11-1", "f": ["抑肝散"], "t": "抑肝散（重大な副作用）：ミオパチー、横紋筋融解症<span class='ref'>PMDA 添付文書：ツムラ抑肝散 11.1.4（2023年12月改訂 第1版）</span>"},
+{"id": "pmda55-11-1", "f": ["麻杏甘石湯"], "t": "麻杏甘石湯（重大な副作用）：偽アルドステロン症／ミオパチー<span class='ref'>PMDA 添付文書：ツムラ麻杏甘石湯 11.1.1・11.1.2（2023年12月改訂 第1版）</span>"},
+{"id": "pmda56-11-1", "f": ["五淋散"], "t": "五淋散（重大な副作用）：間質性肺炎／偽アルドステロン症／ミオパチー／腸間膜静脈硬化症<span class='ref'>PMDA 添付文書：ツムラ五淋散 11.1.1・11.1.2・11.1.3・11.1.4（2023年12月改訂 第1版）</span>"},
+{"id": "pmda57-11-1", "f": ["温清飲"], "t": "温清飲（重大な副作用）：腸間膜静脈硬化症<span class='ref'>PMDA 添付文書：ツムラ温清飲 11.1.3（2023年12月改訂 第1版）</span>"},
+{"id": "pmda58-11-1", "f": ["清上防風湯"], "t": "清上防風湯（重大な副作用）：偽アルドステロン症／ミオパチー／腸間膜静脈硬化症<span class='ref'>PMDA 添付文書：ツムラ清上防風湯 11.1.1・11.1.2・11.1.4（2023年12月改訂 第1版）</span>"},
+{"id": "pmda59-11-1", "f": ["治頭瘡一方"], "t": "治頭瘡一方（重大な副作用）：偽アルドステロン症／ミオパチー<span class='ref'>PMDA 添付文書：ツムラ治頭瘡一方 11.1.1・11.1.2（2023年12月改訂 第1版）</span>"},
+{"id": "pmda61-11-1", "f": ["桃核承気湯"], "t": "桃核承気湯（重大な副作用）：偽アルドステロン症／ミオパチー<span class='ref'>PMDA 添付文書：ツムラ桃核承気湯 11.1.1・11.1.2（2023年12月改訂 第1版）</span>"},
+{"id": "pmda62-11-1", "f": ["防風通聖散"], "t": "防風通聖散（重大な副作用）：間質性肺炎（咳嗽・呼吸困難・発熱等があらわれたら服用を中止し、ただちに連絡するよう患者に注意）／偽アルドステロン症／ミオパチー／肝機能障害、黄疸／腸間膜静脈硬化症<span class='ref'>PMDA 添付文書：ツムラ防風通聖散 11.1.1・11.1.2・11.1.3・11.1.4・11.1.5（2023年12月改訂 第1版）</span>"},
+{"id": "pmda64-11-1", "f": ["炙甘草湯"], "t": "炙甘草湯（重大な副作用）：偽アルドステロン症／ミオパチー<span class='ref'>PMDA 添付文書：ツムラ炙甘草湯 11.1.1・11.1.2（2023年12月改訂 第1版）</span>"},
+{"id": "pmda67-11-1", "f": ["女神散"], "t": "女神散（重大な副作用）：偽アルドステロン症／ミオパチー／肝機能障害、黄疸<span class='ref'>PMDA 添付文書：ツムラ女神散 11.1.1・11.1.2・11.1.3（2023年12月改訂 第1版）</span>"},
+{"id": "pmda68-11-1", "f": ["芍薬甘草湯"], "t": "芍薬甘草湯（重大な副作用）：間質性肺炎／ミオパチー、横紋筋融解症／肝機能障害、黄疸<span class='ref'>PMDA 添付文書：ツムラ芍薬甘草湯 11.1.1・11.1.4・11.1.5（2023年12月改訂 第1版）</span>"},
+{"id": "pmda72-11-1", "f": ["甘麦大棗湯"], "t": "甘麦大棗湯（重大な副作用）：ミオパチー<span class='ref'>PMDA 添付文書：ツムラ甘麦大棗湯 11.1.2（2023年12月改訂 第1版）</span>"},
+{"id": "pmda73-11-1", "f": ["柴陥湯"], "t": "柴陥湯（重大な副作用）：偽アルドステロン症／ミオパチー<span class='ref'>PMDA 添付文書：ツムラ柴陥湯 11.1.1・11.1.2（2023年12月改訂 第1版）</span>"},
+{"id": "pmda74-11-1", "f": ["調胃承気湯"], "t": "調胃承気湯（重大な副作用）：偽アルドステロン症／ミオパチー<span class='ref'>PMDA 添付文書：ツムラ調胃承気湯 11.1.1・11.1.2（2023年12月改訂 第1版）</span>"},
+{"id": "pmda75-11-1", "f": ["四君子湯"], "t": "四君子湯（重大な副作用）：偽アルドステロン症／ミオパチー<span class='ref'>PMDA 添付文書：ツムラ四君子湯 11.1.1・11.1.2（2023年12月改訂 第1版）</span>"},
+{"id": "pmda76-11-1", "f": ["竜胆瀉肝湯"], "t": "竜胆瀉肝湯（重大な副作用）：ミオパチー<span class='ref'>PMDA 添付文書：ツムラ竜胆瀉肝湯 11.1.3（2023年12月改訂 第1版）</span>"},
+{"id": "pmda77-11-1", "f": ["芎帰膠艾湯"], "t": "芎帰膠艾湯（重大な副作用）：偽アルドステロン症／ミオパチー<span class='ref'>PMDA 添付文書：ツムラきゅう帰膠艾湯 11.1.1・11.1.2（2023年12月改訂 第1版）</span>"},
+{"id": "pmda78-11-1", "f": ["麻杏薏甘湯"], "t": "麻杏薏甘湯（重大な副作用）：偽アルドステロン症／ミオパチー<span class='ref'>PMDA 添付文書：ツムラ麻杏よく甘湯 11.1.1・11.1.2（2023年12月改訂 第1版）</span>"},
+{"id": "pmda79-11-1", "f": ["平胃散"], "t": "平胃散（重大な副作用）：偽アルドステロン症／ミオパチー<span class='ref'>PMDA 添付文書：ツムラ平胃散 11.1.1・11.1.2（2023年12月改訂 第1版）</span>"},
+{"id": "pmda80-11-1", "f": ["柴胡清肝湯"], "t": "柴胡清肝湯（重大な副作用）：偽アルドステロン症／ミオパチー／腸間膜静脈硬化症<span class='ref'>PMDA 添付文書：ツムラ柴胡清肝湯 11.1.1・11.1.2・11.1.3（2023年12月改訂 第1版）</span>"},
+{"id": "pmda83-11-1", "f": ["抑肝散加陳皮半夏"], "t": "抑肝散加陳皮半夏（重大な副作用）：ミオパチー<span class='ref'>PMDA 添付文書：ツムラ抑肝散加陳皮半夏 11.1.2（2023年12月改訂 第1版）</span>"},
+{"id": "pmda85-11-1", "f": ["神秘湯"], "t": "神秘湯（重大な副作用）：偽アルドステロン症／ミオパチー<span class='ref'>PMDA 添付文書：ツムラ神秘湯 11.1.1・11.1.2（2023年12月改訂 第1版）</span>"},
+{"id": "pmda86-11-1", "f": ["当帰飲子"], "t": "当帰飲子（重大な副作用）：偽アルドステロン症／ミオパチー<span class='ref'>PMDA 添付文書：ツムラ当帰飲子 11.1.1・11.1.2（2023年12月改訂 第1版）</span>"},
+{"id": "pmda88-11-1", "f": ["二朮湯"], "t": "二朮湯（重大な副作用）：間質性肺炎／偽アルドステロン症／ミオパチー／肝機能障害、黄疸<span class='ref'>PMDA 添付文書：ツムラ二朮湯 11.1.1・11.1.2・11.1.3・11.1.4（2023年12月改訂 第1版）</span>"},
+{"id": "pmda90-11-1", "f": ["清肺湯"], "t": "清肺湯（重大な副作用）：偽アルドステロン症／ミオパチー／腸間膜静脈硬化症<span class='ref'>PMDA 添付文書：ツムラ清肺湯 11.1.2・11.1.3・11.1.5（2023年12月改訂 第1版）</span>"},
+{"id": "pmda91-11-1", "f": ["竹筎温胆湯"], "t": "竹筎温胆湯（重大な副作用）：ミオパチー<span class='ref'>PMDA 添付文書：ツムラ竹じょ温胆湯 11.1.2（2023年12月改訂 第1版）</span>"},
+{"id": "pmda93-11-1", "f": ["滋陰降火湯"], "t": "滋陰降火湯（重大な副作用）：ミオパチー<span class='ref'>PMDA 添付文書：ツムラ滋陰降火湯 11.1.2（2023年12月改訂 第1版）</span>"},
+{"id": "pmda96-11-1", "f": ["柴朴湯"], "t": "柴朴湯（重大な副作用）：偽アルドステロン症／ミオパチー／肝機能障害、黄疸<span class='ref'>PMDA 添付文書：ツムラ柴朴湯 11.1.2・11.1.3・11.1.4（2023年12月改訂 第1版）</span>"},
+{"id": "pmda97-11-1", "f": ["大防風湯"], "t": "大防風湯（重大な副作用）：偽アルドステロン症／ミオパチー<span class='ref'>PMDA 添付文書：ツムラ大防風湯 11.1.1・11.1.2（2023年12月改訂 第1版）</span>"},
+{"id": "pmda99-11-1", "f": ["小建中湯"], "t": "小建中湯（重大な副作用）：偽アルドステロン症／ミオパチー<span class='ref'>PMDA 添付文書：ツムラ小建中湯 11.1.1・11.1.2（2023年12月改訂 第1版）</span>"},
+{"id": "pmda101-11-1", "f": ["升麻葛根湯"], "t": "升麻葛根湯（重大な副作用）：偽アルドステロン症／ミオパチー<span class='ref'>PMDA 添付文書：ツムラ升麻葛根湯 11.1.1・11.1.2（2023年12月改訂 第1版）</span>"},
+{"id": "pmda102-11-1", "f": ["当帰湯"], "t": "当帰湯（重大な副作用）：偽アルドステロン症／ミオパチー<span class='ref'>PMDA 添付文書：ツムラ当帰湯 11.1.1・11.1.2（2023年12月改訂 第1版）</span>"},
+{"id": "pmda103-11-1", "f": ["酸棗仁湯"], "t": "酸棗仁湯（重大な副作用）：ミオパチー<span class='ref'>PMDA 添付文書：ツムラ酸棗仁湯 11.1.2（2023年12月改訂 第1版）</span>"},
+{"id": "pmda104-11-1", "f": ["辛夷清肺湯"], "t": "辛夷清肺湯（重大な副作用）：腸間膜静脈硬化症<span class='ref'>PMDA 添付文書：ツムラ辛夷清肺湯 11.1.3（2023年12月改訂 第1版）</span>"},
+{"id": "pmda105-11-1", "f": ["通導散"], "t": "通導散（重大な副作用）：偽アルドステロン症／ミオパチー<span class='ref'>PMDA 添付文書：ツムラ通導散 11.1.1・11.1.2（2023年12月改訂 第1版）</span>"},
+{"id": "pmda107-11-1", "f": ["牛車腎気丸"], "t": "牛車腎気丸（重大な副作用）：間質性肺炎（咳嗽・呼吸困難・発熱等があらわれたら服用を中止し、ただちに連絡するよう患者に注意）／肝機能障害、黄疸<span class='ref'>PMDA 添付文書：ツムラ牛車腎気丸 11.1.1・11.1.2（2023年12月改訂 第1版）</span>"},
+{"id": "pmda108-11-1", "f": ["人参養栄湯"], "t": "人参養栄湯（重大な副作用）：偽アルドステロン症／ミオパチー／肝機能障害、黄疸<span class='ref'>PMDA 添付文書：ツムラ人参養栄湯 11.1.1・11.1.2・11.1.3（2023年12月改訂 第1版）</span>"},
+{"id": "pmda110-11-1", "f": ["立効散"], "t": "立効散（重大な副作用）：偽アルドステロン症／ミオパチー<span class='ref'>PMDA 添付文書：ツムラ立効散 11.1.1・11.1.2（2023年12月改訂 第1版）</span>"},
+{"id": "pmda111-11-1", "f": ["清心蓮子飲"], "t": "清心蓮子飲（重大な副作用）：間質性肺炎（咳嗽・呼吸困難・発熱等があらわれたら服用を中止し、ただちに連絡するよう患者に注意）／偽アルドステロン症／ミオパチー／肝機能障害、黄疸<span class='ref'>PMDA 添付文書：ツムラ清心蓮子飲 11.1.1・11.1.2・11.1.3・11.1.4（2023年12月改訂 第1版）</span>"},
+{"id": "pmda114-11-1", "f": ["柴苓湯"], "t": "柴苓湯（重大な副作用）：偽アルドステロン症／ミオパチー<span class='ref'>PMDA 添付文書：ツムラ柴苓湯 11.1.2・11.1.3（2023年12月改訂 第1版）</span>"},
+{"id": "pmda118-11-1", "f": ["苓姜朮甘湯"], "t": "苓姜朮甘湯（重大な副作用）：偽アルドステロン症／ミオパチー<span class='ref'>PMDA 添付文書：ツムラ苓姜朮甘湯 11.1.1・11.1.2（2023年12月改訂 第1版）</span>"},
+{"id": "pmda122-11-1", "f": ["排膿散及湯"], "t": "排膿散及湯（重大な副作用）：偽アルドステロン症／ミオパチー<span class='ref'>PMDA 添付文書：ツムラ排膿散及湯 11.1.1・11.1.2（2023年12月改訂 第1版）</span>"},
+{"id": "pmda123-11-1", "f": ["当帰建中湯"], "t": "当帰建中湯（重大な副作用）：偽アルドステロン症／ミオパチー<span class='ref'>PMDA 添付文書：ツムラ当帰建中湯 11.1.1・11.1.2（2023年12月改訂 第1版）</span>"},
+{"id": "pmda127-11-1", "f": ["麻黄附子細辛湯"], "t": "麻黄附子細辛湯（重大な副作用）：肝機能障害、黄疸<span class='ref'>PMDA 添付文書：ツムラ麻黄附子細辛湯 11.1.1（2023年12月改訂 第1版）</span>"},
+{"id": "pmdax128-11-1", "f": ["黄芩湯"], "t": "黄芩湯（重大な副作用）：偽アルドステロン症／ミオパチー<span class='ref'>PMDA 添付文書：三和黄ごん湯 11.1.1・11.1.2（2025年9月改訂 第4版）</span>"},
+{"id": "pmdax129-11-1", "f": ["葛根加朮附湯"], "t": "葛根加朮附湯（重大な副作用）：偽アルドステロン症／ミオパチー<span class='ref'>PMDA 添付文書：三和葛根加朮附湯 11.1.1・11.1.2（2025年10月改訂 第2版）</span>"},
+{"id": "pmdax130-11-1", "f": ["甘草湯"], "t": "甘草湯（重大な副作用）：偽アルドステロン症／ミオパチー<span class='ref'>PMDA 添付文書：クラシエ甘草湯 11.1.1・11.1.2（2023年10月改訂 第1版）</span>"},
+{"id": "pmdax132-11-1", "f": ["芎帰調血飲"], "t": "芎帰調血飲（重大な副作用）：偽アルドステロン症／ミオパチー<span class='ref'>PMDA 添付文書：太虎堂のきゅう帰調血飲 11.1.1・11.1.2（2024年2月改訂 第1版）</span>"},
+{"id": "pmdax133-11-1", "f": ["九味檳榔湯"], "t": "九味檳榔湯（重大な副作用）：偽アルドステロン症／ミオパチー<span class='ref'>PMDA 添付文書：コタロー九味檳榔湯 11.1.1・11.1.2（2023年1月改訂 第1版）</span>"},
+{"id": "pmdax134-11-1", "f": ["桂枝加黄耆湯"], "t": "桂枝加黄耆湯（重大な副作用）：偽アルドステロン症／ミオパチー<span class='ref'>PMDA 添付文書：〔東洋〕桂枝加黄耆湯 11.1.1・11.1.2（2023年9月改訂 第1版）</span>"},
+{"id": "pmdax135-11-1", "f": ["桂枝加葛根湯"], "t": "桂枝加葛根湯（重大な副作用）：偽アルドステロン症／ミオパチー<span class='ref'>PMDA 添付文書：〔東洋〕桂枝加葛根湯 11.1.1・11.1.2（2023年9月改訂 第1版）</span>"},
+{"id": "pmda135-11-1", "f": ["茵蔯蒿湯"], "t": "茵蔯蒿湯（重大な副作用）：肝機能障害、黄疸／腸間膜静脈硬化症<span class='ref'>PMDA 添付文書：ツムラ茵ちん蒿湯 11.1.1・11.1.2（2023年12月改訂 第1版）</span>"},
+{"id": "pmdax136-11-1", "f": ["桂枝加厚朴杏仁湯"], "t": "桂枝加厚朴杏仁湯（重大な副作用）：偽アルドステロン症／ミオパチー<span class='ref'>PMDA 添付文書：〔東洋〕桂枝加厚朴杏仁湯 11.1.1・11.1.2（2023年10月改訂 第1版）</span>"},
+{"id": "pmda136-11-1", "f": ["清暑益気湯"], "t": "清暑益気湯（重大な副作用）：偽アルドステロン症／ミオパチー<span class='ref'>PMDA 添付文書：ツムラ清暑益気湯 11.1.1・11.1.2（2023年12月改訂 第1版）</span>"},
+{"id": "pmda137-11-1", "f": ["加味帰脾湯"], "t": "加味帰脾湯（重大な副作用）：ミオパチー<span class='ref'>PMDA 添付文書：ツムラ加味帰脾湯 11.1.2（2023年12月改訂 第1版）</span>"},
+{"id": "pmdax137-11-1", "f": ["桂枝加苓朮附湯"], "t": "桂枝加苓朮附湯（重大な副作用）：偽アルドステロン症／ミオパチー<span class='ref'>PMDA 添付文書：オースギ桂枝加苓朮附湯エキスG 11.1.1・11.1.2（2022年1月改訂 第1版）</span>"},
+{"id": "pmdax138-11-1", "f": ["桂芍知母湯"], "t": "桂芍知母湯（重大な副作用）：偽アルドステロン症／ミオパチー<span class='ref'>PMDA 添付文書：三和桂芍知母湯 11.1.1・11.1.2（2025年10月改訂 第2版）</span>"},
+{"id": "pmdax139-11-1", "f": ["桂麻各半湯"], "t": "桂麻各半湯（重大な副作用）：偽アルドステロン症／ミオパチー<span class='ref'>PMDA 添付文書：〔東洋〕桂麻各半湯 11.1.1・11.1.2（2023年10月改訂 第1版）</span>"},
+{"id": "pmdax140-11-1", "f": ["梔子柏皮湯"], "t": "梔子柏皮湯（重大な副作用）：偽アルドステロン症／ミオパチー／腸間膜静脈硬化症<span class='ref'>PMDA 添付文書：コタロー梔子柏皮湯 11.1.1・11.1.2・11.1.3（2023年1月改訂 第1版）</span>"},
+{"id": "pmdax141-11-1", "f": ["芍薬甘草附子湯"], "t": "芍薬甘草附子湯（重大な副作用）：偽アルドステロン症／ミオパチー<span class='ref'>PMDA 添付文書：三和芍薬甘草附子湯 11.1.1・11.1.2（2026年8月改訂 第3版）</span>"},
+{"id": "pmdax146-11-1", "f": ["附子人参湯"], "t": "附子人参湯（重大な副作用）：偽アルドステロン症／ミオパチー<span class='ref'>PMDA 添付文書：三和附子理中湯 11.1.1・11.1.2（2025年9月改訂 第2版）</span>"}
 ];
 var CHUI_BY_ID = {};
 function chuiStrip(t){ return String(t).replace(/<span class='ref'>[\s\S]*?<\/span>/g, ""); }
@@ -1748,95 +1840,100 @@ renderList();
    集合の中で、ほかの文に同じ内容が含まれる文（chui.js の hide）は入れない（含む側の文の方剤は、含まれる側の方剤をすべて含む）。
    新しい注意文を足すときは chui.js に足し、出す証の集合にここで id を足す。build が data/chui-baseline.tsv と照らし、欠けていたら止まる。 */
 var SHOU_CHUI = {
-"mukumi/kidney": ["shinbu-hachimi-maobushi-bushi","hachimi-gosha-shinbu-bushi","hachimi-gosha-ninpu","rikkunshi-hochu-ninjin-kanzo","boi-hochu-kanzo","boi-kanzo","pmda7-9-6","pmda17-9-6","pmda30-9-6","pmda32-9-6","pmda107-9-6"],
-"mukumi/spleen": ["boi-hochu-kanzo","rikkunshi-hochu-ninjin-kanzo","shinbu-bushi","boi-kanzo","pmda128-kanzo","pmda17-9-6","pmda41-9-6","pmda41-15-1","pmda43-9-6","pmda128-9-6"],
-"mukumi/lung": ["boi-kanzo","boi-hochu-kanzo","eppi-mao","shinbu-bushi","pmda17-9-6","pmda20-9-6","pmda28-9-6","pmda41-9-6","pmda41-15-1"],
-"kayumi/wind": ["shofu-ichou","jumi-kanzo","eppi-mao","kami-sanshishi","kami-kanzo","kami-ninpu","pmda45-kanzo","pmda6-9-6","pmda22-9-6","pmda22-15-1","pmda28-9-6","pmda45-9-6","pmda45-15-1","pmdax139-9-6","pmdax139-15-1"],
-"kayumi/damp": ["oren-sanshishi","oren-ryutan-ogon","inchin-bofu-daio","ryutan-ip","ryutan-sanshishi","ryutan-kanzo","ryutan-ichou","ryutan-ogon","bofu-ichou","bofu","unsei-oren-saikoseikan","shofu-ichou","chizuso","hainou-kanzo","unsei-sanshishi","pmda34-kanzo","pmda34-9-1","pmda15-9-6","pmda22-9-6","pmda22-15-1","pmda34-9-6","pmda62-15-1","pmda76-9-6","pmda122-9-6"],
-"kayumi/blood": ["rokumi-ninpu","toki-shimotsu-ichou","juzen-rokumi-hachimi-ichou","hachimi-gosha-ninpu","hachimi-gosha-shinbu-bushi","unsei-sanshishi","shofu-ichou","kami-sanshishi","kami-kanzo","kami-ninpu","pmda106-kanzo","pmda106-9-1","pmda106-ninpu","pmda7-9-6","pmda57-9-6","pmda86-9-6","pmda87-9-6","pmda106-9-6","pmda107-9-6"],
-"kayumi/liver": ["unsei-sanshishi","yokukan-kami-kanzo","kami-sanshishi","kami-kanzo","kami-ninpu","unsei-oren-saikoseikan","unsei-ip","yokukan-ip-stop","yokukan3-kanzo","yokukan2-ichou","oren-sanshishi","saikoryu-oren-ip","saikoryu-maker","saikoryu-15-1","shosaiko-daisaiko-saikoryu-ip","ryutan-saikoryu-daisaiko-ip","saikoryu-daisaiko-ip","daisaiko-saikoryu-ogon","pmda35-kanzo","pmda35-9-1","pmda8-9-6","pmda12-9-6","pmda24-9-6","pmda35-9-6","pmda54-9-6","pmda57-9-6","pmda80-9-6"],
-"hie/yang": ["shinbu-hachimi-maobushi-bushi","hachimi-gosha-shinbu-bushi","juzen-rokumi-hachimi-ichou","juzen-hachimi-ichou","maobushi","juzen-ninjin-ichou","pmda39-kanzo","pmda18-kanzo","pmda18-bushi","pmda18-9-1","pmda18-ninpu","pmda7-9-6","pmda18-9-6","pmda30-9-6","pmda32-9-6","pmda39-9-6","pmda107-9-6","pmdax146-9-6"],
-"hie/cold": ["mao-makyo-maobushi","maobushi","goshuyu-nigai","goshuyu-kanzo","keishibukuryo-ninpu","pmda45-kanzo","pmda106-kanzo","pmda106-9-1","pmda106-ninpu","pmda38-kanzo","pmda38-9-1","pmda63-kanzo","pmda63-mao","pmda63-9-1","pmda27-9-6","pmda31-9-6","pmda38-9-6","pmda45-9-6","pmda45-15-1","pmda63-9-6","pmda106-9-6","pmda127-9-6"],
-"hie/stag": ["kami-sanshishi","kami-kanzo","kami-ninpu","keishibukuryo-tokaku-ninpu","pmda106-kanzo","pmda106-9-1","pmda106-ninpu","pmda35-kanzo","pmda35-9-1","pmda24-9-6","pmda25-9-6","pmda35-9-6","pmda61-15-1","pmda83-9-6","pmda106-9-6"],
-"hie/qb": ["juzen-ninjin-ichou","juzen-hochu-kanzo","kamikihi-sanshishi","hochu-kamikihi-kanzo","rikkunshi-hochu-ninjin-kanzo","kami-sanshishi","kami-kanzo","kami-ninpu","pmda65-kanzo","pmda65-9-1","pmda23-9-1","pmda23-9-6","pmda41-9-6","pmda41-15-1","pmda43-9-6","pmda48-9-6","pmda48-15-1","pmda65-9-6","pmda65-15-1","pmda108-9-6","pmda108-15-1","pmda137-9-6","pmda137-15-1"],
-"fumin/xu": ["sansonin-kamikihi-kanzo","kamikihi-sanshishi","sansonin-ichou","hochu-kamikihi-kanzo","juzen-ninjin-ichou","juzen-hochu-kanzo","rikkunshi-hochu-ninjin-kanzo","kami-sanshishi","kami-kanzo","kami-ninpu","pmda65-kanzo","pmda65-9-1","pmda26-kanzo","pmda26-9-6","pmda41-9-6","pmda41-15-1","pmda43-9-6","pmda65-9-6","pmda65-15-1","pmda103-9-6","pmda108-9-6","pmda108-15-1","pmda137-9-6","pmda137-15-1"],
-"fumin/yin": ["sansonin-ichou","rokumi-ninpu","rokumi-ichou","sansonin-kamikihi-kanzo","oren-sanshishi","unsei-oren-saikoseikan","unsei-sanshishi","kamikihi-sanshishi","chikujo-kanzo","pmda26-kanzo","pmda120-kanzo","pmda11-kanzo","pmda11-ae","pmda11-9-6","pmda15-9-6","pmda26-9-6","pmda57-9-6","pmda87-9-6","pmda103-9-6","pmda120-9-6"],
-"fumin/fire": ["yokukan-kami-kanzo","saikoryu-maker","saikoryu-15-1","saikoryu-oren-ip","kami-sanshishi","kami-kanzo","kami-ninpu","oren-sanshishi","oren-ryutan-ogon","sanou-daio","sanou-ip","ryutan-ip","ryutan-sanshishi","ryutan-kanzo","ryutan-ichou","ryutan-ogon","yokukan3-kanzo","yokukan2-ichou","unsei-ip","yokukan-ip-stop","shosaiko-daisaiko-saikoryu-ip","ryutan-saikoryu-daisaiko-ip","ryutan-nyoshin-saikoryu-ogon","saikoryu-daisaiko-ip","daisaiko-saikoryu-ogon","sansonin-kamikihi-kanzo","kamikihi-sanshishi","sansonin-ichou","rokumi-ninpu","rokumi-ichou","chikujo-kanzo","pmda8-9-6","pmda12-9-6","pmda15-9-6","pmda24-9-6","pmda54-9-6","pmda67-9-6","pmda76-9-6","pmda83-9-6"],
-"fumin/phlegm": ["chikujo-kanzo","hange-shashin-ip","rikkunshi-kanzo","sansonin-ichou","pmda14-9-6","pmda16-9-6","pmda43-9-6","pmda83-9-6","pmda91-9-6"],
-"iraira/kanutsu": ["kami-sanshishi","kami-kanzo","kami-ninpu","yokukan-kami-kanzo","saikoryu-maker","saikoryu-15-1","ryutan-saikoryu-daisaiko-ip","ryutan-nyoshin-saikoryu-ogon","saikoryu-ip","daisaiko-ip-pt","unsei-ip","yokukan-ip-stop","ryutan-ip","ryutan-sanshishi","ryutan-kanzo","ryutan-ichou","ryutan-ogon","kamikihi-sanshishi","pmda12-9-6","pmda24-9-6","pmda54-9-6"],
-"iraira/kanka": ["ryutan-ip","ryutan-sanshishi","ryutan-kanzo","ryutan-ichou","ryutan-ogon","oren-ryutan-ogon","oren-sanshishi","kami-sanshishi","kami-kanzo","kami-ninpu","pmda15-9-6","pmda24-9-6","pmda76-9-6"],
-"iraira/shinka": ["sanou-daio","sanou-ip","oren-sanshishi","oren-ryutan-ogon","chikujo-kanzo","sansonin-ichou","ryutan-ip","ryutan-sanshishi","ryutan-kanzo","ryutan-ichou","ryutan-ogon","pmda15-9-6","pmda91-9-6","pmda103-9-6"],
-"iraira/shinin": ["sansonin-kamikihi-kanzo","sansonin-ichou","kamikihi-sanshishi","rokumi-ninpu","rokumi-ichou","oren-sanshishi","pmda15-9-6","pmda87-9-6","pmda103-9-6","pmda137-9-6","pmda137-15-1"],
-"iraira/kanjin": ["rokumi-ninpu","jiin-kanzo","rokumi-jiin-sanmotsu-ichou","sansonin-ichou","yokukan3-kanzo","yokukan-hf","yokukan-ip","pmda47-9-6","pmda87-9-6","pmda93-9-6","pmda103-9-6"],
-"iraira/kanyo": ["yokukan-hf","yokukan3-kanzo","yokukan2-ichou","saikoryu-ip","daisaiko-ip-pt","unsei-ip","yokukan-ip-stop","rokumi-ninpu","rokumi-ichou","saikoryu-maker","saikoryu-15-1","pmda12-9-6","pmda47-9-6","pmda54-9-6","pmda83-9-6","pmda87-9-6"],
-"bempi/shitsu": ["bosho","sanou-bofu-daio","bofu-ichou","bofu","sanou-ip","daisaiko-ip","daikenchu","pmda84-kanzo","pmda84-daio","pmda84-9-1","pmda84-ninpu","pmda8-9-6","pmda61-15-1","pmda62-15-1","pmda74-9-6","pmda84-9-6","pmda126-9-6","pmda133-9-6"],
-"bempi/qi": ["daisaiko-ip","kami-sanshishi","kami-kanzo","kami-ninpu","tsudo-ninpu","tsudo-tokaku-ninpu","daikenchu","pmda35-kanzo","pmda35-9-1","pmda84-kanzo","pmda84-daio","pmda84-9-1","pmda84-ninpu","pmda134-kanzo","pmda134-daio","pmda134-9-1","pmda134-ninpu","pmda60-kanzo","pmda8-9-6","pmda16-9-6","pmda24-9-6","pmda35-9-6","pmda60-9-6","pmda61-15-1","pmda84-9-6","pmda105-15-1","pmda134-9-6"],
-"bempi/cold": ["daikenchu","shinbu-hachimi-maobushi-bushi","maobushi","rikkunshi-hochu-ninjin-kanzo","hachimi-ninpu","junchou-mashinin","junchou","pmda84-kanzo","pmda84-daio","pmda84-9-1","pmda84-ninpu","pmda60-kanzo","pmda7-9-6","pmda32-9-6","pmda60-9-6","pmda84-9-6","pmda100-9-6","pmda127-9-6"],
-"bempi/dry": ["junchou-mashinin","junchou","rokumi-ninpu","rokumi-ichou","daikenchu","pmda23-9-1","pmda23-9-6","pmda41-9-6","pmda41-15-1","pmda51-9-6","pmda87-9-6","pmda126-9-6"],
-"bempi/weak": ["hochu-shoken-kanzo","hachimi-ninpu","hachimi-bushi","juzen-hochu-kanzo","juzen-rokumi-hachimi-ichou","juzen-hachimi-ichou","daikenchu","junchou-mashinin","junchou","pmda7-9-6","pmda41-9-6","pmda41-15-1","pmda48-9-6","pmda48-15-1","pmda99-9-6","pmda100-9-6","pmda126-9-6"],
-"zutsu/gaikan": ["kakkon-mao","seijo-ogon","seijo-sanshishi","kakkon-maobushi-mao","maobushi","yokukan3-kanzo","yokukan-hf","yokukan-ip","goshuyu-nigai","goshuyu-kanzo","hange-byakujutsu","pmda45-kanzo","pmda124-kanzo","pmda124-9-1","pmda2-kanzo","pmda2-mao","pmda2-9-1","pmda70-kanzo","pmda1-9-6","pmda1-15-1","pmda2-9-6","pmda2-15-1","pmda17-9-6","pmda45-9-6","pmda45-15-1","pmda58-9-6","pmda70-9-6","pmda124-9-6","pmda127-9-6","pmdax131-9-6"],
-"zutsu/kanyo": ["yokukan-kami-kanzo","kami-sanshishi","kami-kanzo","kami-ninpu","oren-sanshishi","oren-ryutan-ogon","ryutan-ip","ryutan-sanshishi","ryutan-kanzo","ryutan-ichou","ryutan-ogon","yokukan3-kanzo","yokukan2-ichou","unsei-ip","yokukan-ip-stop","saikoryu-oren-ip","ryutan-saikoryu-daisaiko-ip","ryutan-nyoshin-saikoryu-ogon","shosaiko-daisaiko-saikoryu-ip","saikoryu-daisaiko-ip","daisaiko-saikoryu-ogon","saikoryu-maker","saikoryu-15-1","kakkon-mao","goshuyu-nigai","goshuyu-kanzo","keishibukuryo-ninpu","hange-byakujutsu","pmda46-9-1","pmda8-9-6","pmda12-9-6","pmda15-9-6","pmda24-9-6","pmda46-9-6","pmda47-9-6","pmda54-9-6","pmda76-9-6","pmda83-9-6"],
-"zutsu/tan": ["hange-byakujutsu","rikkunshi-kanzo","yokukan3-kanzo","goshuyu-nigai","goshuyu-kanzo","keishibukuryo-ninpu","pmda39-kanzo","pmda17-9-6","pmda37-9-6","pmda37-15-1","pmda39-9-6","pmda43-9-6","pmda83-9-6"],
-"zutsu/oketsu": ["keishibukuryo-tokaku-ninpu","tsudo-ninpu","tsudo-tokaku-ninpu","kami-sanshishi","kami-kanzo","kami-ninpu","hange-byakujutsu","pmda106-kanzo","pmda106-9-1","pmda106-ninpu","pmda35-kanzo","pmda35-9-1","pmda23-9-1","pmda89-kanzo","pmda89-daio","pmda89-9-1","pmda89-ninpu","pmda53-kanzo","pmda53-9-1","pmda53-ninpu","pmda23-9-6","pmda25-9-6","pmda35-9-6","pmda53-9-6","pmda61-15-1","pmda89-9-6","pmda105-15-1","pmda106-9-6"],
-"zutsu/kanin": ["goshuyu-nigai","goshuyu-kanzo","rikkunshi-hochu-ninjin-kanzo","kakkon-mao","yokukan3-kanzo","yokukan-hf","yokukan-ip","hange-byakujutsu","pmda38-kanzo","pmda38-9-1","pmda82-kanzo","pmda1-9-6","pmda1-15-1","pmda17-9-6","pmda31-9-6","pmda32-9-6","pmda38-9-6","pmda82-9-6"],
-"zutsu/kyo": ["juzen-hochu-kanzo","juzen-rokumi-hachimi-ichou","juzen-hachimi-ichou","rokumi-ninpu","hachimi-ninpu","hachimi-bushi","hochu-kamikihi-kanzo","rikkunshi-hochu-ninjin-kanzo","hange-byakujutsu","kamikihi-sanshishi","goshuyu-nigai","goshuyu-kanzo","pmda23-9-1","pmda46-9-1","pmda7-9-6","pmda23-9-6","pmda37-9-6","pmda37-15-1","pmda41-9-6","pmda41-15-1","pmda46-9-6","pmda48-9-6","pmda48-15-1","pmda87-9-6","pmda137-9-6","pmda137-15-1"],
-"tahan/jihan": ["boi-hochu-kanzo","boi-kanzo","keishikaogi-maker","hochu-shoken-kanzo","juzen-hochu-kanzo","juzen-rokumi-hachimi-ichou","unsei-sanshishi","rokumi-ninpu","pmda45-kanzo","pmda98-kanzo","pmda20-9-6","pmda41-9-6","pmda41-15-1","pmda45-9-6","pmda45-15-1","pmda48-9-6","pmda48-15-1","pmda98-9-6","pmda98-15-1","pmdax134-9-6","pmdax134-15-1"],
-"tahan/tohan": ["rokumi-ninpu","unsei-sanshishi","rokumi-jiin-sanmotsu-ichou","unsei-oren-saikoseikan","oren-sanshishi","oren-ryutan-ogon","hochu-shoken-kanzo","kami-sanshishi","kami-kanzo","kami-ninpu","sansonin-ichou","jiin-kanzo","ryutan-ip","ryutan-sanshishi","ryutan-kanzo","ryutan-ichou","ryutan-ogon","pmda11-kanzo","pmda11-ae","pmda98-kanzo","pmda11-9-6","pmda24-9-6","pmda41-9-6","pmda41-15-1","pmda57-9-6","pmda87-9-6","pmda93-9-6","pmda98-9-6","pmda98-15-1","pmda103-9-6"],
-"tahan/netsu": ["inchin-bofu-daio","oren-sanshishi","oren-ryutan-ogon","bofu-ichou","bofu","ryutan-ip","ryutan-sanshishi","ryutan-kanzo","ryutan-ichou","ryutan-ogon","unsei-oren-saikoseikan","saikoryu-oren-ip","sanou-bofu-daio","ryutan-saikoryu-daisaiko-ip","ryutan-nyoshin-saikoryu-ogon","eppi-mao","shofu-ichou","sanou-ip","kami-sanshishi","kami-kanzo","kami-ninpu","saikoryu-maker","saikoryu-15-1","shosaiko-daisaiko-saikoryu-ip","saikoryu-daisaiko-ip","daisaiko-saikoryu-ogon","unsei-ip","yokukan-ip-stop","unsei-sanshishi","rokumi-ninpu","rokumi-ichou","pmda34-kanzo","pmda34-9-1","pmda15-9-6","pmda22-9-6","pmda22-15-1","pmda28-9-6","pmda34-9-6","pmda62-15-1","pmda76-9-6"],
-"tahan/kanutsu": ["kami-sanshishi","kami-kanzo","kami-ninpu","saikoryu-maker","saikoryu-15-1","yokukan-kami-kanzo","shosaiko-daisaiko-saikoryu-ip","ryutan-saikoryu-daisaiko-ip","saikoryu-daisaiko-ip","daisaiko-saikoryu-ogon","unsei-ip","yokukan-ip-stop","pmda35-kanzo","pmda35-9-1","pmda26-kanzo","pmda10-kanzo","pmda10-ae","pmda10-9-6","pmda10-15-1","pmda12-9-6","pmda16-9-6","pmda24-9-6","pmda26-9-6","pmda35-9-6","pmda54-9-6"],
-"tan2/hi": ["rikkunshi-hochu-ninjin-kanzo","shinbu-bushi","chikujo-kanzo","pmda81-kanzo","pmda66-kanzo","pmda16-9-6","pmda43-9-6","pmda66-9-6","pmda81-9-6"],
-"tan2/hai": ["shoseiryu-shinpi-mao","saiboku-ip","bakumon-kanzo","makyo-mao","jiin-kanzo","chikujo-kanzo","rikkunshi-kanzo","pmda66-kanzo","pmda16-9-6","pmda19-9-6","pmda29-9-6","pmda55-9-6","pmda66-9-6","pmda85-9-6","pmda91-9-6","pmda93-9-6","pmda96-9-6","pmda96-15-1"],
-"tan2/netsu": ["seihai-shini","chikujo-kanzo","makyo-mao","keigai-ogon","jumi-hainou-keigai-kanzo","rikkunshi-kanzo","pmda109-kanzo","pmda109-ae","pmda109-9-1","pmda95-kanzo","pmda95-mao","pmda95-9-1","pmda50-9-6","pmda55-9-6","pmda90-9-6","pmda91-9-6","pmda95-9-6","pmda104-9-6","pmda109-9-6","pmda109-15-1","pmda122-9-6"],
-"tan2/jin": ["shinbu-hachimi-maobushi-bushi","shoseiryu-maobushi-mao","maobushi","hachimi-gosha-shinbu-bushi","hachimi-gosha-ninpu","mao-makyo-maobushi","rikkunshi-hochu-ninjin-kanzo","pmda39-kanzo","pmda119-kanzo","pmda7-9-6","pmda19-9-6","pmda30-9-6","pmda32-9-6","pmda39-9-6","pmda107-9-6","pmda119-9-6","pmda127-9-6"],
-"jimei/jin": ["rokumi-ninpu","hachimi-gosha-ninpu","juzen-rokumi-hachimi-ichou","rokumi-jiin-sanmotsu-ichou","hachimi-gosha-shinbu-bushi","jiin-kanzo","oren-sanshishi","pmda46-9-1","pmda7-9-6","pmda46-9-6","pmda47-9-6","pmda87-9-6","pmda93-9-6","pmda107-9-6"],
-"jimei/kanka": ["ryutan-ip","ryutan-sanshishi","ryutan-kanzo","ryutan-ichou","ryutan-ogon","ryutan-saikoryu-daisaiko-ip","saikoryu-maker","saikoryu-15-1","saikoryu-daisaiko-ip","daisaiko-saikoryu-ogon","kami-sanshishi","kami-kanzo","kami-ninpu","oren-ryutan-ogon","ryutan-nyoshin-saikoryu-ogon","shosaiko-daisaiko-saikoryu-ip","unsei-ip","yokukan-ip-stop","saikoryu-oren-ip","yokukan3-kanzo","yokukan-kami-kanzo","oren-sanshishi","sanou-daio","sanou-ip","rokumi-ninpu","rokumi-ichou","kamikihi-sanshishi","sairei-ip","sairei-ogon","chikujo-kanzo","pmda46-9-1","pmda8-9-6","pmda12-9-6","pmda15-9-6","pmda24-9-6","pmda46-9-6","pmda47-9-6","pmda54-9-6","pmda76-9-6"],
-"jimei/kyo": ["hochu-kamikihi-kanzo","hange-byakujutsu","kamikihi-sanshishi","juzen-hochu-kanzo","rikkunshi-hochu-ninjin-kanzo","juzen-rokumi-hachimi-ichou","juzen-hachimi-ichou","juzen-ninjin-ichou","rokumi-ninpu","hachimi-ninpu","hachimi-bushi","kami-sanshishi","kami-kanzo","kami-ninpu","pmda39-kanzo","pmda37-9-6","pmda37-15-1","pmda39-9-6","pmda41-9-6","pmda41-15-1","pmda43-9-6","pmda48-9-6","pmda48-15-1","pmda108-9-6","pmda108-15-1","pmda137-9-6","pmda137-15-1"],
-"jimei/tanka": ["chikujo-kanzo","sairei-ip","sairei-ogon","hange-byakujutsu","ryutan-ip","ryutan-sanshishi","ryutan-kanzo","ryutan-ichou","ryutan-ogon","hachimi-gosha-ninpu","hachimi-gosha-shinbu-bushi","rikkunshi-kanzo","pmda39-kanzo","pmda16-9-6","pmda17-9-6","pmda37-9-6","pmda37-15-1","pmda39-9-6","pmda76-9-6","pmda83-9-6","pmda91-9-6","pmda114-9-6","pmda114-15-1"],
-"memai/tan": ["hange-byakujutsu","sairei-ip","sairei-ogon","shinbu-bushi","chikujo-kanzo","rikkunshi-kanzo","yokukan3-kanzo","pmda39-kanzo","pmda23-9-1","pmda16-9-6","pmda17-9-6","pmda23-9-6","pmda30-9-6","pmda37-9-6","pmda37-15-1","pmda39-9-6","pmda43-9-6","pmda83-9-6","pmda91-9-6","pmda114-9-6","pmda114-15-1"],
-"memai/kan": ["ryutan-ip","ryutan-sanshishi","ryutan-kanzo","ryutan-ichou","ryutan-ogon","ryutan-nyoshin-saikoryu-ogon","saikoryu-maker","saikoryu-15-1","yokukan3-kanzo","oren-ryutan-ogon","ryutan-saikoryu-daisaiko-ip","yokukan2-ichou","yokukan-kami-kanzo","unsei-ip","yokukan-ip-stop","shosaiko-daisaiko-saikoryu-ip","saikoryu-daisaiko-ip","daisaiko-saikoryu-ogon","saikoryu-oren-ip","kami-sanshishi","kami-kanzo","kami-ninpu","oren-sanshishi","rokumi-ninpu","rokumi-ichou","hange-byakujutsu","pmda46-9-1","pmda8-9-6","pmda12-9-6","pmda15-9-6","pmda24-9-6","pmda46-9-6","pmda47-9-6","pmda54-9-6","pmda67-9-6","pmda76-9-6","pmda83-9-6"],
-"memai/kyo": ["hochu-kamikihi-kanzo","juzen-hochu-kanzo","kamikihi-sanshishi","juzen-rokumi-hachimi-ichou","juzen-hachimi-ichou","juzen-ninjin-ichou","hange-byakujutsu","rokumi-ninpu","hachimi-ninpu","hachimi-bushi","yokukan-ip","yokukan-kami-kanzo","kami-sanshishi","kami-kanzo","kami-ninpu","pmda65-kanzo","pmda65-9-1","pmda23-9-1","pmda23-9-6","pmda37-9-6","pmda37-15-1","pmda41-9-6","pmda41-15-1","pmda48-9-6","pmda48-15-1","pmda65-9-6","pmda65-15-1","pmda108-9-6","pmda108-15-1","pmda137-9-6","pmda137-15-1"],
-"memai/jin": ["rokumi-ninpu","juzen-rokumi-hachimi-ichou","shinbu-hachimi-maobushi-bushi","hachimi-gosha-ninpu","hachimi-gosha-shinbu-bushi","ninjin-yoei-ichou","pmda46-9-1","pmda7-9-6","pmda30-9-6","pmda46-9-6","pmda47-9-6","pmda87-9-6","pmda107-9-6","pmda108-9-6","pmda108-15-1"],
-"nikibi/hai": ["seijo-ogon","seijo-sanshishi","oren-sanshishi","jumi-hainou-keigai-kanzo","kakkon-mao","pmda34-kanzo","pmda34-9-1","pmda1-9-6","pmda1-15-1","pmda6-9-6","pmda15-9-6","pmda34-9-6","pmda58-9-6","pmdax131-9-6"],
-"nikibi/shitsu": ["keigai-ogon","jumi-hainou-keigai-kanzo","bofu-ichou","bofu","hange-shashin-ip","inchin-bofu-daio","oren-sanshishi","unsei-oren-saikoseikan","unsei-sanshishi","seijo-ogon","seijo-sanshishi","pmda6-9-6","pmda14-9-6","pmda15-9-6","pmda50-9-6","pmda57-9-6","pmda62-15-1","pmda122-9-6"],
-"nikibi/netsu": ["keiyoku-tokaku-ninpu","kami-sanshishi","kami-kanzo","kami-ninpu","unsei-sanshishi","tsudo-tokaku-ninpu","unsei-oren-saikoseikan","oren-sanshishi","tsudo-ninpu","keigai-ogon","seijo-ogon","seijo-sanshishi","pmda106-kanzo","pmda106-9-1","pmda106-ninpu","pmda23-9-1","pmda23-9-6","pmda24-9-6","pmda50-9-6","pmda57-9-6","pmda61-15-1","pmda105-15-1","pmda106-9-6","pmda125-9-6"],
-"moukou/shitsu": ["jumi-hainou-keigai-kanzo","keigai-ogon","oren-sanshishi","chizuso","inchin-bofu-daio","shofu-ichou","bofu-ichou","bofu","seijo-ogon","seijo-sanshishi","keishibukuryo-ninpu","juzen-ichou","pmda6-9-6","pmda15-9-6","pmda22-9-6","pmda22-15-1","pmda50-9-6","pmda62-15-1","pmda122-9-6"],
-"moukou/fu": ["seijo-ogon","seijo-sanshishi","jumi-hainou-keigai-kanzo","oren-sanshishi","keigai-ogon","keishibukuryo-ninpu","pmda6-9-6","pmda15-9-6","pmda50-9-6","pmda58-9-6","pmda122-9-6"],
-"moukou/oketsu": ["unsei-sanshishi","keishibukuryo-keiyoku-ninpu","jumi-hainou-keigai-kanzo","unsei-oren-saikoseikan","juzen-shimotsu-ichou","oren-sanshishi","keigai-ogon","tsudo-ninpu","seijo-ogon","seijo-sanshishi","pmda6-9-6","pmda25-9-6","pmda48-9-6","pmda48-15-1","pmda50-9-6","pmda57-9-6","pmda105-15-1","pmda122-9-6","pmda125-9-6"],
-"moukou/kyo": ["juzen-hochu-kanzo","juzen-ninjin-ichou","jumi-hainou-keigai-kanzo","unsei-sanshishi","keishibukuryo-ninpu","pmda98-kanzo","pmda41-9-6","pmda41-15-1","pmda48-9-6","pmda48-15-1","pmda57-9-6","pmda98-9-6","pmda98-15-1","pmda108-9-6","pmda108-15-1","pmda122-9-6"],
-"datsumou/utsu": ["saikoryu-maker","saikoryu-15-1","saikoryu-daisaiko-ip","daisaiko-saikoryu-ogon","kami-sanshishi","kami-kanzo","kami-ninpu","shosaiko-daisaiko-saikoryu-ip","ryutan-saikoryu-daisaiko-ip","unsei-ip","yokukan-ip-stop","saikoryu-oren-ip","yokukan-kami-kanzo","keishibukuryo-ninpu","kamikihi-sanshishi","unsei-oren-saikoseikan","oren-sanshishi","rokumi-ninpu","rokumi-ichou","pmda35-kanzo","pmda35-9-1","pmda26-kanzo","pmda8-9-6","pmda12-9-6","pmda16-9-6","pmda24-9-6","pmda25-9-6","pmda26-9-6","pmda35-9-6","pmda54-9-6"],
-"datsumou/kyo": ["toki-juzen-kanzo","kamikihi-sanshishi","juzen-rokumi-hachimi-ichou","juzen-hochu-kanzo","juzen-shimotsu-ichou","juzen-ninjin-ichou","toki-shimotsu-ichou","hochu-kamikihi-kanzo","rokumi-ninpu","kami-sanshishi","kami-kanzo","kami-ninpu","unsei-sanshishi","unsei-oren-saikoseikan","oren-sanshishi","pmda65-kanzo","pmda65-9-1","pmda23-9-1","pmda23-9-6","pmda41-9-6","pmda41-15-1","pmda48-9-6","pmda48-15-1","pmda65-9-6","pmda65-15-1","pmda71-9-6","pmda86-9-6","pmda108-9-6","pmda108-15-1","pmda137-9-6","pmda137-15-1"],
-"datsumou/netsu": ["unsei-sanshishi","unsei-oren-saikoseikan","shofu-ichou","oren-sanshishi","daisaiko-ip-pt","unsei-ip","yokukan-ip-stop","oren-ryutan-ogon","saikoryu-oren-ip","keigai-ogon","ryutan-ip","ryutan-sanshishi","ryutan-kanzo","ryutan-ichou","ryutan-ogon","ryutan-saikoryu-daisaiko-ip","ryutan-nyoshin-saikoryu-ogon","kami-sanshishi","kami-kanzo","kami-ninpu","saikoryu-maker","saikoryu-15-1","rokumi-ninpu","rokumi-ichou","pmda34-kanzo","pmda34-9-1","pmda15-9-6","pmda22-9-6","pmda22-15-1","pmda34-9-6","pmda50-9-6","pmda57-9-6","pmda76-9-6","pmda80-9-6"],
-"datsumou/jin": ["rokumi-ninpu","juzen-rokumi-hachimi-ichou","juzen-hachimi-ichou","toki-juzen-kanzo","hachimi-gosha-ninpu","hachimi-gosha-shinbu-bushi","juzen-shimotsu-ichou","juzen-ninjin-ichou","toki-shimotsu-ichou","saikoryu-maker","saikoryu-15-1","saikoryu-ip","daisaiko-ip-pt","unsei-ip","yokukan-ip-stop","unsei-sanshishi","pmda26-kanzo","pmda7-9-6","pmda26-9-6","pmda48-9-6","pmda48-15-1","pmda86-9-6","pmda87-9-6","pmda107-9-6","pmda108-9-6","pmda108-15-1"],
-"katakori/gai": ["kakkon-mao","kakkon-maobushi-mao","maobushi","keishikakakkon-maker","nijutsu-ogon","keishibukuryo-ninpu","pmda18-kanzo","pmda18-bushi","pmda18-9-1","pmda18-ninpu","pmda63-kanzo","pmda63-mao","pmda63-9-1","pmda124-kanzo","pmda124-9-1","pmda2-kanzo","pmda2-mao","pmda2-9-1","pmda1-9-6","pmda1-15-1","pmda2-9-6","pmda2-15-1","pmda18-9-6","pmda63-9-6","pmda88-9-6","pmda124-9-6","pmda127-9-6","pmdax135-9-6","pmdax135-15-1"],
-"katakori/oketsu": ["keishibukuryo-ninpu","shakuyaku-kanzo","yokukan-kami-kanzo","kami-sanshishi","kami-kanzo","kami-ninpu","saikoryu-ip","daisaiko-ip-pt","unsei-ip","yokukan-ip-stop","yokukan3-kanzo","yokukan2-ichou","tsudo-ninpu","kakkon-mao","nijutsu-ogon","pmda35-kanzo","pmda35-9-1","pmda89-kanzo","pmda89-daio","pmda89-9-1","pmda89-ninpu","pmda53-kanzo","pmda53-9-1","pmda53-ninpu","pmda1-9-6","pmda1-15-1","pmda8-9-6","pmda24-9-6","pmda25-9-6","pmda35-9-6","pmda47-9-6","pmda53-9-6","pmda54-9-6","pmda68-9-6","pmda89-9-6","pmda105-15-1"],
-"katakori/kyo": ["juzen-hochu-kanzo","juzen-hachimi-ichou","goshuyu-nigai","goshuyu-kanzo","hachimi-ninpu","hochu-shoken-kanzo","rikkunshi-hochu-ninjin-kanzo","juzen-rokumi-hachimi-ichou","juzen-ninjin-ichou","shinbu-hachimi-maobushi-bushi","rokumi-ninpu","maobushi","kami-sanshishi","kami-kanzo","kami-ninpu","hange-byakujutsu","pmda18-kanzo","pmda18-bushi","pmda18-9-1","pmda18-ninpu","pmda23-9-1","pmda98-kanzo","pmda7-9-6","pmda18-9-6","pmda23-9-6","pmda31-9-6","pmda41-9-6","pmda41-15-1","pmda48-9-6","pmda48-15-1","pmda87-9-6","pmda98-9-6","pmda98-15-1","pmda108-9-6","pmda108-15-1"],
-"katakori/tan": ["hange-byakujutsu","nijutsu-ogon","boi-kanzo","rikkunshi-kanzo","kakkon-mao","keishibukuryo-ninpu","goshuyu-nigai","goshuyu-kanzo","pmda39-kanzo","pmda53-kanzo","pmda53-9-1","pmda53-ninpu","pmda16-9-6","pmda17-9-6","pmda20-9-6","pmda37-9-6","pmda37-15-1","pmda39-9-6","pmda43-9-6","pmda53-9-6","pmda88-9-6"],
-"koe/gai": ["mao-makyo-maobushi","bakumon-kanzo","maobushi","kakkon-maobushi-mao","kakkon-mao","keishibukuryo-ninpu","pmda109-kanzo","pmda109-ae","pmda109-9-1","pmda138-kanzo","pmda1-9-6","pmda1-15-1","pmda27-9-6","pmda29-9-6","pmda55-9-6","pmda90-9-6","pmda109-9-6","pmda109-15-1","pmda127-9-6","pmda138-9-6"],
-"koe/kanka": ["kami-sanshishi","kami-kanzo","kami-ninpu","ryutan-ip","ryutan-sanshishi","ryutan-kanzo","ryutan-ichou","ryutan-ogon","kanbaku-kanzo","oren-ryutan-ogon","ryutan-saikoryu-daisaiko-ip","ryutan-nyoshin-saikoryu-ogon","oren-sanshishi","saikoryu-oren-ip","saiboku-ip","saikoryu-maker","saikoryu-15-1","keishibukuryo-ninpu","jiin-kanzo","kamikihi-sanshishi","pmda70-kanzo","pmda12-9-6","pmda15-9-6","pmda16-9-6","pmda24-9-6","pmda70-9-6","pmda72-9-6","pmda76-9-6","pmda96-9-6","pmda96-15-1"],
-"koe/oketsu": ["keishibukuryo-tokaku-ninpu","tsudo-tokaku-ninpu","tsudo-ninpu","bakumon-kanzo","pmda138-kanzo","pmda16-9-6","pmda25-9-6","pmda29-9-6","pmda61-15-1","pmda105-15-1","pmda138-9-6"],
-"koe/yin": ["bakumon-kanzo","jiin-kanzo","rokumi-ninpu","rokumi-jiin-sanmotsu-ichou","hochu-seisho-kanzo","unsei-sanshishi","kami-sanshishi","kami-kanzo","kami-ninpu","keishibukuryo-ninpu","pmda92-kanzo","pmda92-9-1","pmda29-9-6","pmda57-9-6","pmda87-9-6","pmda92-9-6","pmda93-9-6","pmda136-9-6","pmda136-15-1"],
-"koe/kyo": ["hochu-kamikihi-kanzo","juzen-hochu-kanzo","hochu-seisho-kanzo","rikkunshi-hochu-ninjin-kanzo","juzen-ninjin-ichou","kamikihi-sanshishi","keishibukuryo-ninpu","bakumon-kanzo","pmda98-kanzo","pmda66-kanzo","pmda41-9-6","pmda41-15-1","pmda43-9-6","pmda48-9-6","pmda48-15-1","pmda66-9-6","pmda98-9-6","pmda98-15-1","pmda108-9-6","pmda108-15-1"],
-"hoteri/yin": ["rokumi-ninpu","rokumi-jiin-sanmotsu-ichou","jiin-kanzo","sanmotsu-ip","sansonin-ichou","oren-sanshishi","unsei-oren-saikoseikan","unsei-sanshishi","kami-sanshishi","kami-kanzo","kami-ninpu","sanou-daio","sanou-ip","hochu-seisho-kanzo","pmda11-kanzo","pmda11-ae","pmda11-9-6","pmda15-9-6","pmda24-9-6","pmda57-9-6","pmda87-9-6","pmda93-9-6","pmda103-9-6","pmda121-9-6"],
-"hoteri/kan": ["kami-sanshishi","kami-kanzo","kami-ninpu","ryutan-ip","ryutan-sanshishi","ryutan-kanzo","ryutan-ichou","ryutan-ogon","ryutan-nyoshin-saikoryu-ogon","saikoryu-maker","saikoryu-15-1","yokukan-kami-kanzo","oren-ryutan-ogon","ryutan-saikoryu-daisaiko-ip","shosaiko-daisaiko-saikoryu-ip","saikoryu-daisaiko-ip","daisaiko-saikoryu-ogon","unsei-ip","yokukan-ip-stop","saikoryu-oren-ip","keishibukuryo-ninpu","rokumi-ninpu","rokumi-jiin-sanmotsu-ichou","jiin-kanzo","oren-sanshishi","sanou-daio","sanou-ip","kamikihi-sanshishi","pmda8-9-6","pmda12-9-6","pmda24-9-6","pmda25-9-6","pmda54-9-6","pmda67-9-6","pmda76-9-6"],
-"hoteri/jitsu": ["oren-sanshishi","sanou-ip","sanou-bofu-daio","bofu-ichou","bofu","oren-ryutan-ogon","unsei-oren-saikoseikan","ryutan-saikoryu-daisaiko-ip","saikoryu-ip","daisaiko-ip-pt","unsei-ip","yokukan-ip-stop","hange-shashin-ip","unsei-sanshishi","rokumi-ninpu","rokumi-ichou","ryutan-ip","ryutan-sanshishi","ryutan-kanzo","ryutan-ichou","ryutan-ogon","pmda34-kanzo","pmda34-9-1","pmda8-9-6","pmda14-9-6","pmda15-9-6","pmda34-9-6","pmda57-9-6","pmda62-15-1"],
-"hoteri/kyo": ["hochu-kamikihi-kanzo","juzen-hochu-kanzo","hochu-seisho-kanzo","kamikihi-sanshishi","rikkunshi-hochu-ninjin-kanzo","juzen-rokumi-hachimi-ichou","juzen-ninjin-ichou","rokumi-ninpu","kami-sanshishi","kami-kanzo","kami-ninpu","pmda98-kanzo","pmda41-9-6","pmda41-15-1","pmda43-9-6","pmda48-9-6","pmda48-15-1","pmda98-9-6","pmda98-15-1","pmda108-9-6","pmda108-15-1","pmda136-9-6","pmda136-15-1","pmda137-9-6","pmda137-15-1"],
-"himan/hi": ["boi-kanzo","rikkunshi-kanzo","hange-byakujutsu","bofu-ichou","bofu","hachimi-ninpu","shinbu-hachimi-maobushi-bushi","hachimi-gosha-shinbu-bushi","kami-sanshishi","kami-kanzo","kami-ninpu","pmda128-kanzo","pmda23-9-1","pmda81-kanzo","pmda17-9-6","pmda20-9-6","pmda23-9-6","pmda37-9-6","pmda37-15-1","pmda43-9-6","pmda81-9-6","pmda128-9-6","pmdax133-9-6"],
-"himan/i": ["bofu-ichou","bofu","daisaiko-ip","sanou-bofu-daio","sanou-ip","bosho","oren-sanshishi","tsudo-ninpu","boi-kanzo","hachimi-ninpu","hachimi-bushi","pmda34-kanzo","pmda34-9-1","pmda8-9-6","pmda15-9-6","pmda34-9-6","pmda62-15-1","pmda74-9-6","pmda105-15-1","pmda133-9-6"],
-"himan/jin": ["hachimi-gosha-ninpu","hachimi-gosha-shinbu-bushi","shinbu-hachimi-maobushi-bushi","boi-kanzo","daisaiko-ip","bofu-ichou","bofu","kami-sanshishi","kami-kanzo","kami-ninpu","pmda39-kanzo","pmda23-9-1","pmda7-9-6","pmda20-9-6","pmda23-9-6","pmda30-9-6","pmda39-9-6","pmda107-9-6"],
-"himan/kan": ["kami-sanshishi","kami-kanzo","kami-ninpu","saikoryu-daisaiko-ip","daisaiko-saikoryu-ogon","saikoryu-maker","saikoryu-15-1","yokukan-kami-kanzo","shosaiko-daisaiko-saikoryu-ip","ryutan-saikoryu-daisaiko-ip","unsei-ip","yokukan-ip-stop","rikkunshi-kanzo","hachimi-ninpu","hachimi-bushi","pmda35-kanzo","pmda35-9-1","pmda10-kanzo","pmda10-ae","pmda8-9-6","pmda10-9-6","pmda10-15-1","pmda12-9-6","pmda16-9-6","pmda24-9-6","pmda35-9-6","pmda54-9-6"],
-"natsuaki/hi": ["rikkunshi-hochu-ninjin-kanzo","hochu-kamikihi-kanzo","hochu-seisho-kanzo","hange-byakujutsu","shinbu-bushi","bakumon-kanzo","kamikihi-sanshishi","pmda128-kanzo","pmda115-kanzo","pmda30-9-6","pmda32-9-6","pmda37-9-6","pmda37-15-1","pmda41-9-6","pmda41-15-1","pmda43-9-6","pmda115-9-6","pmda128-9-6","pmda136-9-6","pmda136-15-1"],
-"natsuaki/ki": ["hochu-seisho-kanzo","boi-hochu-kanzo","hochu-kamikihi-kanzo","juzen-hochu-kanzo","juzen-ninjin-ichou","boi-kanzo","bakumon-kanzo","kamikihi-sanshishi","pmda98-kanzo","pmda20-9-6","pmda41-9-6","pmda41-15-1","pmda48-9-6","pmda48-15-1","pmda98-9-6","pmda98-15-1","pmda108-9-6","pmda108-15-1","pmda136-9-6","pmda136-15-1"],
-"natsuaki/hai": ["bakumon-kanzo","jiin-toki-ichou","jiin-kanzo","toki-shimotsu-ichou","rokumi-jiin-sanmotsu-ichou","rokumi-ninpu","unsei-sanshishi","hochu-seisho-kanzo","rikkunshi-hochu-ninjin-kanzo","kanbaku-kanzo","pmda29-9-6","pmda41-9-6","pmda41-15-1","pmda57-9-6","pmda86-9-6","pmda87-9-6","pmda93-9-6","pmda126-9-6"],
-"natsuaki/yu": ["kanbaku-kanzo","kamikihi-sanshishi","hochu-kamikihi-kanzo","yokukan-kami-kanzo","kami-sanshishi","kami-kanzo","kami-ninpu","saikoryu-maker","saikoryu-15-1","saikoryu-ip","daisaiko-ip-pt","unsei-ip","yokukan-ip-stop","bakumon-kanzo","pmda65-kanzo","pmda65-9-1","pmda70-kanzo","pmda12-9-6","pmda16-9-6","pmda24-9-6","pmda41-9-6","pmda41-15-1","pmda54-9-6","pmda65-9-6","pmda65-15-1","pmda70-9-6","pmda72-9-6","pmda137-9-6","pmda137-15-1"],
-"zessen/jitsu": ["oren-sanshishi","sanou-daio","sanou-ip","sansonin-ichou","rokumi-ninpu","rokumi-ichou","pmda15-9-6","pmda87-9-6","pmda103-9-6"],
-"zessen/kyo": ["sansonin-ichou","rokumi-ninpu","rokumi-ichou","oren-sanshishi","pmda15-9-6","pmda87-9-6","pmda103-9-6"]
+"mukumi/kidney": ["shinbu-hachimi-maobushi-bushi","hachimi-gosha-shinbu-bushi","hachimi-gosha-ninpu","rikkunshi-hochu-ninjin-kanzo","boi-hochu-kanzo","boi-kanzo","pmda7-9-6","pmda17-9-6","pmda30-9-6","pmda32-9-6","pmda107-9-6","pmda20-11-1","pmda32-11-1","pmda107-11-1"],
+"mukumi/spleen": ["boi-hochu-kanzo","rikkunshi-hochu-ninjin-kanzo","shinbu-bushi","boi-kanzo","pmda128-kanzo","pmda17-9-6","pmda41-9-6","pmda41-15-1","pmda43-9-6","pmda128-9-6","pmda20-11-1","pmda41-11-1","pmda43-11-1"],
+"mukumi/lung": ["boi-kanzo","boi-hochu-kanzo","eppi-mao","shinbu-bushi","pmda17-9-6","pmda20-9-6","pmda28-9-6","pmda41-9-6","pmda41-15-1","pmda20-11-1","pmda28-11-1","pmda41-11-1"],
+"kayumi/wind": ["shofu-ichou","jumi-kanzo","eppi-mao","kami-sanshishi","kami-kanzo","kami-ninpu","pmda45-kanzo","pmda6-9-6","pmda22-9-6","pmda22-15-1","pmda28-9-6","pmda45-9-6","pmda45-15-1","pmdax139-9-6","pmdax139-15-1","pmda6-11-1","pmda22-11-1","pmda24-11-1","pmda28-11-1","pmdax139-11-1"],
+"kayumi/damp": ["oren-sanshishi","oren-ryutan-ogon","inchin-bofu-daio","ryutan-ip","ryutan-sanshishi","ryutan-kanzo","ryutan-ichou","ryutan-ogon","bofu-ichou","bofu","unsei-oren-saikoseikan","shofu-ichou","chizuso","hainou-kanzo","unsei-sanshishi","pmda34-kanzo","pmda34-9-1","pmda15-9-6","pmda22-9-6","pmda22-15-1","pmda34-9-6","pmda62-15-1","pmda76-9-6","pmda122-9-6","pmda22-11-1","pmda57-11-1","pmda59-11-1","pmda62-11-1","pmda76-11-1","pmda122-11-1","pmda135-11-1"],
+"kayumi/blood": ["rokumi-ninpu","toki-shimotsu-ichou","juzen-rokumi-hachimi-ichou","hachimi-gosha-ninpu","hachimi-gosha-shinbu-bushi","unsei-sanshishi","shofu-ichou","kami-sanshishi","kami-kanzo","kami-ninpu","pmda106-kanzo","pmda106-9-1","pmda106-ninpu","pmda7-9-6","pmda57-9-6","pmda86-9-6","pmda87-9-6","pmda106-9-6","pmda107-9-6","pmda22-11-1","pmda24-11-1","pmda57-11-1","pmda86-11-1","pmda107-11-1"],
+"kayumi/liver": ["unsei-sanshishi","yokukan-kami-kanzo","kami-sanshishi","kami-kanzo","kami-ninpu","unsei-oren-saikoseikan","unsei-ip","yokukan-ip-stop","yokukan3-kanzo","yokukan2-ichou","oren-sanshishi","saikoryu-oren-ip","saikoryu-maker","saikoryu-15-1","shosaiko-daisaiko-saikoryu-ip","ryutan-saikoryu-daisaiko-ip","saikoryu-daisaiko-ip","daisaiko-saikoryu-ogon","pmda35-kanzo","pmda35-9-1","pmda8-9-6","pmda12-9-6","pmda24-9-6","pmda35-9-6","pmda54-9-6","pmda57-9-6","pmda80-9-6","pmda24-11-1","pmda54-11-1","pmda57-11-1","pmda80-11-1"],
+"hie/yang": ["shinbu-hachimi-maobushi-bushi","hachimi-gosha-shinbu-bushi","juzen-rokumi-hachimi-ichou","juzen-hachimi-ichou","maobushi","juzen-ninjin-ichou","pmda39-kanzo","pmda18-kanzo","pmda18-bushi","pmda18-9-1","pmda18-ninpu","pmda7-9-6","pmda18-9-6","pmda30-9-6","pmda32-9-6","pmda39-9-6","pmda107-9-6","pmdax146-9-6","pmda32-11-1","pmda107-11-1","pmda127-11-1","pmdax146-11-1"],
+"hie/cold": ["mao-makyo-maobushi","maobushi","goshuyu-nigai","goshuyu-kanzo","keishibukuryo-ninpu","pmda45-kanzo","pmda106-kanzo","pmda106-9-1","pmda106-ninpu","pmda38-kanzo","pmda38-9-1","pmda63-kanzo","pmda63-mao","pmda63-9-1","pmda27-9-6","pmda31-9-6","pmda38-9-6","pmda45-9-6","pmda45-15-1","pmda63-9-6","pmda106-9-6","pmda127-9-6","pmda25-11-1","pmda27-11-1","pmda127-11-1"],
+"hie/stag": ["kami-sanshishi","kami-kanzo","kami-ninpu","keishibukuryo-tokaku-ninpu","pmda106-kanzo","pmda106-9-1","pmda106-ninpu","pmda35-kanzo","pmda35-9-1","pmda24-9-6","pmda25-9-6","pmda35-9-6","pmda61-15-1","pmda83-9-6","pmda106-9-6","pmda24-11-1","pmda25-11-1","pmda61-11-1","pmda83-11-1"],
+"hie/qb": ["juzen-ninjin-ichou","juzen-hochu-kanzo","kamikihi-sanshishi","hochu-kamikihi-kanzo","rikkunshi-hochu-ninjin-kanzo","kami-sanshishi","kami-kanzo","kami-ninpu","pmda65-kanzo","pmda65-9-1","pmda23-9-1","pmda23-9-6","pmda41-9-6","pmda41-15-1","pmda43-9-6","pmda48-9-6","pmda48-15-1","pmda65-9-6","pmda65-15-1","pmda108-9-6","pmda108-15-1","pmda137-9-6","pmda137-15-1","pmda24-11-1","pmda41-11-1","pmda43-11-1","pmda48-11-1","pmda108-11-1","pmda137-11-1"],
+"fumin/xu": ["sansonin-kamikihi-kanzo","kamikihi-sanshishi","sansonin-ichou","hochu-kamikihi-kanzo","juzen-ninjin-ichou","juzen-hochu-kanzo","rikkunshi-hochu-ninjin-kanzo","kami-sanshishi","kami-kanzo","kami-ninpu","pmda65-kanzo","pmda65-9-1","pmda26-kanzo","pmda26-9-6","pmda41-9-6","pmda41-15-1","pmda43-9-6","pmda65-9-6","pmda65-15-1","pmda103-9-6","pmda108-9-6","pmda108-15-1","pmda137-9-6","pmda137-15-1","pmda24-11-1","pmda41-11-1","pmda43-11-1","pmda103-11-1","pmda108-11-1","pmda137-11-1"],
+"fumin/yin": ["sansonin-ichou","rokumi-ninpu","rokumi-ichou","sansonin-kamikihi-kanzo","oren-sanshishi","unsei-oren-saikoseikan","unsei-sanshishi","kamikihi-sanshishi","chikujo-kanzo","pmda26-kanzo","pmda120-kanzo","pmda11-kanzo","pmda11-ae","pmda11-9-6","pmda15-9-6","pmda26-9-6","pmda57-9-6","pmda87-9-6","pmda103-9-6","pmda120-9-6","pmda57-11-1","pmda91-11-1","pmda103-11-1","pmda137-11-1"],
+"fumin/fire": ["yokukan-kami-kanzo","saikoryu-maker","saikoryu-15-1","saikoryu-oren-ip","kami-sanshishi","kami-kanzo","kami-ninpu","oren-sanshishi","oren-ryutan-ogon","sanou-daio","sanou-ip","ryutan-ip","ryutan-sanshishi","ryutan-kanzo","ryutan-ichou","ryutan-ogon","yokukan3-kanzo","yokukan2-ichou","unsei-ip","yokukan-ip-stop","shosaiko-daisaiko-saikoryu-ip","ryutan-saikoryu-daisaiko-ip","ryutan-nyoshin-saikoryu-ogon","saikoryu-daisaiko-ip","daisaiko-saikoryu-ogon","sansonin-kamikihi-kanzo","kamikihi-sanshishi","sansonin-ichou","rokumi-ninpu","rokumi-ichou","chikujo-kanzo","pmda8-9-6","pmda12-9-6","pmda15-9-6","pmda24-9-6","pmda54-9-6","pmda67-9-6","pmda76-9-6","pmda83-9-6","pmda24-11-1","pmda54-11-1","pmda57-11-1","pmda67-11-1","pmda76-11-1","pmda83-11-1","pmda91-11-1","pmda103-11-1","pmda137-11-1"],
+"fumin/phlegm": ["chikujo-kanzo","hange-shashin-ip","rikkunshi-kanzo","sansonin-ichou","pmda14-9-6","pmda16-9-6","pmda43-9-6","pmda83-9-6","pmda91-9-6","pmda14-11-1","pmda43-11-1","pmda83-11-1","pmda91-11-1","pmda103-11-1"],
+"iraira/kanutsu": ["kami-sanshishi","kami-kanzo","kami-ninpu","yokukan-kami-kanzo","saikoryu-maker","saikoryu-15-1","ryutan-saikoryu-daisaiko-ip","ryutan-nyoshin-saikoryu-ogon","saikoryu-ip","daisaiko-ip-pt","unsei-ip","yokukan-ip-stop","ryutan-ip","ryutan-sanshishi","ryutan-kanzo","ryutan-ichou","ryutan-ogon","kamikihi-sanshishi","pmda12-9-6","pmda24-9-6","pmda54-9-6","pmda24-11-1","pmda54-11-1","pmda57-11-1","pmda76-11-1","pmda137-11-1"],
+"iraira/kanka": ["ryutan-ip","ryutan-sanshishi","ryutan-kanzo","ryutan-ichou","ryutan-ogon","oren-ryutan-ogon","oren-sanshishi","kami-sanshishi","kami-kanzo","kami-ninpu","pmda15-9-6","pmda24-9-6","pmda76-9-6","pmda24-11-1","pmda76-11-1"],
+"iraira/shinka": ["sanou-daio","sanou-ip","oren-sanshishi","oren-ryutan-ogon","chikujo-kanzo","sansonin-ichou","ryutan-ip","ryutan-sanshishi","ryutan-kanzo","ryutan-ichou","ryutan-ogon","pmda15-9-6","pmda91-9-6","pmda103-9-6","pmda76-11-1","pmda91-11-1","pmda103-11-1"],
+"iraira/shinin": ["sansonin-kamikihi-kanzo","sansonin-ichou","kamikihi-sanshishi","rokumi-ninpu","rokumi-ichou","oren-sanshishi","pmda15-9-6","pmda87-9-6","pmda103-9-6","pmda137-9-6","pmda137-15-1","pmda103-11-1","pmda137-11-1"],
+"iraira/kanjin": ["rokumi-ninpu","jiin-kanzo","rokumi-jiin-sanmotsu-ichou","sansonin-ichou","yokukan3-kanzo","yokukan-hf","yokukan-ip","pmda47-9-6","pmda87-9-6","pmda93-9-6","pmda103-9-6","pmda47-11-1","pmda54-11-1","pmda93-11-1","pmda103-11-1"],
+"iraira/kanyo": ["yokukan-hf","yokukan3-kanzo","yokukan2-ichou","saikoryu-ip","daisaiko-ip-pt","unsei-ip","yokukan-ip-stop","rokumi-ninpu","rokumi-ichou","saikoryu-maker","saikoryu-15-1","pmda12-9-6","pmda47-9-6","pmda54-9-6","pmda83-9-6","pmda87-9-6","pmda47-11-1","pmda54-11-1","pmda57-11-1","pmda83-11-1"],
+"bempi/shitsu": ["bosho","sanou-bofu-daio","bofu-ichou","bofu","sanou-ip","daisaiko-ip","daikenchu","pmda84-kanzo","pmda84-daio","pmda84-9-1","pmda84-ninpu","pmda8-9-6","pmda61-15-1","pmda62-15-1","pmda74-9-6","pmda84-9-6","pmda126-9-6","pmda133-9-6","pmda61-11-1","pmda62-11-1","pmda74-11-1"],
+"bempi/qi": ["daisaiko-ip","kami-sanshishi","kami-kanzo","kami-ninpu","tsudo-ninpu","tsudo-tokaku-ninpu","daikenchu","pmda35-kanzo","pmda35-9-1","pmda84-kanzo","pmda84-daio","pmda84-9-1","pmda84-ninpu","pmda134-kanzo","pmda134-daio","pmda134-9-1","pmda134-ninpu","pmda60-kanzo","pmda8-9-6","pmda16-9-6","pmda24-9-6","pmda35-9-6","pmda60-9-6","pmda61-15-1","pmda84-9-6","pmda105-15-1","pmda134-9-6","pmda24-11-1","pmda61-11-1","pmda105-11-1"],
+"bempi/cold": ["daikenchu","shinbu-hachimi-maobushi-bushi","maobushi","rikkunshi-hochu-ninjin-kanzo","hachimi-ninpu","junchou-mashinin","junchou","pmda84-kanzo","pmda84-daio","pmda84-9-1","pmda84-ninpu","pmda60-kanzo","pmda7-9-6","pmda32-9-6","pmda60-9-6","pmda84-9-6","pmda100-9-6","pmda127-9-6","pmda32-11-1","pmda51-11-1","pmda127-11-1"],
+"bempi/dry": ["junchou-mashinin","junchou","rokumi-ninpu","rokumi-ichou","daikenchu","pmda23-9-1","pmda23-9-6","pmda41-9-6","pmda41-15-1","pmda51-9-6","pmda87-9-6","pmda126-9-6","pmda41-11-1","pmda51-11-1"],
+"bempi/weak": ["hochu-shoken-kanzo","hachimi-ninpu","hachimi-bushi","juzen-hochu-kanzo","juzen-rokumi-hachimi-ichou","juzen-hachimi-ichou","daikenchu","junchou-mashinin","junchou","pmda7-9-6","pmda41-9-6","pmda41-15-1","pmda48-9-6","pmda48-15-1","pmda99-9-6","pmda100-9-6","pmda126-9-6","pmda41-11-1","pmda48-11-1","pmda51-11-1","pmda99-11-1"],
+"zutsu/gaikan": ["kakkon-mao","seijo-ogon","seijo-sanshishi","kakkon-maobushi-mao","maobushi","yokukan3-kanzo","yokukan-hf","yokukan-ip","goshuyu-nigai","goshuyu-kanzo","hange-byakujutsu","pmda45-kanzo","pmda124-kanzo","pmda124-9-1","pmda2-kanzo","pmda2-mao","pmda2-9-1","pmda70-kanzo","pmda1-9-6","pmda1-15-1","pmda2-9-6","pmda2-15-1","pmda17-9-6","pmda45-9-6","pmda45-15-1","pmda58-9-6","pmda70-9-6","pmda124-9-6","pmda127-9-6","pmdax131-9-6","pmda1-11-1","pmda54-11-1","pmda58-11-1","pmda127-11-1"],
+"zutsu/kanyo": ["yokukan-kami-kanzo","kami-sanshishi","kami-kanzo","kami-ninpu","oren-sanshishi","oren-ryutan-ogon","ryutan-ip","ryutan-sanshishi","ryutan-kanzo","ryutan-ichou","ryutan-ogon","yokukan3-kanzo","yokukan2-ichou","unsei-ip","yokukan-ip-stop","saikoryu-oren-ip","ryutan-saikoryu-daisaiko-ip","ryutan-nyoshin-saikoryu-ogon","shosaiko-daisaiko-saikoryu-ip","saikoryu-daisaiko-ip","daisaiko-saikoryu-ogon","saikoryu-maker","saikoryu-15-1","kakkon-mao","goshuyu-nigai","goshuyu-kanzo","keishibukuryo-ninpu","hange-byakujutsu","pmda46-9-1","pmda8-9-6","pmda12-9-6","pmda15-9-6","pmda24-9-6","pmda46-9-6","pmda47-9-6","pmda54-9-6","pmda76-9-6","pmda83-9-6","pmda1-11-1","pmda24-11-1","pmda25-11-1","pmda47-11-1","pmda54-11-1","pmda57-11-1","pmda76-11-1","pmda83-11-1"],
+"zutsu/tan": ["hange-byakujutsu","rikkunshi-kanzo","yokukan3-kanzo","goshuyu-nigai","goshuyu-kanzo","keishibukuryo-ninpu","pmda39-kanzo","pmda17-9-6","pmda37-9-6","pmda37-15-1","pmda39-9-6","pmda43-9-6","pmda83-9-6","pmda25-11-1","pmda43-11-1","pmda83-11-1"],
+"zutsu/oketsu": ["keishibukuryo-tokaku-ninpu","tsudo-ninpu","tsudo-tokaku-ninpu","kami-sanshishi","kami-kanzo","kami-ninpu","hange-byakujutsu","pmda106-kanzo","pmda106-9-1","pmda106-ninpu","pmda35-kanzo","pmda35-9-1","pmda23-9-1","pmda89-kanzo","pmda89-daio","pmda89-9-1","pmda89-ninpu","pmda53-kanzo","pmda53-9-1","pmda53-ninpu","pmda23-9-6","pmda25-9-6","pmda35-9-6","pmda53-9-6","pmda61-15-1","pmda89-9-6","pmda105-15-1","pmda106-9-6","pmda24-11-1","pmda25-11-1","pmda61-11-1","pmda105-11-1"],
+"zutsu/kanin": ["goshuyu-nigai","goshuyu-kanzo","rikkunshi-hochu-ninjin-kanzo","kakkon-mao","yokukan3-kanzo","yokukan-hf","yokukan-ip","hange-byakujutsu","pmda38-kanzo","pmda38-9-1","pmda82-kanzo","pmda1-9-6","pmda1-15-1","pmda17-9-6","pmda31-9-6","pmda32-9-6","pmda38-9-6","pmda82-9-6","pmda1-11-1","pmda32-11-1","pmda54-11-1"],
+"zutsu/kyo": ["juzen-hochu-kanzo","juzen-rokumi-hachimi-ichou","juzen-hachimi-ichou","rokumi-ninpu","hachimi-ninpu","hachimi-bushi","hochu-kamikihi-kanzo","rikkunshi-hochu-ninjin-kanzo","hange-byakujutsu","kamikihi-sanshishi","goshuyu-nigai","goshuyu-kanzo","pmda23-9-1","pmda46-9-1","pmda7-9-6","pmda23-9-6","pmda37-9-6","pmda37-15-1","pmda41-9-6","pmda41-15-1","pmda46-9-6","pmda48-9-6","pmda48-15-1","pmda87-9-6","pmda137-9-6","pmda137-15-1","pmda41-11-1","pmda48-11-1","pmda137-11-1"],
+"tahan/jihan": ["boi-hochu-kanzo","boi-kanzo","keishikaogi-maker","hochu-shoken-kanzo","juzen-hochu-kanzo","juzen-rokumi-hachimi-ichou","unsei-sanshishi","rokumi-ninpu","pmda45-kanzo","pmda98-kanzo","pmda20-9-6","pmda41-9-6","pmda41-15-1","pmda45-9-6","pmda45-15-1","pmda48-9-6","pmda48-15-1","pmda98-9-6","pmda98-15-1","pmdax134-9-6","pmdax134-15-1","pmda20-11-1","pmda41-11-1","pmda48-11-1","pmda57-11-1","pmdax134-11-1"],
+"tahan/tohan": ["rokumi-ninpu","unsei-sanshishi","rokumi-jiin-sanmotsu-ichou","unsei-oren-saikoseikan","oren-sanshishi","oren-ryutan-ogon","hochu-shoken-kanzo","kami-sanshishi","kami-kanzo","kami-ninpu","sansonin-ichou","jiin-kanzo","ryutan-ip","ryutan-sanshishi","ryutan-kanzo","ryutan-ichou","ryutan-ogon","pmda11-kanzo","pmda11-ae","pmda98-kanzo","pmda11-9-6","pmda24-9-6","pmda41-9-6","pmda41-15-1","pmda57-9-6","pmda87-9-6","pmda93-9-6","pmda98-9-6","pmda98-15-1","pmda103-9-6","pmda24-11-1","pmda41-11-1","pmda57-11-1","pmda76-11-1","pmda93-11-1","pmda103-11-1"],
+"tahan/netsu": ["inchin-bofu-daio","oren-sanshishi","oren-ryutan-ogon","bofu-ichou","bofu","ryutan-ip","ryutan-sanshishi","ryutan-kanzo","ryutan-ichou","ryutan-ogon","unsei-oren-saikoseikan","saikoryu-oren-ip","sanou-bofu-daio","ryutan-saikoryu-daisaiko-ip","ryutan-nyoshin-saikoryu-ogon","eppi-mao","shofu-ichou","sanou-ip","kami-sanshishi","kami-kanzo","kami-ninpu","saikoryu-maker","saikoryu-15-1","shosaiko-daisaiko-saikoryu-ip","saikoryu-daisaiko-ip","daisaiko-saikoryu-ogon","unsei-ip","yokukan-ip-stop","unsei-sanshishi","rokumi-ninpu","rokumi-ichou","pmda34-kanzo","pmda34-9-1","pmda15-9-6","pmda22-9-6","pmda22-15-1","pmda28-9-6","pmda34-9-6","pmda62-15-1","pmda76-9-6","pmda22-11-1","pmda24-11-1","pmda28-11-1","pmda54-11-1","pmda57-11-1","pmda62-11-1","pmda76-11-1","pmda135-11-1"],
+"tahan/kanutsu": ["kami-sanshishi","kami-kanzo","kami-ninpu","saikoryu-maker","saikoryu-15-1","yokukan-kami-kanzo","shosaiko-daisaiko-saikoryu-ip","ryutan-saikoryu-daisaiko-ip","saikoryu-daisaiko-ip","daisaiko-saikoryu-ogon","unsei-ip","yokukan-ip-stop","pmda35-kanzo","pmda35-9-1","pmda26-kanzo","pmda10-kanzo","pmda10-ae","pmda10-9-6","pmda10-15-1","pmda12-9-6","pmda16-9-6","pmda24-9-6","pmda26-9-6","pmda35-9-6","pmda54-9-6","pmda24-11-1","pmda54-11-1","pmda57-11-1"],
+"tan2/hi": ["rikkunshi-hochu-ninjin-kanzo","shinbu-bushi","chikujo-kanzo","pmda81-kanzo","pmda66-kanzo","pmda16-9-6","pmda43-9-6","pmda66-9-6","pmda81-9-6","pmda43-11-1","pmda91-11-1"],
+"tan2/hai": ["shoseiryu-shinpi-mao","saiboku-ip","bakumon-kanzo","makyo-mao","jiin-kanzo","chikujo-kanzo","rikkunshi-kanzo","pmda66-kanzo","pmda16-9-6","pmda19-9-6","pmda29-9-6","pmda55-9-6","pmda66-9-6","pmda85-9-6","pmda91-9-6","pmda93-9-6","pmda96-9-6","pmda96-15-1","pmda19-11-1","pmda29-11-1","pmda43-11-1","pmda55-11-1","pmda85-11-1","pmda91-11-1","pmda93-11-1","pmda96-11-1"],
+"tan2/netsu": ["seihai-shini","chikujo-kanzo","makyo-mao","keigai-ogon","jumi-hainou-keigai-kanzo","rikkunshi-kanzo","pmda109-kanzo","pmda109-ae","pmda109-9-1","pmda95-kanzo","pmda95-mao","pmda95-9-1","pmda50-9-6","pmda55-9-6","pmda90-9-6","pmda91-9-6","pmda95-9-6","pmda104-9-6","pmda109-9-6","pmda109-15-1","pmda122-9-6","pmda43-11-1","pmda50-11-1","pmda55-11-1","pmda90-11-1","pmda91-11-1","pmda104-11-1","pmda122-11-1"],
+"tan2/jin": ["shinbu-hachimi-maobushi-bushi","shoseiryu-maobushi-mao","maobushi","hachimi-gosha-shinbu-bushi","hachimi-gosha-ninpu","mao-makyo-maobushi","rikkunshi-hochu-ninjin-kanzo","pmda39-kanzo","pmda119-kanzo","pmda7-9-6","pmda19-9-6","pmda30-9-6","pmda32-9-6","pmda39-9-6","pmda107-9-6","pmda119-9-6","pmda127-9-6","pmda19-11-1","pmda32-11-1","pmda107-11-1","pmda127-11-1"],
+"jimei/jin": ["rokumi-ninpu","hachimi-gosha-ninpu","juzen-rokumi-hachimi-ichou","rokumi-jiin-sanmotsu-ichou","hachimi-gosha-shinbu-bushi","jiin-kanzo","oren-sanshishi","pmda46-9-1","pmda7-9-6","pmda46-9-6","pmda47-9-6","pmda87-9-6","pmda93-9-6","pmda107-9-6","pmda47-11-1","pmda93-11-1","pmda107-11-1"],
+"jimei/kanka": ["ryutan-ip","ryutan-sanshishi","ryutan-kanzo","ryutan-ichou","ryutan-ogon","ryutan-saikoryu-daisaiko-ip","saikoryu-maker","saikoryu-15-1","saikoryu-daisaiko-ip","daisaiko-saikoryu-ogon","kami-sanshishi","kami-kanzo","kami-ninpu","oren-ryutan-ogon","ryutan-nyoshin-saikoryu-ogon","shosaiko-daisaiko-saikoryu-ip","unsei-ip","yokukan-ip-stop","saikoryu-oren-ip","yokukan3-kanzo","yokukan-kami-kanzo","oren-sanshishi","sanou-daio","sanou-ip","rokumi-ninpu","rokumi-ichou","kamikihi-sanshishi","sairei-ip","sairei-ogon","chikujo-kanzo","pmda46-9-1","pmda8-9-6","pmda12-9-6","pmda15-9-6","pmda24-9-6","pmda46-9-6","pmda47-9-6","pmda54-9-6","pmda76-9-6","pmda24-11-1","pmda47-11-1","pmda54-11-1","pmda57-11-1","pmda76-11-1","pmda91-11-1","pmda114-11-1","pmda137-11-1"],
+"jimei/kyo": ["hochu-kamikihi-kanzo","hange-byakujutsu","kamikihi-sanshishi","juzen-hochu-kanzo","rikkunshi-hochu-ninjin-kanzo","juzen-rokumi-hachimi-ichou","juzen-hachimi-ichou","juzen-ninjin-ichou","rokumi-ninpu","hachimi-ninpu","hachimi-bushi","kami-sanshishi","kami-kanzo","kami-ninpu","pmda39-kanzo","pmda37-9-6","pmda37-15-1","pmda39-9-6","pmda41-9-6","pmda41-15-1","pmda43-9-6","pmda48-9-6","pmda48-15-1","pmda108-9-6","pmda108-15-1","pmda137-9-6","pmda137-15-1","pmda24-11-1","pmda41-11-1","pmda43-11-1","pmda48-11-1","pmda108-11-1","pmda137-11-1"],
+"jimei/tanka": ["chikujo-kanzo","sairei-ip","sairei-ogon","hange-byakujutsu","ryutan-ip","ryutan-sanshishi","ryutan-kanzo","ryutan-ichou","ryutan-ogon","hachimi-gosha-ninpu","hachimi-gosha-shinbu-bushi","rikkunshi-kanzo","pmda39-kanzo","pmda16-9-6","pmda17-9-6","pmda37-9-6","pmda37-15-1","pmda39-9-6","pmda76-9-6","pmda83-9-6","pmda91-9-6","pmda114-9-6","pmda114-15-1","pmda43-11-1","pmda76-11-1","pmda83-11-1","pmda91-11-1","pmda114-11-1"],
+"memai/tan": ["hange-byakujutsu","sairei-ip","sairei-ogon","shinbu-bushi","chikujo-kanzo","rikkunshi-kanzo","yokukan3-kanzo","pmda39-kanzo","pmda23-9-1","pmda16-9-6","pmda17-9-6","pmda23-9-6","pmda30-9-6","pmda37-9-6","pmda37-15-1","pmda39-9-6","pmda43-9-6","pmda83-9-6","pmda91-9-6","pmda114-9-6","pmda114-15-1","pmda43-11-1","pmda83-11-1","pmda91-11-1","pmda114-11-1"],
+"memai/kan": ["ryutan-ip","ryutan-sanshishi","ryutan-kanzo","ryutan-ichou","ryutan-ogon","ryutan-nyoshin-saikoryu-ogon","saikoryu-maker","saikoryu-15-1","yokukan3-kanzo","oren-ryutan-ogon","ryutan-saikoryu-daisaiko-ip","yokukan2-ichou","yokukan-kami-kanzo","unsei-ip","yokukan-ip-stop","shosaiko-daisaiko-saikoryu-ip","saikoryu-daisaiko-ip","daisaiko-saikoryu-ogon","saikoryu-oren-ip","kami-sanshishi","kami-kanzo","kami-ninpu","oren-sanshishi","rokumi-ninpu","rokumi-ichou","hange-byakujutsu","pmda46-9-1","pmda8-9-6","pmda12-9-6","pmda15-9-6","pmda24-9-6","pmda46-9-6","pmda47-9-6","pmda54-9-6","pmda67-9-6","pmda76-9-6","pmda83-9-6","pmda24-11-1","pmda47-11-1","pmda54-11-1","pmda57-11-1","pmda67-11-1","pmda76-11-1","pmda83-11-1"],
+"memai/kyo": ["hochu-kamikihi-kanzo","juzen-hochu-kanzo","kamikihi-sanshishi","juzen-rokumi-hachimi-ichou","juzen-hachimi-ichou","juzen-ninjin-ichou","hange-byakujutsu","rokumi-ninpu","hachimi-ninpu","hachimi-bushi","yokukan-ip","yokukan-kami-kanzo","kami-sanshishi","kami-kanzo","kami-ninpu","pmda65-kanzo","pmda65-9-1","pmda23-9-1","pmda23-9-6","pmda37-9-6","pmda37-15-1","pmda41-9-6","pmda41-15-1","pmda48-9-6","pmda48-15-1","pmda65-9-6","pmda65-15-1","pmda108-9-6","pmda108-15-1","pmda137-9-6","pmda137-15-1","pmda24-11-1","pmda41-11-1","pmda48-11-1","pmda54-11-1","pmda108-11-1","pmda137-11-1"],
+"memai/jin": ["rokumi-ninpu","juzen-rokumi-hachimi-ichou","shinbu-hachimi-maobushi-bushi","hachimi-gosha-ninpu","hachimi-gosha-shinbu-bushi","ninjin-yoei-ichou","pmda46-9-1","pmda7-9-6","pmda30-9-6","pmda46-9-6","pmda47-9-6","pmda87-9-6","pmda107-9-6","pmda108-9-6","pmda108-15-1","pmda47-11-1","pmda107-11-1","pmda108-11-1"],
+"nikibi/hai": ["seijo-ogon","seijo-sanshishi","oren-sanshishi","jumi-hainou-keigai-kanzo","kakkon-mao","pmda34-kanzo","pmda34-9-1","pmda1-9-6","pmda1-15-1","pmda6-9-6","pmda15-9-6","pmda34-9-6","pmda58-9-6","pmdax131-9-6","pmda1-11-1","pmda6-11-1","pmda58-11-1"],
+"nikibi/shitsu": ["keigai-ogon","jumi-hainou-keigai-kanzo","bofu-ichou","bofu","hange-shashin-ip","inchin-bofu-daio","oren-sanshishi","unsei-oren-saikoseikan","unsei-sanshishi","seijo-ogon","seijo-sanshishi","pmda6-9-6","pmda14-9-6","pmda15-9-6","pmda50-9-6","pmda57-9-6","pmda62-15-1","pmda122-9-6","pmda6-11-1","pmda14-11-1","pmda50-11-1","pmda57-11-1","pmda58-11-1","pmda62-11-1","pmda122-11-1","pmda135-11-1"],
+"nikibi/netsu": ["keiyoku-tokaku-ninpu","kami-sanshishi","kami-kanzo","kami-ninpu","unsei-sanshishi","tsudo-tokaku-ninpu","unsei-oren-saikoseikan","oren-sanshishi","tsudo-ninpu","keigai-ogon","seijo-ogon","seijo-sanshishi","pmda106-kanzo","pmda106-9-1","pmda106-ninpu","pmda23-9-1","pmda23-9-6","pmda24-9-6","pmda50-9-6","pmda57-9-6","pmda61-15-1","pmda105-15-1","pmda106-9-6","pmda125-9-6","pmda24-11-1","pmda50-11-1","pmda57-11-1","pmda58-11-1","pmda61-11-1","pmda105-11-1"],
+"moukou/shitsu": ["jumi-hainou-keigai-kanzo","keigai-ogon","oren-sanshishi","chizuso","inchin-bofu-daio","shofu-ichou","bofu-ichou","bofu","seijo-ogon","seijo-sanshishi","keishibukuryo-ninpu","juzen-ichou","pmda6-9-6","pmda15-9-6","pmda22-9-6","pmda22-15-1","pmda50-9-6","pmda62-15-1","pmda122-9-6","pmda6-11-1","pmda22-11-1","pmda25-11-1","pmda48-11-1","pmda50-11-1","pmda58-11-1","pmda59-11-1","pmda62-11-1","pmda122-11-1","pmda135-11-1"],
+"moukou/fu": ["seijo-ogon","seijo-sanshishi","jumi-hainou-keigai-kanzo","oren-sanshishi","keigai-ogon","keishibukuryo-ninpu","pmda6-9-6","pmda15-9-6","pmda50-9-6","pmda58-9-6","pmda122-9-6","pmda6-11-1","pmda25-11-1","pmda50-11-1","pmda58-11-1","pmda122-11-1"],
+"moukou/oketsu": ["unsei-sanshishi","keishibukuryo-keiyoku-ninpu","jumi-hainou-keigai-kanzo","unsei-oren-saikoseikan","juzen-shimotsu-ichou","oren-sanshishi","keigai-ogon","tsudo-ninpu","seijo-ogon","seijo-sanshishi","pmda6-9-6","pmda25-9-6","pmda48-9-6","pmda48-15-1","pmda50-9-6","pmda57-9-6","pmda105-15-1","pmda122-9-6","pmda125-9-6","pmda6-11-1","pmda25-11-1","pmda48-11-1","pmda50-11-1","pmda57-11-1","pmda58-11-1","pmda105-11-1","pmda122-11-1"],
+"moukou/kyo": ["juzen-hochu-kanzo","juzen-ninjin-ichou","jumi-hainou-keigai-kanzo","unsei-sanshishi","keishibukuryo-ninpu","pmda98-kanzo","pmda41-9-6","pmda41-15-1","pmda48-9-6","pmda48-15-1","pmda57-9-6","pmda98-9-6","pmda98-15-1","pmda108-9-6","pmda108-15-1","pmda122-9-6","pmda25-11-1","pmda41-11-1","pmda48-11-1","pmda57-11-1","pmda108-11-1","pmda122-11-1"],
+"datsumou/utsu": ["saikoryu-maker","saikoryu-15-1","saikoryu-daisaiko-ip","daisaiko-saikoryu-ogon","kami-sanshishi","kami-kanzo","kami-ninpu","shosaiko-daisaiko-saikoryu-ip","ryutan-saikoryu-daisaiko-ip","unsei-ip","yokukan-ip-stop","saikoryu-oren-ip","yokukan-kami-kanzo","keishibukuryo-ninpu","kamikihi-sanshishi","unsei-oren-saikoseikan","oren-sanshishi","rokumi-ninpu","rokumi-ichou","pmda35-kanzo","pmda35-9-1","pmda26-kanzo","pmda8-9-6","pmda12-9-6","pmda16-9-6","pmda24-9-6","pmda25-9-6","pmda26-9-6","pmda35-9-6","pmda54-9-6","pmda24-11-1","pmda25-11-1","pmda54-11-1","pmda57-11-1","pmda137-11-1"],
+"datsumou/kyo": ["toki-juzen-kanzo","kamikihi-sanshishi","juzen-rokumi-hachimi-ichou","juzen-hochu-kanzo","juzen-shimotsu-ichou","juzen-ninjin-ichou","toki-shimotsu-ichou","hochu-kamikihi-kanzo","rokumi-ninpu","kami-sanshishi","kami-kanzo","kami-ninpu","unsei-sanshishi","unsei-oren-saikoseikan","oren-sanshishi","pmda65-kanzo","pmda65-9-1","pmda23-9-1","pmda23-9-6","pmda41-9-6","pmda41-15-1","pmda48-9-6","pmda48-15-1","pmda65-9-6","pmda65-15-1","pmda71-9-6","pmda86-9-6","pmda108-9-6","pmda108-15-1","pmda137-9-6","pmda137-15-1","pmda24-11-1","pmda41-11-1","pmda48-11-1","pmda57-11-1","pmda86-11-1","pmda108-11-1","pmda137-11-1"],
+"datsumou/netsu": ["unsei-sanshishi","unsei-oren-saikoseikan","shofu-ichou","oren-sanshishi","daisaiko-ip-pt","unsei-ip","yokukan-ip-stop","oren-ryutan-ogon","saikoryu-oren-ip","keigai-ogon","ryutan-ip","ryutan-sanshishi","ryutan-kanzo","ryutan-ichou","ryutan-ogon","ryutan-saikoryu-daisaiko-ip","ryutan-nyoshin-saikoryu-ogon","kami-sanshishi","kami-kanzo","kami-ninpu","saikoryu-maker","saikoryu-15-1","rokumi-ninpu","rokumi-ichou","pmda34-kanzo","pmda34-9-1","pmda15-9-6","pmda22-9-6","pmda22-15-1","pmda34-9-6","pmda50-9-6","pmda57-9-6","pmda76-9-6","pmda80-9-6","pmda22-11-1","pmda24-11-1","pmda50-11-1","pmda54-11-1","pmda57-11-1","pmda76-11-1","pmda80-11-1"],
+"datsumou/jin": ["rokumi-ninpu","juzen-rokumi-hachimi-ichou","juzen-hachimi-ichou","toki-juzen-kanzo","hachimi-gosha-ninpu","hachimi-gosha-shinbu-bushi","juzen-shimotsu-ichou","juzen-ninjin-ichou","toki-shimotsu-ichou","saikoryu-maker","saikoryu-15-1","saikoryu-ip","daisaiko-ip-pt","unsei-ip","yokukan-ip-stop","unsei-sanshishi","pmda26-kanzo","pmda7-9-6","pmda26-9-6","pmda48-9-6","pmda48-15-1","pmda86-9-6","pmda87-9-6","pmda107-9-6","pmda108-9-6","pmda108-15-1","pmda48-11-1","pmda54-11-1","pmda57-11-1","pmda86-11-1","pmda107-11-1","pmda108-11-1"],
+"katakori/gai": ["kakkon-mao","kakkon-maobushi-mao","maobushi","keishikakakkon-maker","nijutsu-ogon","keishibukuryo-ninpu","pmda18-kanzo","pmda18-bushi","pmda18-9-1","pmda18-ninpu","pmda63-kanzo","pmda63-mao","pmda63-9-1","pmda124-kanzo","pmda124-9-1","pmda2-kanzo","pmda2-mao","pmda2-9-1","pmda1-9-6","pmda1-15-1","pmda2-9-6","pmda2-15-1","pmda18-9-6","pmda63-9-6","pmda88-9-6","pmda124-9-6","pmda127-9-6","pmdax135-9-6","pmdax135-15-1","pmda1-11-1","pmda25-11-1","pmda88-11-1","pmda127-11-1","pmdax135-11-1"],
+"katakori/oketsu": ["keishibukuryo-ninpu","shakuyaku-kanzo","yokukan-kami-kanzo","kami-sanshishi","kami-kanzo","kami-ninpu","saikoryu-ip","daisaiko-ip-pt","unsei-ip","yokukan-ip-stop","yokukan3-kanzo","yokukan2-ichou","tsudo-ninpu","kakkon-mao","nijutsu-ogon","pmda35-kanzo","pmda35-9-1","pmda89-kanzo","pmda89-daio","pmda89-9-1","pmda89-ninpu","pmda53-kanzo","pmda53-9-1","pmda53-ninpu","pmda1-9-6","pmda1-15-1","pmda8-9-6","pmda24-9-6","pmda25-9-6","pmda35-9-6","pmda47-9-6","pmda53-9-6","pmda54-9-6","pmda68-9-6","pmda89-9-6","pmda105-15-1","pmda1-11-1","pmda24-11-1","pmda25-11-1","pmda47-11-1","pmda54-11-1","pmda57-11-1","pmda68-11-1","pmda88-11-1","pmda105-11-1"],
+"katakori/kyo": ["juzen-hochu-kanzo","juzen-hachimi-ichou","goshuyu-nigai","goshuyu-kanzo","hachimi-ninpu","hochu-shoken-kanzo","rikkunshi-hochu-ninjin-kanzo","juzen-rokumi-hachimi-ichou","juzen-ninjin-ichou","shinbu-hachimi-maobushi-bushi","rokumi-ninpu","maobushi","kami-sanshishi","kami-kanzo","kami-ninpu","hange-byakujutsu","pmda18-kanzo","pmda18-bushi","pmda18-9-1","pmda18-ninpu","pmda23-9-1","pmda98-kanzo","pmda7-9-6","pmda18-9-6","pmda23-9-6","pmda31-9-6","pmda41-9-6","pmda41-15-1","pmda48-9-6","pmda48-15-1","pmda87-9-6","pmda98-9-6","pmda98-15-1","pmda108-9-6","pmda108-15-1","pmda24-11-1","pmda41-11-1","pmda48-11-1","pmda108-11-1","pmda127-11-1"],
+"katakori/tan": ["hange-byakujutsu","nijutsu-ogon","boi-kanzo","rikkunshi-kanzo","kakkon-mao","keishibukuryo-ninpu","goshuyu-nigai","goshuyu-kanzo","pmda39-kanzo","pmda53-kanzo","pmda53-9-1","pmda53-ninpu","pmda16-9-6","pmda17-9-6","pmda20-9-6","pmda37-9-6","pmda37-15-1","pmda39-9-6","pmda43-9-6","pmda53-9-6","pmda88-9-6","pmda1-11-1","pmda20-11-1","pmda25-11-1","pmda43-11-1","pmda88-11-1"],
+"koe/gai": ["mao-makyo-maobushi","bakumon-kanzo","maobushi","kakkon-maobushi-mao","kakkon-mao","keishibukuryo-ninpu","pmda109-kanzo","pmda109-ae","pmda109-9-1","pmda138-kanzo","pmda1-9-6","pmda1-15-1","pmda27-9-6","pmda29-9-6","pmda55-9-6","pmda90-9-6","pmda109-9-6","pmda109-15-1","pmda127-9-6","pmda138-9-6","pmda1-11-1","pmda25-11-1","pmda27-11-1","pmda29-11-1","pmda55-11-1","pmda90-11-1","pmda127-11-1"],
+"koe/kanka": ["kami-sanshishi","kami-kanzo","kami-ninpu","ryutan-ip","ryutan-sanshishi","ryutan-kanzo","ryutan-ichou","ryutan-ogon","kanbaku-kanzo","oren-ryutan-ogon","ryutan-saikoryu-daisaiko-ip","ryutan-nyoshin-saikoryu-ogon","oren-sanshishi","saikoryu-oren-ip","saiboku-ip","saikoryu-maker","saikoryu-15-1","keishibukuryo-ninpu","jiin-kanzo","kamikihi-sanshishi","pmda70-kanzo","pmda12-9-6","pmda15-9-6","pmda16-9-6","pmda24-9-6","pmda70-9-6","pmda72-9-6","pmda76-9-6","pmda96-9-6","pmda96-15-1","pmda24-11-1","pmda25-11-1","pmda72-11-1","pmda76-11-1","pmda93-11-1","pmda96-11-1","pmda137-11-1"],
+"koe/oketsu": ["keishibukuryo-tokaku-ninpu","tsudo-tokaku-ninpu","tsudo-ninpu","bakumon-kanzo","pmda138-kanzo","pmda16-9-6","pmda25-9-6","pmda29-9-6","pmda61-15-1","pmda105-15-1","pmda138-9-6","pmda25-11-1","pmda29-11-1","pmda61-11-1","pmda105-11-1"],
+"koe/yin": ["bakumon-kanzo","jiin-kanzo","rokumi-ninpu","rokumi-jiin-sanmotsu-ichou","hochu-seisho-kanzo","unsei-sanshishi","kami-sanshishi","kami-kanzo","kami-ninpu","keishibukuryo-ninpu","pmda92-kanzo","pmda92-9-1","pmda29-9-6","pmda57-9-6","pmda87-9-6","pmda92-9-6","pmda93-9-6","pmda136-9-6","pmda136-15-1","pmda24-11-1","pmda25-11-1","pmda29-11-1","pmda57-11-1","pmda93-11-1","pmda136-11-1"],
+"koe/kyo": ["hochu-kamikihi-kanzo","juzen-hochu-kanzo","hochu-seisho-kanzo","rikkunshi-hochu-ninjin-kanzo","juzen-ninjin-ichou","kamikihi-sanshishi","keishibukuryo-ninpu","bakumon-kanzo","pmda98-kanzo","pmda66-kanzo","pmda41-9-6","pmda41-15-1","pmda43-9-6","pmda48-9-6","pmda48-15-1","pmda66-9-6","pmda98-9-6","pmda98-15-1","pmda108-9-6","pmda108-15-1","pmda25-11-1","pmda29-11-1","pmda41-11-1","pmda43-11-1","pmda48-11-1","pmda108-11-1","pmda137-11-1"],
+"hoteri/yin": ["rokumi-ninpu","rokumi-jiin-sanmotsu-ichou","jiin-kanzo","sanmotsu-ip","sansonin-ichou","oren-sanshishi","unsei-oren-saikoseikan","unsei-sanshishi","kami-sanshishi","kami-kanzo","kami-ninpu","sanou-daio","sanou-ip","hochu-seisho-kanzo","pmda11-kanzo","pmda11-ae","pmda11-9-6","pmda15-9-6","pmda24-9-6","pmda57-9-6","pmda87-9-6","pmda93-9-6","pmda103-9-6","pmda121-9-6","pmda24-11-1","pmda57-11-1","pmda93-11-1","pmda103-11-1"],
+"hoteri/kan": ["kami-sanshishi","kami-kanzo","kami-ninpu","ryutan-ip","ryutan-sanshishi","ryutan-kanzo","ryutan-ichou","ryutan-ogon","ryutan-nyoshin-saikoryu-ogon","saikoryu-maker","saikoryu-15-1","yokukan-kami-kanzo","oren-ryutan-ogon","ryutan-saikoryu-daisaiko-ip","shosaiko-daisaiko-saikoryu-ip","saikoryu-daisaiko-ip","daisaiko-saikoryu-ogon","unsei-ip","yokukan-ip-stop","saikoryu-oren-ip","keishibukuryo-ninpu","rokumi-ninpu","rokumi-jiin-sanmotsu-ichou","jiin-kanzo","oren-sanshishi","sanou-daio","sanou-ip","kamikihi-sanshishi","pmda8-9-6","pmda12-9-6","pmda24-9-6","pmda25-9-6","pmda54-9-6","pmda67-9-6","pmda76-9-6","pmda24-11-1","pmda25-11-1","pmda54-11-1","pmda57-11-1","pmda67-11-1","pmda76-11-1","pmda93-11-1","pmda137-11-1"],
+"hoteri/jitsu": ["oren-sanshishi","sanou-ip","sanou-bofu-daio","bofu-ichou","bofu","oren-ryutan-ogon","unsei-oren-saikoseikan","ryutan-saikoryu-daisaiko-ip","saikoryu-ip","daisaiko-ip-pt","unsei-ip","yokukan-ip-stop","hange-shashin-ip","unsei-sanshishi","rokumi-ninpu","rokumi-ichou","ryutan-ip","ryutan-sanshishi","ryutan-kanzo","ryutan-ichou","ryutan-ogon","pmda34-kanzo","pmda34-9-1","pmda8-9-6","pmda14-9-6","pmda15-9-6","pmda34-9-6","pmda57-9-6","pmda62-15-1","pmda14-11-1","pmda54-11-1","pmda57-11-1","pmda62-11-1","pmda76-11-1"],
+"hoteri/kyo": ["hochu-kamikihi-kanzo","juzen-hochu-kanzo","hochu-seisho-kanzo","kamikihi-sanshishi","rikkunshi-hochu-ninjin-kanzo","juzen-rokumi-hachimi-ichou","juzen-ninjin-ichou","rokumi-ninpu","kami-sanshishi","kami-kanzo","kami-ninpu","pmda98-kanzo","pmda41-9-6","pmda41-15-1","pmda43-9-6","pmda48-9-6","pmda48-15-1","pmda98-9-6","pmda98-15-1","pmda108-9-6","pmda108-15-1","pmda136-9-6","pmda136-15-1","pmda137-9-6","pmda137-15-1","pmda24-11-1","pmda41-11-1","pmda43-11-1","pmda48-11-1","pmda108-11-1","pmda136-11-1","pmda137-11-1"],
+"himan/hi": ["boi-kanzo","rikkunshi-kanzo","hange-byakujutsu","bofu-ichou","bofu","hachimi-ninpu","shinbu-hachimi-maobushi-bushi","hachimi-gosha-shinbu-bushi","kami-sanshishi","kami-kanzo","kami-ninpu","pmda128-kanzo","pmda23-9-1","pmda81-kanzo","pmda17-9-6","pmda20-9-6","pmda23-9-6","pmda37-9-6","pmda37-15-1","pmda43-9-6","pmda81-9-6","pmda128-9-6","pmdax133-9-6","pmda20-11-1","pmda24-11-1","pmda43-11-1","pmda62-11-1","pmdax133-11-1"],
+"himan/i": ["bofu-ichou","bofu","daisaiko-ip","sanou-bofu-daio","sanou-ip","bosho","oren-sanshishi","tsudo-ninpu","boi-kanzo","hachimi-ninpu","hachimi-bushi","pmda34-kanzo","pmda34-9-1","pmda8-9-6","pmda15-9-6","pmda34-9-6","pmda62-15-1","pmda74-9-6","pmda105-15-1","pmda133-9-6","pmda20-11-1","pmda62-11-1","pmda74-11-1","pmda105-11-1"],
+"himan/jin": ["hachimi-gosha-ninpu","hachimi-gosha-shinbu-bushi","shinbu-hachimi-maobushi-bushi","boi-kanzo","daisaiko-ip","bofu-ichou","bofu","kami-sanshishi","kami-kanzo","kami-ninpu","pmda39-kanzo","pmda23-9-1","pmda7-9-6","pmda20-9-6","pmda23-9-6","pmda30-9-6","pmda39-9-6","pmda107-9-6","pmda20-11-1","pmda24-11-1","pmda62-11-1","pmda107-11-1"],
+"himan/kan": ["kami-sanshishi","kami-kanzo","kami-ninpu","saikoryu-daisaiko-ip","daisaiko-saikoryu-ogon","saikoryu-maker","saikoryu-15-1","yokukan-kami-kanzo","shosaiko-daisaiko-saikoryu-ip","ryutan-saikoryu-daisaiko-ip","unsei-ip","yokukan-ip-stop","rikkunshi-kanzo","hachimi-ninpu","hachimi-bushi","pmda35-kanzo","pmda35-9-1","pmda10-kanzo","pmda10-ae","pmda8-9-6","pmda10-9-6","pmda10-15-1","pmda12-9-6","pmda16-9-6","pmda24-9-6","pmda35-9-6","pmda54-9-6","pmda24-11-1","pmda43-11-1","pmda54-11-1","pmda57-11-1"],
+"natsuaki/hi": ["rikkunshi-hochu-ninjin-kanzo","hochu-kamikihi-kanzo","hochu-seisho-kanzo","hange-byakujutsu","shinbu-bushi","bakumon-kanzo","kamikihi-sanshishi","pmda128-kanzo","pmda115-kanzo","pmda30-9-6","pmda32-9-6","pmda37-9-6","pmda37-15-1","pmda41-9-6","pmda41-15-1","pmda43-9-6","pmda115-9-6","pmda128-9-6","pmda136-9-6","pmda136-15-1","pmda29-11-1","pmda32-11-1","pmda41-11-1","pmda43-11-1","pmda136-11-1","pmda137-11-1"],
+"natsuaki/ki": ["hochu-seisho-kanzo","boi-hochu-kanzo","hochu-kamikihi-kanzo","juzen-hochu-kanzo","juzen-ninjin-ichou","boi-kanzo","bakumon-kanzo","kamikihi-sanshishi","pmda98-kanzo","pmda20-9-6","pmda41-9-6","pmda41-15-1","pmda48-9-6","pmda48-15-1","pmda98-9-6","pmda98-15-1","pmda108-9-6","pmda108-15-1","pmda136-9-6","pmda136-15-1","pmda20-11-1","pmda29-11-1","pmda41-11-1","pmda48-11-1","pmda108-11-1","pmda136-11-1","pmda137-11-1"],
+"natsuaki/hai": ["bakumon-kanzo","jiin-toki-ichou","jiin-kanzo","toki-shimotsu-ichou","rokumi-jiin-sanmotsu-ichou","rokumi-ninpu","unsei-sanshishi","hochu-seisho-kanzo","rikkunshi-hochu-ninjin-kanzo","kanbaku-kanzo","pmda29-9-6","pmda41-9-6","pmda41-15-1","pmda57-9-6","pmda86-9-6","pmda87-9-6","pmda93-9-6","pmda126-9-6","pmda29-11-1","pmda41-11-1","pmda57-11-1","pmda72-11-1","pmda86-11-1","pmda93-11-1"],
+"natsuaki/yu": ["kanbaku-kanzo","kamikihi-sanshishi","hochu-kamikihi-kanzo","yokukan-kami-kanzo","kami-sanshishi","kami-kanzo","kami-ninpu","saikoryu-maker","saikoryu-15-1","saikoryu-ip","daisaiko-ip-pt","unsei-ip","yokukan-ip-stop","bakumon-kanzo","pmda65-kanzo","pmda65-9-1","pmda70-kanzo","pmda12-9-6","pmda16-9-6","pmda24-9-6","pmda41-9-6","pmda41-15-1","pmda54-9-6","pmda65-9-6","pmda65-15-1","pmda70-9-6","pmda72-9-6","pmda137-9-6","pmda137-15-1","pmda24-11-1","pmda29-11-1","pmda41-11-1","pmda54-11-1","pmda57-11-1","pmda72-11-1","pmda137-11-1"],
+"zessen/jitsu": ["oren-sanshishi","sanou-daio","sanou-ip","sansonin-ichou","rokumi-ninpu","rokumi-ichou","pmda15-9-6","pmda87-9-6","pmda103-9-6","pmda103-11-1"],
+"zessen/kyo": ["sansonin-ichou","rokumi-ninpu","rokumi-ichou","oren-sanshishi","pmda15-9-6","pmda87-9-6","pmda103-9-6","pmda103-11-1"],
+"retsumon/inkyo": ["rokumi-jiin-ichou","jiin-kanzo","rokumi-ninpu","bakumon-kanzo","pmda87-9-6","pmda93-9-6","pmda29-9-6","pmda29-11-1","pmda93-11-1"],
+"retsumon/netsu": ["pmda34-kanzo","pmda34-9-1","pmda34-9-6"],
+"retsumon/kiketsu": ["juzen-ninjin-ichou","juzen-hochu-kanzo","pmda48-15-1","pmda108-15-1","pmda48-9-6","pmda108-9-6","pmda48-11-1","pmda108-11-1"],
+"retsumon/hikyo": ["rikkunshi-kanzo","pmda128-kanzo","pmda43-9-6","pmda128-9-6","pmda43-11-1"],
+"retsumon/kiin": ["hochu-seisho-kanzo","bakumon-kanzo","pmda136-15-1","pmda136-9-6","pmda29-9-6","pmda29-11-1","pmda136-11-1"]
 };
 /* ===== 証ナビのデータ（旧 証ナビ yatsu3-crypto/kampogairai の index.html から移したもの。4日目） =====
    build.py は modules/shou/*.js を名前順に読むので、このファイル（data.js）が shou.js より先に入る。
    - SHOU_D：方剤の解説（旧 F[*].d）。キーは旧 証ナビの表記（加味逍遥散・防己黄耆湯・竹茹温胆湯・附子理中湯）。
      構成生薬（旧 F[*].h）は持たない。構成は共通の方剤データ DATA.formulas（data/ekisu.tsv＝PMDA 添付文書の組成）から出す。
    - SHOU_EXTRA：方剤ではない加味の説明（黄耆（加味））。原典に項目が無いので、構成の表示だけここに残す。
-   - SHOU_MODS：17テーマの所見・重み・証分類・判定・方剤詳細・比較表・患者説明（旧 MODS をそのまま）。
+   - SHOU_MODS：18テーマの所見・重み・証分類・判定・方剤詳細・比較表・患者説明（旧 MODS をそのまま。18番目の裂紋舌は 2026-12-22 追加）。
      旧から変えたのは「生薬タブ」→「併用チェック」、芒硝の注意文（PMDA 添付文書の「その他の注意」に合わせた）、
      直書きの色2つを変数にしたこと、注意文（下）。所見の重み・証分類・中医の表・患者説明は院長の自作（院長確認済み）。
    - 注意文（caution・redMsg ほか）は sources/shou-citations.md の表に従い、PMDA 添付文書の使用上の注意に合わせて書き直した（5日目）。
@@ -1961,6 +2058,37 @@ var SHOU_EXTRA = {"黄耆（加味）": {"h": "黄耆"}};
    心不全は無い（2026-10-29 PMDA で確認）ので付けない。 */
 var SHOU_YOKUKAN_HF = CHUI_BY_ID["yokukan-hf"].t;   /* 文は共通の注意（modules/common/chui.js）から */
 var SHOU_YOKUKAN_RE = /抑肝散(?!加陳皮半夏)/;
+
+/* 裂紋舌（retsumon。2026-12-22 追加）で使う札。
+   文献の札は、DOI・PubMed で開いて数字を照合した5件だけ（照合の記録は sources/shou-citations.md の「裂紋舌」の節）。
+   型の説明は舌診タブ（modules/zesshin/data.js）の判定の文と出典の札をそのまま使う。舌診タブに根拠が無いもの・文献で確かめていないものは「要確認」。
+   処方はすべて「院長確認」（2026-12-22 院長承認）。院長が決めた判定・表示は「分類：院長」。社員が書いた判定の重み・患者説明は「社員案」。 */
+var SHOU_RM = {
+  b:"<span class='ref'>文献：Bakshi 2019 Cleve Clin J Med</span>",
+  s:"<span class='ref'>文献：J Dent Res メタ解析（Sjögren 病の口腔所見）</span>",
+  z:"<span class='ref'>文献：Zampeli 2018 J Rheumatol</span>",
+  h:"<span class='ref'>文献：Hu 2024 An Bras Dermatol</span>",
+  m:"<span class='ref'>文献：Monshi 2021 J Dtsch Dermatol Ges</span>",
+  zeng:"<span class='ref'>文献：Zeng 2022 Int J Oral Sci</span>",
+  wolff:"<span class='ref'>文献：Wolff 2017 Drugs R D</span>",
+  villa:"<span class='ref'>文献：Villa 2015 Ther Clin Risk Manag</span>",
+  rogers:"<span class='ref'>文献：Rogers 1996 Dermatol Clin</span>",
+  dhawan:"<span class='ref'>文献：Dhawan 2020 Int J Gen Med</span>",
+  chiang:"<span class='ref'>文献：Chiang 2020 J Formos Med Assoc</span>",
+  vila:"<span class='ref'>文献：Vila 2020 J Fungi</span>",
+  shiboski:"<span class='ref'>文献：Shiboski 2017 Arthritis Rheumatol（2016 ACR/EULAR 分類基準）</span>",
+  gug:"<span class='ref'>文献：Guggenheimer 2000 Oral Surg Oral Med Oral Pathol Oral Radiol Endod</span>",
+  hamrah:"<span class='ref'>文献：Hamrah 2021 Clin Cosmet Investig Dent</span>",
+  almaweri:"<span class='ref'>文献：Al-Maweri 2015 J Clin Exp Dent</span>",
+  cengiz:"<span class='ref'>文献：Cengiz 2025 BMC Oral Health</span>",
+  todo:"<span class='sh-todo'>要確認</span>",
+  wait:"<span class='sh-wait'>院長確認</span>",
+  kufu:"<span class='sh-kufu'>分類：院長</span>",
+  shain:"<span class='sh-shain'>社員案</span>",
+  gen:"<span class='sh-gen'>中医診断学の一般的知識（院長確認待ち）</span>",
+  zs:id=>"<a class='sh-zs' href='#/zesshin/judge'>舌診タブ "+id+"</a>：",
+  src:s=>"<span class='sh-src'>出典："+s+"</span>"
+};
 
 var SHOU_MODS = {
 
@@ -5412,6 +5540,203 @@ zessen:{
     kyo:{t:"潤い不足で「熱がこもる」状態",b:"長引く疲れや体調不良で体の潤いが減り、相対的に熱がこもって、舌の先が赤くなっている状態です。手足のほてりや寝汗、夜に頭が冴えて眠れないといった症状を伴いやすくなります。<br><br>お薬で潤いを補い、こもった熱を静めます。"}
   },
   formulas:["黄連解毒湯","三黄瀉心湯","酸棗仁湯","六味丸"]
+},
+/* ---------- 裂紋舌（2026-12-22 追加） ----------
+   裂紋だけでは証を決めない：base の所見（舌色・苔・胖大・歯痕）が1つも無ければ、どの型にも点を入れない（shou.js の gated）。
+   「小児期から・無症状・変化なし」がそろえば normalMsg を出し、処方は出さない（shou.js の isNormal）。
+   「先に確認」は判定結果より上（redFirst）。型の説明は舌診タブの判定の文（R13・R34・R35・R36・R37）と出典の札。 */
+retsumon:{
+  label:"裂紋舌", sub:"陰虚・熱盛傷津・気血両虚・脾気虚・気陰両虚 × エキス剤",
+  introFold:true,
+  intro:`<p style="margin:4px 0"><b>裂紋だけでは証を決めない。</b>舌色・苔・歯痕との組み合わせで判定する。</p>
+    <p style="margin:4px 0">有病率：10〜20%とされるが、調査により差が大きい（報告は0.6〜29.2%）。加齢で増える。${SHOU_RM.b}${SHOU_RM.h}</p>
+    <p style="margin:4px 0">通常は無症状の、よくある正常変異。深い溝に食物がたまると炎症・灼熱感・口臭が出る。治療は説明して安心してもらうこと・口腔衛生の指導・舌の清掃。${SHOU_RM.b}</p>
+    <p style="margin:4px 0">舌の所見の読み方は <a class="sh-zs" href="#/zesshin/judge">舌診タブの判定 ›</a>（舌形の「裂紋」）。</p>
+    <p class="hint" style="margin:4px 0">${SHOU_RM.shain}症状チェックの重み（点数）・患者説明は社員案。処方はすべて${SHOU_RM.wait}。</p>`,
+  types:{
+    inkyo:{no:"①",name:"陰虚",bar:"①陰虚",seg:"①陰虚",color:"var(--oketsu)"},
+    netsu:{no:"②",name:"熱盛傷津",bar:"②熱盛傷津",seg:"②熱盛",color:"var(--shu)"},
+    kiketsu:{no:"③",name:"気血両虚",bar:"③気血両虚",seg:"③気血",color:"var(--kincha)"},
+    hikyo:{no:"④",name:"脾気虚（湿）",bar:"④脾気虚",seg:"④脾虚",color:"var(--matsuba)"},
+    kiin:{no:"⑤",name:"気陰両虚",bar:"⑤気陰両虚",seg:"⑤気陰",color:"var(--ai)"}
+  },
+  groups:[
+    ["iro","舌色","","var(--shu)"],
+    ["koke","苔","","var(--kincha)"],
+    ["katachi","舌の形","","var(--matsuba)"],
+    ["sho","症状","","var(--ai)"],
+    ["keika","経過","<span class='sh-kufu'>分類：院長</span>3つそろうと正常変異の表示（処方なし）","var(--sh-kan)"]
+  ],
+  sx:[
+    ["c1","淡白舌","iro",{kiketsu:2,hikyo:1}],
+    ["c2","淡紅舌","iro",{kiin:2}],
+    ["c3","紅舌","iro",{inkyo:2,netsu:1,kiin:1},"red"],
+    ["c4","絳舌（深紅）","iro",{netsu:2}],
+    ["t1","少苔〜無苔","koke",{inkyo:2,kiin:2},"few"],
+    ["t2","乾いた黄苔","koke",{netsu:3}],
+    ["t3","膩苔","koke",{hikyo:1}],
+    ["k1","胖大","katachi",{hikyo:2}],
+    ["k2","歯痕","katachi",{hikyo:2}],
+    ["k3","深い裂紋","katachi",{inkyo:1}],
+    ["h1","ほてり・寝汗","sho",{inkyo:2},"hot"],
+    ["y1","疲れやすい","sho",{kiin:2},"tire"],
+    ["y2","息切れ・食欲不振","sho",{kiin:2},"tire"],
+    ["n1","小児期から","keika",{}],
+    ["n2","無症状","keika",{}],
+    ["n3","変化なし","keika",{}]
+  ],
+  base:["c1","c2","c3","c4","t1","t2","t3","k1","k2"],
+  gateMsg:`<h3>裂紋だけでは証を決めない</h3><p class="hint">舌色・苔・胖大・歯痕のどれかを選ぶと、型の点が入ります。</p>`,
+  normal:["n1","n2","n3"],
+  normalMsg:`<div class="hint">小児期から・無症状・変化なし</div>
+    <div class="sh-big">正常変異の可能性が高い</div>
+    <p style="margin:4px 0 8px"><b>治療不要、口腔清掃のみ。</b>処方は出さない。</p>
+    <p class="hint" style="margin:4px 0">裂紋舌は通常無症状の、よくある正常変異。治療は説明して安心してもらうこと・口腔衛生の指導・舌の清掃。${SHOU_RM.b}</p>
+    <p class="hint" style="margin:4px 0">${SHOU_RM.kufu}「小児期から・無症状・変化なし」の3つがそろうときにこの表示にする。文献には「小児期から」の記載は無い${SHOU_RM.todo}</p>`,
+  normalRedMsg:`<div class="hint">小児期から・無症状・変化なし ＋ 先に確認に該当</div>
+    <div class="sh-big" style="color:var(--alert)">先に確認を優先</div>
+    <p style="margin:4px 0 8px">「先に確認」に該当があるため、「治療不要」とは判断しない。上の確認を先に。処方は出さない。</p>
+    <p class="hint" style="margin:4px 0">${SHOU_RM.kufu}</p>`,
+  /* 紅舌・少苔〜無苔（裂紋）では①と⑤を同点にし、全身症状で分ける（院長決定 2026-12-22）：ほてり・寝汗だけなら①、
+     疲れやすい・息切れ・食欲不振だけなら⑤を1点上に。どちらも無い・両方あるときは同点のまま（addons で「全身症状で分ける」） */
+  adjust(sc,has){
+    if(!(has("red")&&has("few"))) return;
+    const m=Math.max(sc.inkyo,sc.kiin), hot=!!has("hot"), tire=!!has("tire");
+    sc.inkyo=m; sc.kiin=m;
+    if(hot&&!tire) sc.inkyo+=1;
+    if(tire&&!hot) sc.kiin+=1;
+  },
+  redFirst:true,
+  redTitle:"先に確認（型より先に）",
+  red:[
+    ["r1","2週間以上続く潰瘍・硬結"],
+    ["r2","口や眼の乾燥"],
+    ["r3","Sjögren患者で強い裂紋・舌萎縮＋唾液腺腫脹やリンパ節腫脹"],
+    ["r4","顔面神経麻痺・口唇や顔面の反復性腫脹"],
+    ["r5","皮疹・爪変化"],
+    ["r6","舌が赤く平滑・痛い"],
+    ["r7","白苔・灼熱感、糖尿病・免疫抑制・吸入ステロイド"],
+    ["r8","Down症候群・先端巨大症"]
+  ],
+  redMsg:r=>[
+    r.has("r1")&&"2週間以上続く潰瘍：生検で口腔癌を除外"+SHOU_RM.zeng+"。硬結・口腔外科へ"+SHOU_RM.todo,
+    r.has("r2")&&"Sjögren症候群：原発性Sjögren病では対照に比べ裂紋舌が多い（OR 11.72、95%CI 3.42〜40.18）"+SHOU_RM.s+"。抗コリン薬・利尿薬（唾液腺の機能低下）"+SHOU_RM.wolff+"、頭頸部の放射線治療歴"+SHOU_RM.villa+"も確認",
+    r.has("r3")&&"MALTリンパ腫を考える：唾液腺MALTのあるSjögren症候群19例では、ない57例より裂紋舌（89%対33%）・舌萎縮（68%対30%）が多い"+SHOU_RM.z,
+    r.has("r4")&&"Melkersson-Rosenthal症候群（裂紋舌との関連あり）"+SHOU_RM.b+SHOU_RM.h+"。三徴がそろわなくても否定しない"+SHOU_RM.rogers+SHOU_RM.dhawan+"。Crohn病・サルコイドーシスも確認"+SHOU_RM.rogers,
+    r.has("r5")&&"乾癬：裂紋舌と関連（乾癬で16.1%対2.2%、14.4%対7.5%）"+SHOU_RM.h+SHOU_RM.m+"。地図状舌との関連は研究により一致しない"+SHOU_RM.h+SHOU_RM.m+"。爪変化との関連"+SHOU_RM.todo,
+    r.has("r6")&&"萎縮性舌炎（鉄・B2・B3・B6・葉酸・B12欠乏）"+SHOU_RM.chiang+"。「痛い」の部分"+SHOU_RM.todo+"。裂紋舌は悪性貧血との関連が報告されている"+SHOU_RM.b,
+    r.has("r7")&&"カンジダ症：白苔、糖尿病・免疫抑制・吸入ステロイド"+SHOU_RM.vila+"。灼熱感"+SHOU_RM.todo,
+    r.has("r8")&&"Down症候群・先端巨大症に伴う裂紋舌がある"+SHOU_RM.b+SHOU_RM.h+"（Down症候群の小児で78.0%"+SHOU_RM.almaweri+"、先端巨大症で51.4%"+SHOU_RM.cengiz+"）"
+  ].filter(Boolean).join("<br>"),
+  redNote:`<p class="hint" style="margin:8px 0 0">検査：血算・B12・葉酸（萎縮性舌炎の検査）${SHOU_RM.chiang}、抗SS-A抗体${SHOU_RM.shiboski}、フェリチン・血糖/HbA1c・抗SS-B抗体${SHOU_RM.todo}</p>`,
+  recommend(k,has){
+    const why=[]; let rx;
+    const S=SHOU_RM.shain;
+    if(k==="inkyo"){rx="六味丸・滋陰降火湯・麦門冬湯"+SHOU_RM.wait;why.push("型の目安：紅舌・少苔〜無苔・深い裂紋");why.push(SHOU_RM.zs("R13")+"深紅で苔が少なく、割れ目があり乾く：陰が減って火が強い。"+SHOU_RM.src("『溫熱論』17、『察舌辨症新法』"));}
+    if(k==="netsu"){rx="白虎加人参湯"+SHOU_RM.wait;why.push("型の目安：紅〜絳舌・乾いた黄苔");why.push(SHOU_RM.kufu+"脱水・高熱があれば補液と原因の治療を優先");why.push(SHOU_RM.zs("R34")+"深紅で乾き割れ目：熱が盛んで気と津液が傷む。"+SHOU_RM.src("『傷寒舌鑑』红色人字纹裂舌"));}
+    if(k==="kiketsu"){rx="十全大補湯・人参養栄湯"+SHOU_RM.wait;why.push("型の目安：淡白舌");why.push(SHOU_RM.zs("R36")+"淡い舌で割れ目：気も血も足りない。"+SHOU_RM.gen);}
+    if(k==="hikyo"){rx="六君子湯・啓脾湯"+SHOU_RM.wait;why.push("型の目安：淡白・胖大・歯痕");why.push(SHOU_RM.zs("R37")+"淡くふっくら、歯の跡とねっとりした苔に割れ目：脾が弱く湿が入る。"+SHOU_RM.gen);}
+    if(k==="kiin"){rx="清暑益気湯・麦門冬湯"+SHOU_RM.wait;why.push("型の目安：淡紅〜紅・少苔・疲れやすい");why.push(SHOU_RM.zs("R35")+"淡紅〜紅で柔らかく、苔が少なく割れ目：気と陰がともに足りない。"+SHOU_RM.src("『察舌辨症新法』")+SHOU_RM.gen);}
+    why.push(S+"所見の重み（点数）は社員案");
+    return {rx,why};
+  },
+  addons(has,top){
+    const C={inkyo:"糖尿病"+SHOU_RM.gug+SHOU_RM.hamrah+"・脱水・口腔乾燥"+SHOU_RM.todo,netsu:"発熱・感染症・脱水"+SHOU_RM.todo,kiketsu:"鉄・B12・葉酸欠乏、低栄養"+SHOU_RM.todo,hikyo:"消化器疾患・病後の消耗"+SHOU_RM.todo,kiin:"消化器疾患・病後の消耗"+SHOU_RM.todo};
+    const tie=has("red")&&has("few")&&!!has("hot")===!!has("tire")&&(top==="inkyo"||top==="kiin");
+    return (tie?`<div class="addon combo"><b>①と⑤が同点：全身症状で分ける</b>${SHOU_RM.kufu}<br>ほてり・寝汗 → ① 陰虚（六味丸・滋陰降火湯・麦門冬湯）<br>疲れやすい・息切れ・食欲不振 → ⑤ 気陰両虚（清暑益気湯・麦門冬湯）${has("hot")?"<br>両方あるので同点のまま。":""}</div>`:"")
+      +(top?`<div class="addon"><b>並行して確認</b>：${C[top]}</div>`:"");
+  },
+  combo:{},
+  rx:{
+    inkyo:{
+      path:SHOU_RM.zs("R13")+"深紅で苔が少なく、割れ目があり乾く：陰が減って火が強い。"+SHOU_RM.src("『溫熱論』17、『察舌辨症新法』"),
+      feat:"資料に記載なし"+SHOU_RM.todo,
+      tongue:"紅舌・少苔〜無苔・深い裂紋／脈は資料に記載なし"+SHOU_RM.todo,
+      main:"六味丸・滋陰降火湯・麦門冬湯"+SHOU_RM.wait,
+      groups:[["処方",["六味丸","滋陰降火湯","麦門冬湯"]]],
+      check:"糖尿病"+SHOU_RM.gug+SHOU_RM.hamrah+"・脱水・口腔乾燥"+SHOU_RM.todo,
+      alt:["舌診タブの参考処方（参考処方・書籍外）：滋陰至宝湯"],
+      caution:[]
+    },
+    netsu:{
+      path:SHOU_RM.zs("R34")+"深紅で乾き割れ目：熱が盛んで気と津液が傷む。"+SHOU_RM.src("『傷寒舌鑑』红色人字纹裂舌"),
+      feat:"資料に記載なし"+SHOU_RM.todo,
+      tongue:"紅〜絳舌・乾いた黄苔／脈は資料に記載なし"+SHOU_RM.todo,
+      main:"白虎加人参湯"+SHOU_RM.wait,
+      groups:[["処方",["白虎加人参湯"]]],
+      check:"発熱・感染症・脱水"+SHOU_RM.todo,
+      alt:["舌診タブの参考処方（参考処方・書籍外）：黄連解毒湯・調胃承気湯・大承気湯（熱結）"],
+      caution:["<span class='sh-kufu'>分類：院長</span>脱水・高熱があれば補液と原因の治療を優先"]
+    },
+    kiketsu:{
+      path:SHOU_RM.zs("R36")+"淡い舌で割れ目：気も血も足りない。"+SHOU_RM.gen,
+      feat:"資料に記載なし"+SHOU_RM.todo,
+      tongue:"淡白舌／脈は資料に記載なし"+SHOU_RM.todo,
+      main:"十全大補湯・人参養栄湯"+SHOU_RM.wait,
+      groups:[["処方",["十全大補湯","人参養栄湯"]]],
+      check:"鉄・B12・葉酸欠乏、低栄養"+SHOU_RM.todo,
+      alt:["舌診タブの参考処方（参考処方・書籍外）：帰脾湯"],
+      caution:[]
+    },
+    hikyo:{
+      path:SHOU_RM.zs("R37")+"淡くふっくら、歯の跡とねっとりした苔に割れ目：脾が弱く湿が入る。"+SHOU_RM.gen,
+      feat:"資料に記載なし"+SHOU_RM.todo,
+      tongue:"淡白・胖大・歯痕／脈は資料に記載なし"+SHOU_RM.todo,
+      main:"六君子湯・啓脾湯"+SHOU_RM.wait,
+      groups:[["処方",["六君子湯","啓脾湯"]]],
+      check:"消化器疾患・病後の消耗"+SHOU_RM.todo,
+      alt:["舌診タブの参考処方（参考処方・書籍外）：参苓白朮散（舌診タブでは「エキス剤なし／一般用」。原典未登録）"],
+      caution:[]
+    },
+    kiin:{
+      path:SHOU_RM.zs("R35")+"淡紅〜紅で柔らかく、苔が少なく割れ目：気と陰がともに足りない。"+SHOU_RM.src("『察舌辨症新法』")+SHOU_RM.gen,
+      feat:"疲れやすい",
+      tongue:"淡紅〜紅・少苔／脈は資料に記載なし"+SHOU_RM.todo,
+      main:"清暑益気湯・麦門冬湯"+SHOU_RM.wait,
+      groups:[["処方",["清暑益気湯","麦門冬湯"]]],
+      check:"消化器疾患・病後の消耗"+SHOU_RM.todo,
+      alt:["舌診タブの参考処方（参考処方・書籍外）：生脈散（舌診タブでは「エキス剤なし／一般用」。原典未登録）・炙甘草湯"],
+      caution:[]
+    }
+  },
+  cmpTitle:"裂紋舌の5つの型 比較",
+  cmpExtra:`<h3>舌診タブの判定（裂紋を含むもの）</h3>
+    <table class="kv">
+      <tr><td>R13</td><td>紅絳・裂紋・少苔〜無苔（または光滑）→ 陰虚</td></tr>
+      <tr><td>R34</td><td>紅絳・裂紋・乾燥（燥・糙）→ 気陰両虚・実熱</td></tr>
+      <tr><td>R35</td><td>淡紅〜紅・裂紋・少苔〜無苔（または光滑）→ 気陰両虚</td></tr>
+      <tr><td>R36</td><td>淡白・裂紋（膩苔なし）→ 気血両虚</td></tr>
+      <tr><td>R37</td><td>淡白・裂紋・膩苔 → 脾虚挟湿・湿</td></tr>
+    </table>
+    <p class="hint"><a class="sh-zs" href="#/zesshin/judge">舌診タブの判定 ›</a></p>
+    <h3 style="margin-top:12px">文献（DOI・PubMed で開いて照合したもの）</h3>
+    <ul class="tight hint">
+      <li>Bakshi SS. Fissured tongue. Cleve Clin J Med. 2019;86(11):714. doi:10.3949/ccjm.86a.19060</li>
+      <li>Oral Burden of Sjögren Disease: A Systematic Review and Meta-analysis. J Dent Res. doi:10.1177/00220345261450057</li>
+      <li>Zampeli E, et al. Tongue Atrophy in Sjögren Syndrome Patients with MALT Lymphoma. J Rheumatol. 2018;45(11):1565-1571. doi:10.3899/jrheum.180101</li>
+      <li>Hu Y, et al. Association of psoriasis with geographic and fissured tongue in the Han population in southwestern China. An Bras Dermatol. 2024. doi:10.1016/j.abd.2024.01.006</li>
+      <li>Monshi B, et al. Psoriasis is associated with fissured tongue but not geographic tongue. J Dtsch Dermatol Ges. 2021;19(8):1170-1176. doi:10.1111/ddg.14451</li>
+      <li>Zeng X, et al. Int J Oral Sci. 2022;14:28. doi:10.1038/s41368-022-00178-0</li>
+      <li>Wolff A, et al. Drugs R D. 2017;17:1-28. doi:10.1007/s40268-016-0153-9</li>
+      <li>Villa A, et al. Ther Clin Risk Manag. 2015;11:45-51. doi:10.2147/TCRM.S76282</li>
+      <li>Rogers RS. Dermatol Clin. 1996;14:371-9. doi:10.1016/s0733-8635(05)70363-6</li>
+      <li>Dhawan SR, et al. Int J Gen Med. 2020;13:61-65. doi:10.2147/IJGM.S186315</li>
+      <li>Chiang CP, et al. J Formos Med Assoc. 2020;119:774-780. doi:10.1016/j.jfma.2019.04.015</li>
+      <li>Vila T, et al. J Fungi. 2020;6:15. doi:10.3390/jof6010015</li>
+      <li>Shiboski CH, et al. Arthritis Rheumatol. 2017;69:35-45. doi:10.1002/art.39859</li>
+      <li>Guggenheimer J, et al. Oral Surg Oral Med Oral Pathol Oral Radiol Endod. 2000;89:563-9. doi:10.1067/moe.2000.104476</li>
+      <li>Hamrah MH, et al. Clin Cosmet Investig Dent. 2021;13:335-342. doi:10.2147/CCIDE.S323428</li>
+      <li>Al-Maweri SA, et al. J Clin Exp Dent. 2015;7:e284-8. doi:10.4317/jced.52283</li>
+      <li>Cengiz BC, et al. BMC Oral Health. 2025. doi:10.1186/s12903-025-07421-0</li>
+    </ul>`,
+  pt:{
+    inkyo:{t:"体の「潤い」が足りない舌の割れ目",b:"<span class='sh-shain'>社員案</span>舌の割れ目（裂紋）は多くの人に見られ、それだけで病気というわけではありません。東洋医学では、舌の色や苔と合わせて体の状態を考えます。舌が赤く苔が少ない場合は、体の潤いが足りない状態と考えます。<br><br>お薬で潤いを補います。<br><br><b>舌のケア</b>：割れ目に食べかすがたまらないよう、舌をやさしく清掃しましょう。"},
+    netsu:{t:"体の「熱」で潤いが減った舌の割れ目",b:"<span class='sh-shain'>社員案</span>舌の割れ目（裂紋）は多くの人に見られ、それだけで病気というわけではありません。舌が赤く、乾いた黄色い苔がある場合は、体の熱で潤いが減っている状態と考えます。<br><br>お薬で熱を冷まし、潤いを補います。<br><br><b>舌のケア</b>：割れ目に食べかすがたまらないよう、舌をやさしく清掃しましょう。"},
+    kiketsu:{t:"元気と血が足りない舌の割れ目",b:"<span class='sh-shain'>社員案</span>舌の割れ目（裂紋）は多くの人に見られ、それだけで病気というわけではありません。舌の色が淡い場合は、体のエネルギー（気）と血が足りない状態と考えます。<br><br>お薬で気と血を補います。<br><br><b>舌のケア</b>：割れ目に食べかすがたまらないよう、舌をやさしく清掃しましょう。"},
+    hikyo:{t:"胃腸が弱り、水分がたまる舌の割れ目",b:"<span class='sh-shain'>社員案</span>舌の割れ目（裂紋）は多くの人に見られ、それだけで病気というわけではありません。舌の色が淡く、ふっくらして歯の跡がある場合は、胃腸の働きが弱り、余分な水分がたまりやすい状態と考えます。<br><br>お薬で胃腸の働きを助けます。<br><br><b>舌のケア</b>：割れ目に食べかすがたまらないよう、舌をやさしく清掃しましょう。"},
+    kiin:{t:"元気と潤いがともに足りない舌の割れ目",b:"<span class='sh-shain'>社員案</span>舌の割れ目（裂紋）は多くの人に見られ、それだけで病気というわけではありません。苔が少なく疲れやすい場合は、体のエネルギー（気）と潤いがともに足りない状態と考えます。<br><br>お薬で気と潤いを補います。<br><br><b>舌のケア</b>：割れ目に食べかすがたまらないよう、舌をやさしく清掃しましょう。"}
+  },
+  formulas:["六味丸","滋陰降火湯","麦門冬湯","白虎加人参湯","十全大補湯","人参養栄湯","六君子湯","啓脾湯","清暑益気湯"]
 }
 };
 /* ===== 証ナビモジュール（旧 証ナビ yatsu3-crypto/kampogairai の index.html を移したもの。4日目） =====
@@ -5498,11 +5823,21 @@ function buildFindings(){
   });
   var r = $("#shRed"); r.innerHTML = "";
   m.red.forEach(function(x){ r.appendChild(chip(x[0], x[1], "var(--alert)", s.red)); });
+  /* redFirst のテーマ（裂紋舌）は「先に確認」を判定結果より上に置く。ほかのテーマは判定結果の下 */
+  var card = $("#shRedCard"), res = $("#shRes");
+  if (m.redFirst) res.parentNode.insertBefore(card, res);
+  else res.parentNode.insertBefore(card, res.nextSibling);
 }
+/* base のあるテーマ（裂紋舌）：base の所見（舌色・苔・歯痕など）が1つも選ばれていなければ、どの型にも点を入れない */
+function gated(){ var b = M().base; return !!b && !b.some(function(id){ return S().on.has(id); }); }
+/* normal のあるテーマ（裂紋舌）：normal の所見がすべて選ばれたら、型と処方の代わりに normalMsg（「先に確認」に該当があれば normalRedMsg）を出す */
+function isNormal(){ var n = M().normal; return !!n && n.every(function(id){ return S().on.has(id); }); }
 function scores(){
-  var sc = {}, mx = {};
+  var sc = {}, mx = {}, g = gated();
   KEYS().forEach(function(k){ sc[k] = 0; mx[k] = 0; });
-  M().sx.forEach(function(x){ for (var k in x[3]){ mx[k] += x[3][k]; if (S().on.has(x[0])) sc[k] += x[3][k]; } });
+  M().sx.forEach(function(x){ for (var k in x[3]){ mx[k] += x[3][k]; if (!g && S().on.has(x[0])) sc[k] += x[3][k]; } });
+  /* adjust のあるテーマ（裂紋舌）：足したあとの点を、院長が決めた組み合わせの規則で直す */
+  if (!g && M().adjust) M().adjust(sc, hasTag);
   return {sc: sc, mx: mx};
 }
 function render(){
@@ -5513,9 +5848,13 @@ function render(){
     var p = mx[k] ? Math.round(sc[k] / mx[k] * 100) : 0;
     return '<div class="sh-bar"><span style="color:' + T[k].color + ';font-weight:700">' + T[k].bar + '</span><div class="sh-track"><div class="sh-fill" style="width:' + p + '%;background:' + T[k].color + '"></div></div><span>' + sc[k] + "</span></div>";
   }).join("") + "</div>";
-  var html;
-  if (sc[top] === 0){
-    html = '<h3>所見を選択してください</h3><p class="hint">判定結果と処方がここに表示されます。</p>' + bars;
+  var html, normal = isNormal();
+  if (normal){
+    /* 「先に確認」に1つでも該当したら「治療不要」は出さず、確認を優先する表示（裂紋舌。院長決定 2026-12-22） */
+    html = s.red.size && m.normalRedMsg ? m.normalRedMsg : m.normalMsg;
+  } else if (sc[top] === 0){
+    html = s.on.size && gated() && m.gateMsg ? m.gateMsg + bars
+      : '<h3>所見を選択してください</h3><p class="hint">判定結果と処方がここに表示されます。</p>' + bars;
   } else {
     var combo = sec && sc[sec] > 0 && sc[sec] >= sc[top] * 0.6;
     var key = [top, sec].sort().join("+");
@@ -5532,11 +5871,11 @@ function render(){
       '<div style="margin-top:12px">' + bars + "</div>";
     s.cur = top; s.curPt = top;
   }
-  html += linkHTML(m.addons(hasTag, sc[top] ? top : null));
+  if (!normal) html += linkHTML(m.addons(hasTag, sc[top] ? top : null));
   html += hfLine(html);
-  $("#shRes").style.borderLeftColor = sc[top] ? T[top].color : "var(--ink)";
+  $("#shRes").style.borderLeftColor = !normal && sc[top] ? T[top].color : "var(--ink)";
   $("#shRes").innerHTML = html;
-  $("#shRedMsg").innerHTML = s.red.size ? '<div class="alert">⚠ 該当あり：' + m.redMsg(s.red) + "</div>" : "";
+  $("#shRedMsg").innerHTML = (s.red.size ? '<div class="alert">⚠ 該当あり：' + m.redMsg(s.red) + "</div>" : "") + (m.redNote || "");
   renderDetail(); renderPt();
 }
 
@@ -5570,6 +5909,7 @@ function seg(el, sel, fn){
 function recNow(k){
   var m = M(), sc = scores().sc, main1 = formulaIds(m.rx[k].main).slice(0, 1);
   if (!S().on.size) return {ids: main1, why: "所見なし"};
+  if (isNormal()) return {ids: main1, why: "正常変異の可能性。判定では処方を出さない"};
   var top = KEYS().slice().sort(function(a, b){ return sc[b] - sc[a]; })[0];
   if (k !== top) return {ids: main1, why: "判定の1位ではない"};
   if (!sc[k]) return {ids: main1, why: "この証の点が0"};
@@ -5608,7 +5948,8 @@ function renderDetail(){
       }).join("");
     }).join("") + "</div>" +
     (r.tcm ? '<div class="sh-card sh-kin"><h3>中医の代表方 → エキス剤</h3><table class="kv">' + r.tcm.map(function(t){ return "<tr><td>" + t[0] + "</td><td>" + linkHTML(t[1]) + "</td></tr>"; }).join("") + "</table></div>" : "") +
-    '<div class="sh-card"><h3>代替・鑑別</h3><ul class="tight">' + r.alt.map(function(a){ return "<li>" + linkHTML(a) + "</li>"; }).join("") + "</ul></div>" +
+    (r.check ? '<div class="sh-card sh-kin"><h3>並行して確認</h3><p style="margin:0">' + r.check + "</p></div>" : "") +
+    (r.alt.length ? '<div class="sh-card"><h3>代替・鑑別</h3><ul class="tight">' + r.alt.map(function(a){ return "<li>" + linkHTML(a) + "</li>"; }).join("") + "</ul></div>" : "") +
     '<div class="sh-card sh-caution"><h3>注意</h3>' + cautionHTML(s.cur) +
     '<p class="hint">赤い生薬＝重複・副作用に注意。構成は PMDA 添付文書の組成（ツムラ。ツムラに無い方剤は他社）から。<br>注意文は各製剤の PMDA 添付文書（ツムラ。多くは2023年12月改訂 第1版、葛根湯は2026年8月改訂 第2版）の使用上の注意・用法に合わせた。「臨床上の工夫（分類：院長）」の札の行は添付文書に無い院長の工夫。' +
       '大腸メラノーシス：Zhang R, et al. Front Pharmacol 2023;14:1160480／富田ほか. medicina 2016;53(9):1374-1376。</p>' +
@@ -5696,6 +6037,7 @@ var SHOU_TOPICS = Object.keys(SHOU_MODS).map(function(k){
    - 判定の文は、古典の翻刻と中医診断学の一般的知識からの書き直し（sources/koten/zesshin-draft.md の 4.）。
      古典に根拠があるものは出典の札、一般的知識で書いたものは札「中医診断学の一般的知識（院長確認待ち）」。
    - 書籍由来の判定の文・総合判断の文・所見一覧・ページ番号は持たない。字や範囲を原本で確かめていない 9 項目（R9・R14・R33・R49・R72・R84・R88・R94・C9）も入れない。
+   - 判定のあとの点の上書き adjust（紅舌・少苔・裂紋で陰虚と気陰両虚を同点、紅絳・裂紋・乾燥・黄苔で実熱を上）は公開版だけ（院長決定 2026-12-22）。
    - 脈診と共通の病態は modules/common/byotai.js の BYOTAI を参照する。 */
 var ZESSHIN_DATA = (function(){
 const GROUPS = [
@@ -5871,9 +6213,25 @@ return [
 ];
 }
 
+/* ===== 公開版だけの判定の上書き（院長決定 2026-12-22。手元版には無い）。点を足したあとに直し、理由に札「分類：院長」 ===== */
+function adjust(score,why,is,RED,YEL,WET,DRY,FEW){
+ const add = (id, x) => { (why[id] = why[id] || []).push(x); };
+ if (is("marks","裂紋") && is("color","紅") && FEW()){
+  const m = Math.max(score.inkyo || 0, score.kiin || 0);
+  score.inkyo = m; score.kiin = m;
+  const x = {"id": "P1", "t": "赤い舌で苔が少なく、割れ目がある：陰虚と気陰両虚は同じ点。全身の症状で分ける（ほてり・寝汗なら陰虚、疲れやすい・息切れ・食欲不振なら気陰両虚）。", "s": [], "g": "分類：院長"};
+  add("inkyo", x); add("kiin", x);
+ }
+ if (is("marks","裂紋") && is("color","紅絳") && DRY() && YEL()){
+  const top = Math.max(0, ...Object.keys(score).filter(k => k !== "jitsunetsu").map(k => score[k]));
+  if ((score.jitsunetsu || 0) <= top) score.jitsunetsu = top + 1;
+  add("jitsunetsu", {"id": "P2", "t": "深紅で乾いて割れ目があり、苔が黄色い：実熱を一番上にする。", "s": [], "g": "分類：院長"});
+ }
+}
+
 const EXAMPLE = {color:"淡白",size:"胖大",marks:["歯痕"],tex:"嫩",amt:"薄",tcol:"白",jun:"滑"};
 const NO_EXT = ["生脈散", "四逆湯類", "銀翹散", "参苓白朮散"];
-return {GROUPS:GROUPS, MULTI:MULTI, SYN:SYN, rules:rules, combos:combos, EXAMPLE:EXAMPLE, NO_EXT:NO_EXT};
+return {GROUPS:GROUPS, MULTI:MULTI, SYN:SYN, rules:rules, combos:combos, adjust:adjust, EXAMPLE:EXAMPLE, NO_EXT:NO_EXT};
 })();
 /* ===== 舌診：舌の模式図（公開版・手元版で同じ。modules-local/zesshin/tongue.js も同じ中身にする） =====
    旧 舌診ナビ（zesshin-iphone.html）の drawTongue を、所見 S を受け取って SVG の中身を返す形にしたもの。描き方は変えていない。
@@ -6007,6 +6365,8 @@ function judge(){
   for (const [t, obj, x] of R) if (t()){ add(obj, x); fired.push(x); }
   const combos = COMBOS.filter(c => c.t());
   for (const c of combos) add(c.add, Object.assign({}, c.x, {t: c.nm + "：" + c.x.t}));
+  /* 公開版だけの点の上書き（data.js の adjust。院長決定 2026-12-22。手元版には無い） */
+  if (D.adjust) D.adjust(score, why, is, RED, YEL, WET, DRY, FEW);
   const ranked = Object.entries(score).sort((a, b) => b[1] - a[1]);
   return {score, why, ranked, combos, fired};
 }
@@ -6026,6 +6386,10 @@ function hakko(){
   const tsu = is("jun","滑") ? "過剰" : DRY() ? "不足" : is("jun","潤") ? "適度" : "—";
   return {kn, kj, ib, tsu};
 }
+/* 証ナビの「裂紋舌」へのリンク（2026-12-22）。裂紋を選んだときだけ出す。データ（data.js）は変えず、画面側で付ける */
+function shouLink(){
+  return is("marks","裂紋") ? `<div class="zs-panel"><a class="zs-shou" href="#/shou/retsumon/dx">証ナビ「裂紋舌」へ（先に確認する病気・5つの型と処方） ›</a></div>` : "";
+}
 function renderResult(){
   const out = el("zsResult");
   const {why, ranked, combos, fired} = judge(); const sel = selected();
@@ -6034,6 +6398,7 @@ function renderResult(){
   let h = `<h2>判定</h2><div class="zs-panel" style="display:grid;gap:10px"><div class="zs-summary">${sel.map(p => `<span class="zs-tag r">${esc(p)}</span>`).join("")}</div>
   <div class="zs-hakko4"><div class="zs-hk"><div class="t">寒熱</div><div class="v">${hk.kn}</div></div><div class="zs-hk"><div class="t">虚実</div><div class="v${hk.kj.length > 2 ? " sm" : ""}">${hk.kj}</div></div><div class="zs-hk"><div class="t">病位</div><div class="v sm">${hk.ib}</div></div><div class="zs-hk"><div class="t">津液</div><div class="v">${hk.tsu}</div></div></div></div>`;
   for (const x of fired) if (ALERT_IDS.includes(x.id)) h += `<div class="zs-alert">${esc(x.t)}</div>`;
+  h += shouLink();
   if (combos.length){
     h += `<h2>舌質と舌苔の組み合わせ</h2>`;
     for (const c of combos) h += `<div class="zs-combo"><div class="nm">${esc(c.nm)}</div><p style="margin:4px 0">${esc(c.x.t)}</p><div class="zs-tags">${tagsHTML(c.x)}</div></div>`;

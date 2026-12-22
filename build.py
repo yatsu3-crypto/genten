@@ -506,6 +506,48 @@ def check_chui():
     print("安全装置：注意文 %d 件（基準の一覧）はすべてその証の本文か折りたたみに残っています（%d 証）" % (n, len(sets)))
 
 
+PMDA_DIR = ROOT / "sources" / "pmda"
+
+
+def check_111():
+    """添付文書の写し（sources/pmda/*.txt）の 11.1（重大な副作用）の項目が、chui.js の文にすべてあるかを確かめる（2026-12-22 院長決定）。
+    項目は写しの「11.1.N 項目名（頻度…）」の行。chui.js 側は、文の札「PMDA 添付文書：製剤名 欄（版）」の欄に 11.1.N（「11.1.1〜11.1.3」の範囲も）があり、
+    札の製剤名（写しの1行目の販売名の先頭）がその文の方剤（f）に入っているときに、その項目があるとみなす。1項目でも無ければ止める。"""
+    if not PMDA_DIR.is_dir():
+        print("警告: sources/pmda/ が無いので、添付文書 11.1 の照合をしていません", file=sys.stderr)
+        return
+    chui = [json.loads(l.strip().rstrip(",")) for l in read(CHUI_JS).splitlines() if l.strip().startswith('{"id"')]
+    prod, items = {}, {}
+    for p in sorted(PMDA_DIR.glob("*.txt")):
+        lines = p.read_text(encoding="utf-8").splitlines()
+        prod[p.stem] = lines[0].strip() if lines else ""
+        items[p.stem] = [(m.group(1), m.group(2).strip()) for l in lines
+                         for m in [re.match(r"^11\.1\.(\d+)\s+\*?\s*(.+?)（", l)] if m]
+
+    def formula_of(label):
+        hit = [n for n, pr in prod.items() if pr.startswith(label) and re.match(r"(エキス|細粒|顆粒|（|$)", pr[len(label):])]
+        return hit[0] if len(hit) == 1 else None
+
+    cov = {n: set() for n in prod}
+    for e in chui:
+        fs = {fm.NAME_VARIANTS.get(f, f) for f in e["f"]}
+        for ref in re.findall(r"<span class='ref'>PMDA 添付文書：(.*?)</span>", e["t"]):
+            m = re.match(r"(\S+) (.*?)(（.*）)?$", ref)
+            n = m and formula_of(m.group(1))
+            if not n or n not in fs:
+                continue
+            for tok in m.group(2).split("・"):
+                r = re.match(r"11\.1\.(\d+)(?:〜11\.1\.(\d+))?$", tok)
+                if r:
+                    cov[n] |= {str(k) for k in range(int(r.group(1)), int(r.group(2) or r.group(1)) + 1)}
+    missing = ["%s 11.1.%s %s" % (n, no, it) for n in prod for no, it in items[n] if no not in cov[n]]
+    if missing:
+        fail("添付文書 11.1（重大な副作用）の項目が chui.js に %d 件ありません（例：%s）。写しから文を足してください（sources/shou-citations.md）。"
+             % (len(missing), "、".join(missing[:3])))
+    print("安全装置：添付文書 11.1 の項目 %d 件（%d 方剤。写し %d 件）はすべて chui.js の文にあります"
+          % (sum(len(v) for v in items.values()), sum(1 for v in items.values() if v), len(prod)))
+
+
 def check_public(text):
     """公開用の出力に手元版だけの語句が入っていたら止める（何も書かない）。"""
     phrases = local_only_phrases()
@@ -530,6 +572,7 @@ def main():
     shared = formula_data(entries)
     check_byotai()
     check_chui()
+    check_111()
     # 原典タブの「構成」は ekisu.tsv（PMDA 添付文書）から作る（院長決定 2026-10-29）。手元版は private の構成表をこの後ろに足す
     for e in entries:
         text = fm.kousei_md(shared["formulas"][e["file"]])

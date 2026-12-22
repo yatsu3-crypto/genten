@@ -38,6 +38,13 @@
 /* 添付文書にない飲み方の工夫（院長の臨床判断）。注意文の本文とは別の行に出す（6日目・院長決定） */
 /* 社員が書いた文（原稿にない部分）。院長が確かめるまで付けておく札。色は藍の点線で「臨床上の工夫」と見分ける */
 .sh-shain{display:inline-block;font-size:11.5px;font-weight:700;color:var(--ai);border:1px dashed var(--ai);border-radius:999px;padding:0 8px;margin:0 6px 2px 0;line-height:1.6}
+/* 裂紋舌で使う札：出典（舌診タブの翻刻の札・文献）、中医診断学の一般的知識、要確認（出典を確かめていない）、院長確認待ち（処方） */
+.sh-src,.sh-gen,.sh-todo,.sh-wait{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:0 6px;margin:0 4px 2px 4px;line-height:1.6;vertical-align:baseline}
+.sh-src{color:var(--matsu);border:1px solid var(--matsu)}
+.sh-gen{color:var(--kin-d);border:1px solid var(--kin-d)}
+.sh-todo{color:var(--shu-d);border:1px dashed var(--shu-d)}
+.sh-wait{color:var(--kin-d);border:1.5px dashed var(--kin-d)}
+#m-shou a.sh-zs{color:var(--ai);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .sh-kufu{display:inline-block;font-size:11.5px;font-weight:700;color:var(--sumi2);border:1px dashed var(--sumi2);border-radius:999px;padding:0 8px;margin:0 6px 2px 0;line-height:1.6}
 
 /* 所見 */

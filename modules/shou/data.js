@@ -3,7 +3,7 @@
    - SHOU_D：方剤の解説（旧 F[*].d）。キーは旧 証ナビの表記（加味逍遥散・防己黄耆湯・竹茹温胆湯・附子理中湯）。
      構成生薬（旧 F[*].h）は持たない。構成は共通の方剤データ DATA.formulas（data/ekisu.tsv＝PMDA 添付文書の組成）から出す。
    - SHOU_EXTRA：方剤ではない加味の説明（黄耆（加味））。原典に項目が無いので、構成の表示だけここに残す。
-   - SHOU_MODS：17テーマの所見・重み・証分類・判定・方剤詳細・比較表・患者説明（旧 MODS をそのまま）。
+   - SHOU_MODS：18テーマの所見・重み・証分類・判定・方剤詳細・比較表・患者説明（旧 MODS をそのまま。18番目の裂紋舌は 2026-12-22 追加）。
      旧から変えたのは「生薬タブ」→「併用チェック」、芒硝の注意文（PMDA 添付文書の「その他の注意」に合わせた）、
      直書きの色2つを変数にしたこと、注意文（下）。所見の重み・証分類・中医の表・患者説明は院長の自作（院長確認済み）。
    - 注意文（caution・redMsg ほか）は sources/shou-citations.md の表に従い、PMDA 添付文書の使用上の注意に合わせて書き直した（5日目）。
@@ -128,6 +128,37 @@ var SHOU_EXTRA = {"黄耆（加味）": {"h": "黄耆"}};
    心不全は無い（2026-10-29 PMDA で確認）ので付けない。 */
 var SHOU_YOKUKAN_HF = CHUI_BY_ID["yokukan-hf"].t;   /* 文は共通の注意（modules/common/chui.js）から */
 var SHOU_YOKUKAN_RE = /抑肝散(?!加陳皮半夏)/;
+
+/* 裂紋舌（retsumon。2026-12-22 追加）で使う札。
+   文献の札は、DOI・PubMed で開いて数字を照合した5件だけ（照合の記録は sources/shou-citations.md の「裂紋舌」の節）。
+   型の説明は舌診タブ（modules/zesshin/data.js）の判定の文と出典の札をそのまま使う。舌診タブに根拠が無いもの・文献で確かめていないものは「要確認」。
+   処方はすべて「院長確認」（2026-12-22 院長承認）。院長が決めた判定・表示は「分類：院長」。社員が書いた判定の重み・患者説明は「社員案」。 */
+var SHOU_RM = {
+  b:"<span class='ref'>文献：Bakshi 2019 Cleve Clin J Med</span>",
+  s:"<span class='ref'>文献：J Dent Res メタ解析（Sjögren 病の口腔所見）</span>",
+  z:"<span class='ref'>文献：Zampeli 2018 J Rheumatol</span>",
+  h:"<span class='ref'>文献：Hu 2024 An Bras Dermatol</span>",
+  m:"<span class='ref'>文献：Monshi 2021 J Dtsch Dermatol Ges</span>",
+  zeng:"<span class='ref'>文献：Zeng 2022 Int J Oral Sci</span>",
+  wolff:"<span class='ref'>文献：Wolff 2017 Drugs R D</span>",
+  villa:"<span class='ref'>文献：Villa 2015 Ther Clin Risk Manag</span>",
+  rogers:"<span class='ref'>文献：Rogers 1996 Dermatol Clin</span>",
+  dhawan:"<span class='ref'>文献：Dhawan 2020 Int J Gen Med</span>",
+  chiang:"<span class='ref'>文献：Chiang 2020 J Formos Med Assoc</span>",
+  vila:"<span class='ref'>文献：Vila 2020 J Fungi</span>",
+  shiboski:"<span class='ref'>文献：Shiboski 2017 Arthritis Rheumatol（2016 ACR/EULAR 分類基準）</span>",
+  gug:"<span class='ref'>文献：Guggenheimer 2000 Oral Surg Oral Med Oral Pathol Oral Radiol Endod</span>",
+  hamrah:"<span class='ref'>文献：Hamrah 2021 Clin Cosmet Investig Dent</span>",
+  almaweri:"<span class='ref'>文献：Al-Maweri 2015 J Clin Exp Dent</span>",
+  cengiz:"<span class='ref'>文献：Cengiz 2025 BMC Oral Health</span>",
+  todo:"<span class='sh-todo'>要確認</span>",
+  wait:"<span class='sh-wait'>院長確認</span>",
+  kufu:"<span class='sh-kufu'>分類：院長</span>",
+  shain:"<span class='sh-shain'>社員案</span>",
+  gen:"<span class='sh-gen'>中医診断学の一般的知識（院長確認待ち）</span>",
+  zs:id=>"<a class='sh-zs' href='#/zesshin/judge'>舌診タブ "+id+"</a>：",
+  src:s=>"<span class='sh-src'>出典："+s+"</span>"
+};
 
 var SHOU_MODS = {
 
@@ -3579,5 +3610,202 @@ zessen:{
     kyo:{t:"潤い不足で「熱がこもる」状態",b:"長引く疲れや体調不良で体の潤いが減り、相対的に熱がこもって、舌の先が赤くなっている状態です。手足のほてりや寝汗、夜に頭が冴えて眠れないといった症状を伴いやすくなります。<br><br>お薬で潤いを補い、こもった熱を静めます。"}
   },
   formulas:["黄連解毒湯","三黄瀉心湯","酸棗仁湯","六味丸"]
+},
+/* ---------- 裂紋舌（2026-12-22 追加） ----------
+   裂紋だけでは証を決めない：base の所見（舌色・苔・胖大・歯痕）が1つも無ければ、どの型にも点を入れない（shou.js の gated）。
+   「小児期から・無症状・変化なし」がそろえば normalMsg を出し、処方は出さない（shou.js の isNormal）。
+   「先に確認」は判定結果より上（redFirst）。型の説明は舌診タブの判定の文（R13・R34・R35・R36・R37）と出典の札。 */
+retsumon:{
+  label:"裂紋舌", sub:"陰虚・熱盛傷津・気血両虚・脾気虚・気陰両虚 × エキス剤",
+  introFold:true,
+  intro:`<p style="margin:4px 0"><b>裂紋だけでは証を決めない。</b>舌色・苔・歯痕との組み合わせで判定する。</p>
+    <p style="margin:4px 0">有病率：10〜20%とされるが、調査により差が大きい（報告は0.6〜29.2%）。加齢で増える。${SHOU_RM.b}${SHOU_RM.h}</p>
+    <p style="margin:4px 0">通常は無症状の、よくある正常変異。深い溝に食物がたまると炎症・灼熱感・口臭が出る。治療は説明して安心してもらうこと・口腔衛生の指導・舌の清掃。${SHOU_RM.b}</p>
+    <p style="margin:4px 0">舌の所見の読み方は <a class="sh-zs" href="#/zesshin/judge">舌診タブの判定 ›</a>（舌形の「裂紋」）。</p>
+    <p class="hint" style="margin:4px 0">${SHOU_RM.shain}症状チェックの重み（点数）・患者説明は社員案。処方はすべて${SHOU_RM.wait}。</p>`,
+  types:{
+    inkyo:{no:"①",name:"陰虚",bar:"①陰虚",seg:"①陰虚",color:"var(--oketsu)"},
+    netsu:{no:"②",name:"熱盛傷津",bar:"②熱盛傷津",seg:"②熱盛",color:"var(--shu)"},
+    kiketsu:{no:"③",name:"気血両虚",bar:"③気血両虚",seg:"③気血",color:"var(--kincha)"},
+    hikyo:{no:"④",name:"脾気虚（湿）",bar:"④脾気虚",seg:"④脾虚",color:"var(--matsuba)"},
+    kiin:{no:"⑤",name:"気陰両虚",bar:"⑤気陰両虚",seg:"⑤気陰",color:"var(--ai)"}
+  },
+  groups:[
+    ["iro","舌色","","var(--shu)"],
+    ["koke","苔","","var(--kincha)"],
+    ["katachi","舌の形","","var(--matsuba)"],
+    ["sho","症状","","var(--ai)"],
+    ["keika","経過","<span class='sh-kufu'>分類：院長</span>3つそろうと正常変異の表示（処方なし）","var(--sh-kan)"]
+  ],
+  sx:[
+    ["c1","淡白舌","iro",{kiketsu:2,hikyo:1}],
+    ["c2","淡紅舌","iro",{kiin:2}],
+    ["c3","紅舌","iro",{inkyo:2,netsu:1,kiin:1},"red"],
+    ["c4","絳舌（深紅）","iro",{netsu:2}],
+    ["t1","少苔〜無苔","koke",{inkyo:2,kiin:2},"few"],
+    ["t2","乾いた黄苔","koke",{netsu:3}],
+    ["t3","膩苔","koke",{hikyo:1}],
+    ["k1","胖大","katachi",{hikyo:2}],
+    ["k2","歯痕","katachi",{hikyo:2}],
+    ["k3","深い裂紋","katachi",{inkyo:1}],
+    ["h1","ほてり・寝汗","sho",{inkyo:2},"hot"],
+    ["y1","疲れやすい","sho",{kiin:2},"tire"],
+    ["y2","息切れ・食欲不振","sho",{kiin:2},"tire"],
+    ["n1","小児期から","keika",{}],
+    ["n2","無症状","keika",{}],
+    ["n3","変化なし","keika",{}]
+  ],
+  base:["c1","c2","c3","c4","t1","t2","t3","k1","k2"],
+  gateMsg:`<h3>裂紋だけでは証を決めない</h3><p class="hint">舌色・苔・胖大・歯痕のどれかを選ぶと、型の点が入ります。</p>`,
+  normal:["n1","n2","n3"],
+  normalMsg:`<div class="hint">小児期から・無症状・変化なし</div>
+    <div class="sh-big">正常変異の可能性が高い</div>
+    <p style="margin:4px 0 8px"><b>治療不要、口腔清掃のみ。</b>処方は出さない。</p>
+    <p class="hint" style="margin:4px 0">裂紋舌は通常無症状の、よくある正常変異。治療は説明して安心してもらうこと・口腔衛生の指導・舌の清掃。${SHOU_RM.b}</p>
+    <p class="hint" style="margin:4px 0">${SHOU_RM.kufu}「小児期から・無症状・変化なし」の3つがそろうときにこの表示にする。文献には「小児期から」の記載は無い${SHOU_RM.todo}</p>`,
+  normalRedMsg:`<div class="hint">小児期から・無症状・変化なし ＋ 先に確認に該当</div>
+    <div class="sh-big" style="color:var(--alert)">先に確認を優先</div>
+    <p style="margin:4px 0 8px">「先に確認」に該当があるため、「治療不要」とは判断しない。上の確認を先に。処方は出さない。</p>
+    <p class="hint" style="margin:4px 0">${SHOU_RM.kufu}</p>`,
+  /* 紅舌・少苔〜無苔（裂紋）では①と⑤を同点にし、全身症状で分ける（院長決定 2026-12-22）：ほてり・寝汗だけなら①、
+     疲れやすい・息切れ・食欲不振だけなら⑤を1点上に。どちらも無い・両方あるときは同点のまま（addons で「全身症状で分ける」） */
+  adjust(sc,has){
+    if(!(has("red")&&has("few"))) return;
+    const m=Math.max(sc.inkyo,sc.kiin), hot=!!has("hot"), tire=!!has("tire");
+    sc.inkyo=m; sc.kiin=m;
+    if(hot&&!tire) sc.inkyo+=1;
+    if(tire&&!hot) sc.kiin+=1;
+  },
+  redFirst:true,
+  redTitle:"先に確認（型より先に）",
+  red:[
+    ["r1","2週間以上続く潰瘍・硬結"],
+    ["r2","口や眼の乾燥"],
+    ["r3","Sjögren患者で強い裂紋・舌萎縮＋唾液腺腫脹やリンパ節腫脹"],
+    ["r4","顔面神経麻痺・口唇や顔面の反復性腫脹"],
+    ["r5","皮疹・爪変化"],
+    ["r6","舌が赤く平滑・痛い"],
+    ["r7","白苔・灼熱感、糖尿病・免疫抑制・吸入ステロイド"],
+    ["r8","Down症候群・先端巨大症"]
+  ],
+  redMsg:r=>[
+    r.has("r1")&&"2週間以上続く潰瘍：生検で口腔癌を除外"+SHOU_RM.zeng+"。硬結・口腔外科へ"+SHOU_RM.todo,
+    r.has("r2")&&"Sjögren症候群：原発性Sjögren病では対照に比べ裂紋舌が多い（OR 11.72、95%CI 3.42〜40.18）"+SHOU_RM.s+"。抗コリン薬・利尿薬（唾液腺の機能低下）"+SHOU_RM.wolff+"、頭頸部の放射線治療歴"+SHOU_RM.villa+"も確認",
+    r.has("r3")&&"MALTリンパ腫を考える：唾液腺MALTのあるSjögren症候群19例では、ない57例より裂紋舌（89%対33%）・舌萎縮（68%対30%）が多い"+SHOU_RM.z,
+    r.has("r4")&&"Melkersson-Rosenthal症候群（裂紋舌との関連あり）"+SHOU_RM.b+SHOU_RM.h+"。三徴がそろわなくても否定しない"+SHOU_RM.rogers+SHOU_RM.dhawan+"。Crohn病・サルコイドーシスも確認"+SHOU_RM.rogers,
+    r.has("r5")&&"乾癬：裂紋舌と関連（乾癬で16.1%対2.2%、14.4%対7.5%）"+SHOU_RM.h+SHOU_RM.m+"。地図状舌との関連は研究により一致しない"+SHOU_RM.h+SHOU_RM.m+"。爪変化との関連"+SHOU_RM.todo,
+    r.has("r6")&&"萎縮性舌炎（鉄・B2・B3・B6・葉酸・B12欠乏）"+SHOU_RM.chiang+"。「痛い」の部分"+SHOU_RM.todo+"。裂紋舌は悪性貧血との関連が報告されている"+SHOU_RM.b,
+    r.has("r7")&&"カンジダ症：白苔、糖尿病・免疫抑制・吸入ステロイド"+SHOU_RM.vila+"。灼熱感"+SHOU_RM.todo,
+    r.has("r8")&&"Down症候群・先端巨大症に伴う裂紋舌がある"+SHOU_RM.b+SHOU_RM.h+"（Down症候群の小児で78.0%"+SHOU_RM.almaweri+"、先端巨大症で51.4%"+SHOU_RM.cengiz+"）"
+  ].filter(Boolean).join("<br>"),
+  redNote:`<p class="hint" style="margin:8px 0 0">検査：血算・B12・葉酸（萎縮性舌炎の検査）${SHOU_RM.chiang}、抗SS-A抗体${SHOU_RM.shiboski}、フェリチン・血糖/HbA1c・抗SS-B抗体${SHOU_RM.todo}</p>`,
+  recommend(k,has){
+    const why=[]; let rx;
+    const S=SHOU_RM.shain;
+    if(k==="inkyo"){rx="六味丸・滋陰降火湯・麦門冬湯"+SHOU_RM.wait;why.push("型の目安：紅舌・少苔〜無苔・深い裂紋");why.push(SHOU_RM.zs("R13")+"深紅で苔が少なく、割れ目があり乾く：陰が減って火が強い。"+SHOU_RM.src("『溫熱論』17、『察舌辨症新法』"));}
+    if(k==="netsu"){rx="白虎加人参湯"+SHOU_RM.wait;why.push("型の目安：紅〜絳舌・乾いた黄苔");why.push(SHOU_RM.kufu+"脱水・高熱があれば補液と原因の治療を優先");why.push(SHOU_RM.zs("R34")+"深紅で乾き割れ目：熱が盛んで気と津液が傷む。"+SHOU_RM.src("『傷寒舌鑑』红色人字纹裂舌"));}
+    if(k==="kiketsu"){rx="十全大補湯・人参養栄湯"+SHOU_RM.wait;why.push("型の目安：淡白舌");why.push(SHOU_RM.zs("R36")+"淡い舌で割れ目：気も血も足りない。"+SHOU_RM.gen);}
+    if(k==="hikyo"){rx="六君子湯・啓脾湯"+SHOU_RM.wait;why.push("型の目安：淡白・胖大・歯痕");why.push(SHOU_RM.zs("R37")+"淡くふっくら、歯の跡とねっとりした苔に割れ目：脾が弱く湿が入る。"+SHOU_RM.gen);}
+    if(k==="kiin"){rx="清暑益気湯・麦門冬湯"+SHOU_RM.wait;why.push("型の目安：淡紅〜紅・少苔・疲れやすい");why.push(SHOU_RM.zs("R35")+"淡紅〜紅で柔らかく、苔が少なく割れ目：気と陰がともに足りない。"+SHOU_RM.src("『察舌辨症新法』")+SHOU_RM.gen);}
+    why.push(S+"所見の重み（点数）は社員案");
+    return {rx,why};
+  },
+  addons(has,top){
+    const C={inkyo:"糖尿病"+SHOU_RM.gug+SHOU_RM.hamrah+"・脱水・口腔乾燥"+SHOU_RM.todo,netsu:"発熱・感染症・脱水"+SHOU_RM.todo,kiketsu:"鉄・B12・葉酸欠乏、低栄養"+SHOU_RM.todo,hikyo:"消化器疾患・病後の消耗"+SHOU_RM.todo,kiin:"消化器疾患・病後の消耗"+SHOU_RM.todo};
+    const tie=has("red")&&has("few")&&!!has("hot")===!!has("tire")&&(top==="inkyo"||top==="kiin");
+    return (tie?`<div class="addon combo"><b>①と⑤が同点：全身症状で分ける</b>${SHOU_RM.kufu}<br>ほてり・寝汗 → ① 陰虚（六味丸・滋陰降火湯・麦門冬湯）<br>疲れやすい・息切れ・食欲不振 → ⑤ 気陰両虚（清暑益気湯・麦門冬湯）${has("hot")?"<br>両方あるので同点のまま。":""}</div>`:"")
+      +(top?`<div class="addon"><b>並行して確認</b>：${C[top]}</div>`:"");
+  },
+  combo:{},
+  rx:{
+    inkyo:{
+      path:SHOU_RM.zs("R13")+"深紅で苔が少なく、割れ目があり乾く：陰が減って火が強い。"+SHOU_RM.src("『溫熱論』17、『察舌辨症新法』"),
+      feat:"資料に記載なし"+SHOU_RM.todo,
+      tongue:"紅舌・少苔〜無苔・深い裂紋／脈は資料に記載なし"+SHOU_RM.todo,
+      main:"六味丸・滋陰降火湯・麦門冬湯"+SHOU_RM.wait,
+      groups:[["処方",["六味丸","滋陰降火湯","麦門冬湯"]]],
+      check:"糖尿病"+SHOU_RM.gug+SHOU_RM.hamrah+"・脱水・口腔乾燥"+SHOU_RM.todo,
+      alt:["舌診タブの参考処方（参考処方・書籍外）：滋陰至宝湯"],
+      caution:[]
+    },
+    netsu:{
+      path:SHOU_RM.zs("R34")+"深紅で乾き割れ目：熱が盛んで気と津液が傷む。"+SHOU_RM.src("『傷寒舌鑑』红色人字纹裂舌"),
+      feat:"資料に記載なし"+SHOU_RM.todo,
+      tongue:"紅〜絳舌・乾いた黄苔／脈は資料に記載なし"+SHOU_RM.todo,
+      main:"白虎加人参湯"+SHOU_RM.wait,
+      groups:[["処方",["白虎加人参湯"]]],
+      check:"発熱・感染症・脱水"+SHOU_RM.todo,
+      alt:["舌診タブの参考処方（参考処方・書籍外）：黄連解毒湯・調胃承気湯・大承気湯（熱結）"],
+      caution:["<span class='sh-kufu'>分類：院長</span>脱水・高熱があれば補液と原因の治療を優先"]
+    },
+    kiketsu:{
+      path:SHOU_RM.zs("R36")+"淡い舌で割れ目：気も血も足りない。"+SHOU_RM.gen,
+      feat:"資料に記載なし"+SHOU_RM.todo,
+      tongue:"淡白舌／脈は資料に記載なし"+SHOU_RM.todo,
+      main:"十全大補湯・人参養栄湯"+SHOU_RM.wait,
+      groups:[["処方",["十全大補湯","人参養栄湯"]]],
+      check:"鉄・B12・葉酸欠乏、低栄養"+SHOU_RM.todo,
+      alt:["舌診タブの参考処方（参考処方・書籍外）：帰脾湯"],
+      caution:[]
+    },
+    hikyo:{
+      path:SHOU_RM.zs("R37")+"淡くふっくら、歯の跡とねっとりした苔に割れ目：脾が弱く湿が入る。"+SHOU_RM.gen,
+      feat:"資料に記載なし"+SHOU_RM.todo,
+      tongue:"淡白・胖大・歯痕／脈は資料に記載なし"+SHOU_RM.todo,
+      main:"六君子湯・啓脾湯"+SHOU_RM.wait,
+      groups:[["処方",["六君子湯","啓脾湯"]]],
+      check:"消化器疾患・病後の消耗"+SHOU_RM.todo,
+      alt:["舌診タブの参考処方（参考処方・書籍外）：参苓白朮散（舌診タブでは「エキス剤なし／一般用」。原典未登録）"],
+      caution:[]
+    },
+    kiin:{
+      path:SHOU_RM.zs("R35")+"淡紅〜紅で柔らかく、苔が少なく割れ目：気と陰がともに足りない。"+SHOU_RM.src("『察舌辨症新法』")+SHOU_RM.gen,
+      feat:"疲れやすい",
+      tongue:"淡紅〜紅・少苔／脈は資料に記載なし"+SHOU_RM.todo,
+      main:"清暑益気湯・麦門冬湯"+SHOU_RM.wait,
+      groups:[["処方",["清暑益気湯","麦門冬湯"]]],
+      check:"消化器疾患・病後の消耗"+SHOU_RM.todo,
+      alt:["舌診タブの参考処方（参考処方・書籍外）：生脈散（舌診タブでは「エキス剤なし／一般用」。原典未登録）・炙甘草湯"],
+      caution:[]
+    }
+  },
+  cmpTitle:"裂紋舌の5つの型 比較",
+  cmpExtra:`<h3>舌診タブの判定（裂紋を含むもの）</h3>
+    <table class="kv">
+      <tr><td>R13</td><td>紅絳・裂紋・少苔〜無苔（または光滑）→ 陰虚</td></tr>
+      <tr><td>R34</td><td>紅絳・裂紋・乾燥（燥・糙）→ 気陰両虚・実熱</td></tr>
+      <tr><td>R35</td><td>淡紅〜紅・裂紋・少苔〜無苔（または光滑）→ 気陰両虚</td></tr>
+      <tr><td>R36</td><td>淡白・裂紋（膩苔なし）→ 気血両虚</td></tr>
+      <tr><td>R37</td><td>淡白・裂紋・膩苔 → 脾虚挟湿・湿</td></tr>
+    </table>
+    <p class="hint"><a class="sh-zs" href="#/zesshin/judge">舌診タブの判定 ›</a></p>
+    <h3 style="margin-top:12px">文献（DOI・PubMed で開いて照合したもの）</h3>
+    <ul class="tight hint">
+      <li>Bakshi SS. Fissured tongue. Cleve Clin J Med. 2019;86(11):714. doi:10.3949/ccjm.86a.19060</li>
+      <li>Oral Burden of Sjögren Disease: A Systematic Review and Meta-analysis. J Dent Res. doi:10.1177/00220345261450057</li>
+      <li>Zampeli E, et al. Tongue Atrophy in Sjögren Syndrome Patients with MALT Lymphoma. J Rheumatol. 2018;45(11):1565-1571. doi:10.3899/jrheum.180101</li>
+      <li>Hu Y, et al. Association of psoriasis with geographic and fissured tongue in the Han population in southwestern China. An Bras Dermatol. 2024. doi:10.1016/j.abd.2024.01.006</li>
+      <li>Monshi B, et al. Psoriasis is associated with fissured tongue but not geographic tongue. J Dtsch Dermatol Ges. 2021;19(8):1170-1176. doi:10.1111/ddg.14451</li>
+      <li>Zeng X, et al. Int J Oral Sci. 2022;14:28. doi:10.1038/s41368-022-00178-0</li>
+      <li>Wolff A, et al. Drugs R D. 2017;17:1-28. doi:10.1007/s40268-016-0153-9</li>
+      <li>Villa A, et al. Ther Clin Risk Manag. 2015;11:45-51. doi:10.2147/TCRM.S76282</li>
+      <li>Rogers RS. Dermatol Clin. 1996;14:371-9. doi:10.1016/s0733-8635(05)70363-6</li>
+      <li>Dhawan SR, et al. Int J Gen Med. 2020;13:61-65. doi:10.2147/IJGM.S186315</li>
+      <li>Chiang CP, et al. J Formos Med Assoc. 2020;119:774-780. doi:10.1016/j.jfma.2019.04.015</li>
+      <li>Vila T, et al. J Fungi. 2020;6:15. doi:10.3390/jof6010015</li>
+      <li>Shiboski CH, et al. Arthritis Rheumatol. 2017;69:35-45. doi:10.1002/art.39859</li>
+      <li>Guggenheimer J, et al. Oral Surg Oral Med Oral Pathol Oral Radiol Endod. 2000;89:563-9. doi:10.1067/moe.2000.104476</li>
+      <li>Hamrah MH, et al. Clin Cosmet Investig Dent. 2021;13:335-342. doi:10.2147/CCIDE.S323428</li>
+      <li>Al-Maweri SA, et al. J Clin Exp Dent. 2015;7:e284-8. doi:10.4317/jced.52283</li>
+      <li>Cengiz BC, et al. BMC Oral Health. 2025. doi:10.1186/s12903-025-07421-0</li>
+    </ul>`,
+  pt:{
+    inkyo:{t:"体の「潤い」が足りない舌の割れ目",b:"<span class='sh-shain'>社員案</span>舌の割れ目（裂紋）は多くの人に見られ、それだけで病気というわけではありません。東洋医学では、舌の色や苔と合わせて体の状態を考えます。舌が赤く苔が少ない場合は、体の潤いが足りない状態と考えます。<br><br>お薬で潤いを補います。<br><br><b>舌のケア</b>：割れ目に食べかすがたまらないよう、舌をやさしく清掃しましょう。"},
+    netsu:{t:"体の「熱」で潤いが減った舌の割れ目",b:"<span class='sh-shain'>社員案</span>舌の割れ目（裂紋）は多くの人に見られ、それだけで病気というわけではありません。舌が赤く、乾いた黄色い苔がある場合は、体の熱で潤いが減っている状態と考えます。<br><br>お薬で熱を冷まし、潤いを補います。<br><br><b>舌のケア</b>：割れ目に食べかすがたまらないよう、舌をやさしく清掃しましょう。"},
+    kiketsu:{t:"元気と血が足りない舌の割れ目",b:"<span class='sh-shain'>社員案</span>舌の割れ目（裂紋）は多くの人に見られ、それだけで病気というわけではありません。舌の色が淡い場合は、体のエネルギー（気）と血が足りない状態と考えます。<br><br>お薬で気と血を補います。<br><br><b>舌のケア</b>：割れ目に食べかすがたまらないよう、舌をやさしく清掃しましょう。"},
+    hikyo:{t:"胃腸が弱り、水分がたまる舌の割れ目",b:"<span class='sh-shain'>社員案</span>舌の割れ目（裂紋）は多くの人に見られ、それだけで病気というわけではありません。舌の色が淡く、ふっくらして歯の跡がある場合は、胃腸の働きが弱り、余分な水分がたまりやすい状態と考えます。<br><br>お薬で胃腸の働きを助けます。<br><br><b>舌のケア</b>：割れ目に食べかすがたまらないよう、舌をやさしく清掃しましょう。"},
+    kiin:{t:"元気と潤いがともに足りない舌の割れ目",b:"<span class='sh-shain'>社員案</span>舌の割れ目（裂紋）は多くの人に見られ、それだけで病気というわけではありません。苔が少なく疲れやすい場合は、体のエネルギー（気）と潤いがともに足りない状態と考えます。<br><br>お薬で気と潤いを補います。<br><br><b>舌のケア</b>：割れ目に食べかすがたまらないよう、舌をやさしく清掃しましょう。"}
+  },
+  formulas:["六味丸","滋陰降火湯","麦門冬湯","白虎加人参湯","十全大補湯","人参養栄湯","六君子湯","啓脾湯","清暑益気湯"]
 }
 };

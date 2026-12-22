@@ -74,6 +74,8 @@ function judge(){
   for (const [t, obj, x] of R) if (t()){ add(obj, x); fired.push(x); }
   const combos = COMBOS.filter(c => c.t());
   for (const c of combos) add(c.add, Object.assign({}, c.x, {t: c.nm + "：" + c.x.t}));
+  /* 公開版だけの点の上書き（data.js の adjust。院長決定 2026-12-22。手元版には無い） */
+  if (D.adjust) D.adjust(score, why, is, RED, YEL, WET, DRY, FEW);
   const ranked = Object.entries(score).sort((a, b) => b[1] - a[1]);
   return {score, why, ranked, combos, fired};
 }
@@ -93,6 +95,10 @@ function hakko(){
   const tsu = is("jun","滑") ? "過剰" : DRY() ? "不足" : is("jun","潤") ? "適度" : "—";
   return {kn, kj, ib, tsu};
 }
+/* 証ナビの「裂紋舌」へのリンク（2026-12-22）。裂紋を選んだときだけ出す。データ（data.js）は変えず、画面側で付ける */
+function shouLink(){
+  return is("marks","裂紋") ? `<div class="zs-panel"><a class="zs-shou" href="#/shou/retsumon/dx">証ナビ「裂紋舌」へ（先に確認する病気・5つの型と処方） ›</a></div>` : "";
+}
 function renderResult(){
   const out = el("zsResult");
   const {why, ranked, combos, fired} = judge(); const sel = selected();
@@ -101,6 +107,7 @@ function renderResult(){
   let h = `<h2>判定</h2><div class="zs-panel" style="display:grid;gap:10px"><div class="zs-summary">${sel.map(p => `<span class="zs-tag r">${esc(p)}</span>`).join("")}</div>
   <div class="zs-hakko4"><div class="zs-hk"><div class="t">寒熱</div><div class="v">${hk.kn}</div></div><div class="zs-hk"><div class="t">虚実</div><div class="v${hk.kj.length > 2 ? " sm" : ""}">${hk.kj}</div></div><div class="zs-hk"><div class="t">病位</div><div class="v sm">${hk.ib}</div></div><div class="zs-hk"><div class="t">津液</div><div class="v">${hk.tsu}</div></div></div></div>`;
   for (const x of fired) if (ALERT_IDS.includes(x.id)) h += `<div class="zs-alert">${esc(x.t)}</div>`;
+  h += shouLink();
   if (combos.length){
     h += `<h2>舌質と舌苔の組み合わせ</h2>`;
     for (const c of combos) h += `<div class="zs-combo"><div class="nm">${esc(c.nm)}</div><p style="margin:4px 0">${esc(c.x.t)}</p><div class="zs-tags">${tagsHTML(c.x)}</div></div>`;

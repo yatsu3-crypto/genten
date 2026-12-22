@@ -4,6 +4,7 @@
    - 判定の文は、古典の翻刻と中医診断学の一般的知識からの書き直し（sources/koten/zesshin-draft.md の 4.）。
      古典に根拠があるものは出典の札、一般的知識で書いたものは札「中医診断学の一般的知識（院長確認待ち）」。
    - 書籍由来の判定の文・総合判断の文・所見一覧・ページ番号は持たない。字や範囲を原本で確かめていない 9 項目（R9・R14・R33・R49・R72・R84・R88・R94・C9）も入れない。
+   - 判定のあとの点の上書き adjust（紅舌・少苔・裂紋で陰虚と気陰両虚を同点、紅絳・裂紋・乾燥・黄苔で実熱を上）は公開版だけ（院長決定 2026-12-22）。
    - 脈診と共通の病態は modules/common/byotai.js の BYOTAI を参照する。 */
 var ZESSHIN_DATA = (function(){
 const GROUPS = [
@@ -179,7 +180,23 @@ return [
 ];
 }
 
+/* ===== 公開版だけの判定の上書き（院長決定 2026-12-22。手元版には無い）。点を足したあとに直し、理由に札「分類：院長」 ===== */
+function adjust(score,why,is,RED,YEL,WET,DRY,FEW){
+ const add = (id, x) => { (why[id] = why[id] || []).push(x); };
+ if (is("marks","裂紋") && is("color","紅") && FEW()){
+  const m = Math.max(score.inkyo || 0, score.kiin || 0);
+  score.inkyo = m; score.kiin = m;
+  const x = {"id": "P1", "t": "赤い舌で苔が少なく、割れ目がある：陰虚と気陰両虚は同じ点。全身の症状で分ける（ほてり・寝汗なら陰虚、疲れやすい・息切れ・食欲不振なら気陰両虚）。", "s": [], "g": "分類：院長"};
+  add("inkyo", x); add("kiin", x);
+ }
+ if (is("marks","裂紋") && is("color","紅絳") && DRY() && YEL()){
+  const top = Math.max(0, ...Object.keys(score).filter(k => k !== "jitsunetsu").map(k => score[k]));
+  if ((score.jitsunetsu || 0) <= top) score.jitsunetsu = top + 1;
+  add("jitsunetsu", {"id": "P2", "t": "深紅で乾いて割れ目があり、苔が黄色い：実熱を一番上にする。", "s": [], "g": "分類：院長"});
+ }
+}
+
 const EXAMPLE = {color:"淡白",size:"胖大",marks:["歯痕"],tex:"嫩",amt:"薄",tcol:"白",jun:"滑"};
 const NO_EXT = ["生脈散", "四逆湯類", "銀翹散", "参苓白朮散"];
-return {GROUPS:GROUPS, MULTI:MULTI, SYN:SYN, rules:rules, combos:combos, EXAMPLE:EXAMPLE, NO_EXT:NO_EXT};
+return {GROUPS:GROUPS, MULTI:MULTI, SYN:SYN, rules:rules, combos:combos, adjust:adjust, EXAMPLE:EXAMPLE, NO_EXT:NO_EXT};
 })();

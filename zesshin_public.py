@@ -28,6 +28,25 @@ OUT = ROOT / "modules" / "zesshin" / "data.js"
 GEN_WAIT = "中医診断学の一般的知識（院長確認待ち）"
 GEN_OK = "中医診断学の一般的知識（院長確認）"
 LCS_MAX = 8
+# 公開版だけの判定の上書き（院長決定 2026-12-22。証ナビ「裂紋舌」との照合で決めたもの。手元版 modules-local/zesshin/ は変えない）。
+# 判定のあと（ルール・組み合わせの点を足したあと）に点を直し、理由の文に札「分類：院長」を付ける。
+# - 紅舌・少苔〜無苔（または光滑）・裂紋：陰虚と気陰両虚を同点にする（全身症状で分ける）。
+# - 紅絳・裂紋・乾燥（燥・糙）に黄苔：実熱をほかのどの病態より上にする。
+PUBLIC_ADJUST = """/* ===== 公開版だけの判定の上書き（院長決定 2026-12-22。手元版には無い）。点を足したあとに直し、理由に札「分類：院長」 ===== */
+function adjust(score,why,is,RED,YEL,WET,DRY,FEW){
+ const add = (id, x) => { (why[id] = why[id] || []).push(x); };
+ if (is("marks","裂紋") && is("color","紅") && FEW()){
+  const m = Math.max(score.inkyo || 0, score.kiin || 0);
+  score.inkyo = m; score.kiin = m;
+  const x = {"id": "P1", "t": "赤い舌で苔が少なく、割れ目がある：陰虚と気陰両虚は同じ点。全身の症状で分ける（ほてり・寝汗なら陰虚、疲れやすい・息切れ・食欲不振なら気陰両虚）。", "s": [], "g": "分類：院長"};
+  add("inkyo", x); add("kiin", x);
+ }
+ if (is("marks","裂紋") && is("color","紅絳") && DRY() && YEL()){
+  const top = Math.max(0, ...Object.keys(score).filter(k => k !== "jitsunetsu").map(k => score[k]));
+  if ((score.jitsunetsu || 0) <= top) score.jitsunetsu = top + 1;
+  add("jitsunetsu", {"id": "P2", "t": "深紅で乾いて割れ目があり、苔が黄色い：実熱を一番上にする。", "s": [], "g": "分類：院長"});
+ }
+}"""
 
 
 def stop(msg):
@@ -117,6 +136,7 @@ def main():
         "function rules(is,RED,YEL,WET,DRY,FEW){", "return [", ",\n".join(rules), "];", "}", "",
         "/* ===== 舌質と舌苔の組み合わせ：条件と重みは手元版と同じ。文は書き直し ===== */",
         "function combos(is,RED,YEL,WET,DRY,FEW){", "return [", ",\n".join(combos), "];", "}", "",
+        PUBLIC_ADJUST, "",
         example, no_ext,
     ])
     # 公開版に入る文の照合
@@ -150,9 +170,10 @@ def main():
             "   - 判定の文は、古典の翻刻と中医診断学の一般的知識からの書き直し（sources/koten/zesshin-draft.md の 4.）。\n"
             "     古典に根拠があるものは出典の札、一般的知識で書いたものは札「%s」。\n"
             "   - 書籍由来の判定の文・総合判断の文・所見一覧・ページ番号は持たない。字や範囲を原本で確かめていない %d 項目（%s）も入れない。\n"
+            "   - 判定のあとの点の上書き adjust（紅舌・少苔・裂紋で陰虚と気陰両虚を同点、紅絳・裂紋・乾燥・黄苔で実熱を上）は公開版だけ（院長決定 2026-12-22）。\n"
             "   - 脈診と共通の病態は modules/common/byotai.js の BYOTAI を参照する。 */\n" % (GEN_WAIT, len(skipped), "・".join(skipped)))
     out = head + "var ZESSHIN_DATA = (function(){\n" + body + \
-        "\nreturn {GROUPS:GROUPS, MULTI:MULTI, SYN:SYN, rules:rules, combos:combos, EXAMPLE:EXAMPLE, NO_EXT:NO_EXT};\n})();\n"
+        "\nreturn {GROUPS:GROUPS, MULTI:MULTI, SYN:SYN, rules:rules, combos:combos, adjust:adjust, EXAMPLE:EXAMPLE, NO_EXT:NO_EXT};\n})();\n"
     if "</script" in out.lower():
         stop("出力に </script> が含まれています。")
     OUT.write_text(out, encoding="utf-8")
