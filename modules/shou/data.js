@@ -151,6 +151,10 @@ var SHOU_RM = {
   hamrah:"<span class='ref'>文献：Hamrah 2021 Clin Cosmet Investig Dent</span>",
   almaweri:"<span class='ref'>文献：Al-Maweri 2015 J Clin Exp Dent</span>",
   cengiz:"<span class='ref'>文献：Cengiz 2025 BMC Oral Health</span>",
+  nanbyo:"<span class='ref'>難病情報センター（指定難病53）</span>",
+  zinc:"<span class='ref'>亜鉛欠乏症の診療指針2024（日本臨床栄養学会雑誌 46(4):224-288）</span>",
+  bao:"<span class='ref'>文献：Bao 2016 Med Oral Patol Oral Cir Bucal</span>",
+  kegg:"<span class='ref'>KEGG MEDICUS 2026-12-22 検索：医療用0件</span>",
   todo:"<span class='sh-todo'>要確認</span>",
   wait:"<span class='sh-wait'>院長確認</span>",
   kufu:"<span class='sh-kufu'>分類：院長</span>",
@@ -3694,11 +3698,11 @@ retsumon:{
     r.has("r3")&&"MALTリンパ腫を考える：唾液腺MALTのあるSjögren症候群19例では、ない57例より裂紋舌（89%対33%）・舌萎縮（68%対30%）が多い"+SHOU_RM.z,
     r.has("r4")&&"Melkersson-Rosenthal症候群（裂紋舌との関連あり）"+SHOU_RM.b+SHOU_RM.h+"。三徴がそろわなくても否定しない"+SHOU_RM.rogers+SHOU_RM.dhawan+"。Crohn病・サルコイドーシスも確認"+SHOU_RM.rogers,
     r.has("r5")&&"乾癬：裂紋舌と関連（乾癬で16.1%対2.2%、14.4%対7.5%）"+SHOU_RM.h+SHOU_RM.m+"。地図状舌との関連は研究により一致しない"+SHOU_RM.h+SHOU_RM.m+"。爪変化との関連"+SHOU_RM.todo,
-    r.has("r6")&&"萎縮性舌炎（鉄・B2・B3・B6・葉酸・B12欠乏）"+SHOU_RM.chiang+"。「痛い」の部分"+SHOU_RM.todo+"。裂紋舌は悪性貧血との関連が報告されている"+SHOU_RM.b,
+    r.has("r6")&&"萎縮性舌炎（鉄・亜鉛・B2・B3・B6・葉酸・B12欠乏）"+SHOU_RM.chiang+"。萎縮性舌炎54例のうち13例が亜鉛欠乏"+SHOU_RM.bao+"。「痛い」の部分"+SHOU_RM.todo+"。裂紋舌は悪性貧血との関連が報告されている"+SHOU_RM.b,
     r.has("r7")&&"カンジダ症：白苔、糖尿病・免疫抑制・吸入ステロイド"+SHOU_RM.vila+"。灼熱感"+SHOU_RM.todo,
     r.has("r8")&&"Down症候群・先端巨大症に伴う裂紋舌がある"+SHOU_RM.b+SHOU_RM.h+"（Down症候群の小児で78.0%"+SHOU_RM.almaweri+"、先端巨大症で51.4%"+SHOU_RM.cengiz+"）"
   ].filter(Boolean).join("<br>"),
-  redNote:`<p class="hint" style="margin:8px 0 0">検査：血算・B12・葉酸（萎縮性舌炎の検査）${SHOU_RM.chiang}、抗SS-A抗体${SHOU_RM.shiboski}、フェリチン・血糖/HbA1c・抗SS-B抗体${SHOU_RM.todo}</p>`,
+  redNote:`<p class="hint" style="margin:8px 0 0">検査：血算・B12・葉酸（萎縮性舌炎の検査）${SHOU_RM.chiang}、抗SS-A抗体${SHOU_RM.shiboski}、血清亜鉛${SHOU_RM.zinc}${SHOU_RM.bao}、抗SS-B抗体（日本の厚生省改訂診断基準（1999年）に含まれる${SHOU_RM.nanbyo}${SHOU_RM.todo}。ACR/EULAR 2016 は抗SS-Aのみ${SHOU_RM.shiboski}）、フェリチン・血糖/HbA1c${SHOU_RM.todo}</p>`,
   recommend(k,has){
     const why=[]; let rx;
     const S=SHOU_RM.shain;
@@ -3755,7 +3759,7 @@ retsumon:{
       main:"六君子湯・啓脾湯"+SHOU_RM.wait,
       groups:[["処方",["六君子湯","啓脾湯"]]],
       check:"消化器疾患・病後の消耗"+SHOU_RM.todo,
-      alt:["舌診タブの参考処方（参考処方・書籍外）：参苓白朮散（舌診タブでは「エキス剤なし／一般用」。原典未登録）"],
+      alt:["舌診タブの参考処方（参考処方・書籍外）：参苓白朮散（医療用エキス剤なし"+SHOU_RM.kegg+SHOU_RM.todo+"。原典未登録）"],
       caution:[]
     },
     kiin:{
@@ -3765,7 +3769,7 @@ retsumon:{
       main:"清暑益気湯・麦門冬湯"+SHOU_RM.wait,
       groups:[["処方",["清暑益気湯","麦門冬湯"]]],
       check:"消化器疾患・病後の消耗"+SHOU_RM.todo,
-      alt:["舌診タブの参考処方（参考処方・書籍外）：生脈散（舌診タブでは「エキス剤なし／一般用」。原典未登録）・炙甘草湯"],
+      alt:["舌診タブの参考処方（参考処方・書籍外）：生脈散（医療用エキス剤なし"+SHOU_RM.kegg+SHOU_RM.todo+"。原典未登録）・炙甘草湯"],
       caution:[]
     }
   },

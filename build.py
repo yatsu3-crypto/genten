@@ -546,6 +546,93 @@ def check_111():
              % (len(missing), "、".join(missing[:3])))
     print("安全装置：添付文書 11.1 の項目 %d 件（%d 方剤。写し %d 件）はすべて chui.js の文にあります"
           % (sum(len(v) for v in items.values()), sum(1 for v in items.values() if v), len(prod)))
+    check_body111(chui, items, formula_of)
+
+
+def shou_targets(names):
+    """data.js の証ごと（"テーマ/証"）に、対応処方 main と方剤詳細 groups の行に出る方剤名（本文の対象になりうる方剤）を返す。"""
+    src = read(MODULES / "shou" / "data.js")
+    pat = re.compile("|".join(re.escape(x) for x in sorted(names, key=len, reverse=True)))
+    out = {}
+    heads = [(m.start(), m.group(1)) for m in re.finditer(r"^(\w+):\{", src, re.M)]
+    for k, (p0, th) in enumerate(heads):
+        blk = src[p0: heads[k + 1][0] if k + 1 < len(heads) else len(src)]
+        rx = re.search(r"^  rx:\{", blk, re.M)
+        if not rx:
+            continue
+        types = [(m.start(), m.group(1)) for m in re.finditer(r"^    (\w+):\{", blk[rx.end():], re.M)]
+        for t, (tp, ty) in enumerate(types):
+            part = blk[rx.end() + tp: rx.end() + (types[t + 1][0] if t + 1 < len(types) else len(blk) - rx.end())]
+            text = "\n".join(l for l in part.split("\n") if re.match(r"\s*(main|groups):", l))
+            out.setdefault("%s/%s" % (th, ty), set()).update(pat.findall(text))
+    return out
+
+
+def check_body111(chui, items, formula_of):
+    """証ナビの注意の本文から重大な副作用（11.1）の項目が消えていないかを確かめる（2026-12-22 院長決定）。
+    各証の集合について、集合の文に出てくる方剤それぞれが「本文の対象」（1剤）のときを、chui.js の chuiSplit・chuiHerbLines と同じ規則でたどる：
+    本文の文（9.6 の定型文を除く）のうち、生薬の行にまとまって折りたたみに回る文（herb。act の文は生薬の行に対応の文が出るときだけ）と
+    same の文を除いた残りの文の札に、その方剤の 11.1.N があるか、その生薬の行の短い語（CHUI_HERB_SHORT）に項目名（「、」で区切った語すべて）が入っていること。
+    本文の対象が2剤以上のときは、生薬の行が増え、対応の文が出にくくなる（＝本文に残る）だけなので、1剤のときを確かめれば足りる。"""
+    src = read(CHUI_JS)
+    short = json.loads(re.search(r"var CHUI_HERB_SHORT = (\{.*?\});", src).group(1))
+    acts = json.loads(re.search(r"var CHUI_HERB_ACT = (\{.*?\}\});", src).group(1))
+    by_id = {e["id"]: e for e in chui}
+    sets = json.loads(re.search(r"var SHOU_CHUI = (\{.*?\n\});", read(CHUI_SETS), re.S).group(1))
+    tsv = fm.read_tsv(EKISU)
+    herbs_of = {n: {r["生薬名"] for r in rows} | {fm.norm_herb(r["生薬名"]) for r in rows} for n, rows in tsv.items()}
+    nv = lambda f: fm.NAME_VARIANTS.get(f, f)
+    herbs = lambda e: [e["herb"]] if isinstance(e.get("herb"), str) else list(e.get("herb", []))
+    plain = lambda e: re.sub(r"<[^>]+>", "", re.sub(r"<span class='ref'>.*?</span>", "", e["t"]))
+
+    def cites(e, n):
+        out = set()
+        for ref in re.findall(r"<span class='ref'>PMDA 添付文書：(.*?)</span>", e["t"]):
+            m = re.match(r"(\S+) (.*?)(（.*）)?$", ref)
+            if m and formula_of(m.group(1)) == n:
+                for tok in m.group(2).split("・"):
+                    r = re.match(r"11\.1\.(\d+)(?:〜11\.1\.(\d+))?$", tok)
+                    if r:
+                        out |= {str(k) for k in range(int(r.group(1)), int(r.group(2) or r.group(1)) + 1)}
+        return out
+
+    targets = shou_targets(set(tsv) | set(fm.NAME_VARIANTS))
+    lost, n_state = [], 0
+    for key, ids in sets.items():
+        es = [by_id[i] for i in ids if i in by_id]
+        for n in sorted({nv(f) for f in targets.get(key, ())}):
+            if not items.get(n):
+                continue
+            n_state += 1
+            body = [e for e in es if n in {nv(f) for f in e["f"]} and not e.get("teikei")]
+            groups = {}
+            for e in body:
+                for h in herbs(e):
+                    if h in short and h in herbs_of.get(n, ()):
+                        groups.setdefault(h, []).append(e)
+            shown = {h for h in groups if n in {nv(k) for k in acts.get(h, {}).get("secs", {})}}
+            pt = {h for h in shown if n in {nv(k) for k in (acts[h].get("pt") or {}).get("fs", [])}}
+
+            def act_ok(e):
+                if not e.get("act"):
+                    return True
+                if e["act"] not in shown:
+                    return False
+                if not e.get("same") and not re.search("連絡|受診", plain(e)):
+                    return True
+                return e["act"] not in herbs_of.get(n, ()) or e["act"] in pt
+            merged = [e for h in groups for e in groups[h] if act_ok(e)]
+            merged += [e for e in body if e.get("same") in groups and act_ok(e)]
+            rest = [e for e in body if e not in merged]
+            have = set().union(*[cites(e, n) for e in rest]) if rest else set()
+            for no, it in items[n]:
+                if no in have or any(all(p in short[h] for p in it.split("、")) for h in groups):
+                    continue
+                lost.append("%s（本文の対象 %s）11.1.%s %s" % (key, n, no, it))
+    if lost:
+        fail("証ナビの注意の本文から重大な副作用（11.1）の項目が %d 件消えます（例：%s）。生薬の行の短い語か、本文に残る文を確かめてください。"
+             % (len(lost), "／".join(lost[:3])))
+    print("安全装置：証ナビの %d 状態（証×本文の対象の方剤）で、本文の対象の方剤の 11.1 の項目はすべて本文の文か生薬の行に出ます" % n_state)
 
 
 def check_public(text):
