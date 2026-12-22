@@ -162,18 +162,18 @@ function recNow(k){
   return {ids: formulaIds(now), rec: true};
 }
 /* 注意：その証の集合（chui-sets.js）を、本文の対象の方剤の文（本文）とほかの方剤の文（折りたたみ。開閉は保存しない）に分ける。
-   本文の生薬についての文は生薬ごとに1行にまとめ（chuiHerbLines）、元の文は折りたたみに残す。テーマの注意は本文 */
+   本文の生薬についての文は生薬ごとに1行にまとめ（chuiHerbLines）、元の文は折りたたみに残す。9.6 の定型文（teikei）は折りたたみだけ。テーマの注意は本文 */
 function cautionHTML(k){
   var r = M().rx[k], n = recNow(k), x = chuiSplit(SHOU_CHUI[mod + "/" + k] || [], n.ids), hb = chuiHerbLines(x.body, n.ids);
   var li = function(a){ return "<li>" + a + "</li>"; };
   var names = n.ids.map(function(id){ return linkify(FX[id] ? FX[id].name : id); }).join("・");
-  var cnt = hb.merged.length + x.fold.length;
+  var cnt = hb.merged.length + x.teikei.length + x.fold.length;
   var sub = function(label, list){ return list.length ? '<div class="sh-sublabel">' + label + "（" + list.length + "件）</div>" + '<ul class="tight">' + list.map(function(e){ return li(chuiItem(e)); }).join("") + "</ul>" : ""; };
   return '<p class="hint sh-chui-for">' + (n.rec ? "判定で推奨：" : "主の処方：") + names + (n.rec ? "" : "（" + n.why + "）") + " の注意</p>" +
     (hb.lines.length + hb.rest.length + r.caution.length ? '<ul class="tight">' + hb.lines.map(li).join("") + hb.rest.map(function(e){ return li(chuiItem(e)); }).join("") + r.caution.map(li).join("") + "</ul>"
       : '<p class="hint">この処方についての注意文は、この証の一覧にありません（添付文書で確認）。ほかの方剤の注意は下の折りたたみに。</p>') +
-    (cnt ? '<details class="sh-chui-alt"><summary>' + (hb.merged.length ? "元の文とほかの方剤の注意" : "ほかの方剤の注意") + "（" + cnt + "件）</summary>" +
-      sub("生薬ごとにまとめた行の元の文・同じ内容の文", hb.merged) + sub("ほかの方剤の注意", x.fold) + "</details>" : "");
+    (cnt ? '<details class="sh-chui-alt"><summary>' + (hb.merged.length + x.teikei.length ? "元の文・定型文とほかの方剤の注意" : "ほかの方剤の注意") + "（" + cnt + "件）</summary>" +
+      sub("生薬ごとにまとめた行の元の文・同じ内容の文", hb.merged) + sub("授乳婦の定型文（添付文書 9.6）", x.teikei) + sub("ほかの方剤の注意", x.fold) + "</details>" : "");
 }
 function renderDetail(){
   var s = S(), T = M().types;

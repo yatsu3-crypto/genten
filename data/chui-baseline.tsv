@@ -65,7 +65,10 @@ kayumi/liver	共通	kami-kanzo	前回の本文
 kayumi/liver	共通	kami-ninpu	前回の本文
 kayumi/liver	共通	yokukan-ip	前回の本文
 kayumi/liver	共通	unsei-oren-saikoseikan	前回の折りたたみ
-kayumi/liver	共通	saikoryu-daisaiko-unsei-yokukan-ip	前回の折りたたみ・移す前の行14
+kayumi/liver	共通	saikoryu-ip	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ・移す前の行14）
+kayumi/liver	共通	daisaiko-ip-pt	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ・移す前の行14）
+kayumi/liver	共通	unsei-ip	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ・移す前の行14）
+kayumi/liver	共通	yokukan-ip-stop	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ・移す前の行14）
 kayumi/liver	共通	yokukan3-kanzo	前回の折りたたみ
 kayumi/liver	共通	yokukan2-ichou	前回の折りたたみ
 kayumi/liver	共通	oren-sanshishi	前回の折りたたみ
@@ -147,7 +150,10 @@ fumin/fire	共通	ryutan-ichou	前回の本文
 fumin/fire	共通	ryutan-ogon	前回の本文
 fumin/fire	共通	yokukan3-kanzo	前回の折りたたみ
 fumin/fire	共通	yokukan2-ichou	前回の折りたたみ
-fumin/fire	共通	saikoryu-daisaiko-unsei-yokukan-ip	前回の折りたたみ
+fumin/fire	共通	saikoryu-ip	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+fumin/fire	共通	daisaiko-ip-pt	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+fumin/fire	共通	unsei-ip	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+fumin/fire	共通	yokukan-ip-stop	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
 fumin/fire	共通	shosaiko-daisaiko-saikoryu-ip	前回の折りたたみ
 fumin/fire	共通	ryutan-saikoryu-daisaiko-ip	前回の折りたたみ
 fumin/fire	共通	ryutan-nyoshin-saikoryu-ogon	前回の折りたたみ
@@ -173,7 +179,10 @@ iraira/kanutsu	共通	saikoryu-maker	前回の折りたたみ・移す前の行4
 iraira/kanutsu	共通	saikoryu-15-1	前回の折りたたみ
 iraira/kanutsu	共通	ryutan-saikoryu-daisaiko-ip	前回の折りたたみ
 iraira/kanutsu	共通	ryutan-nyoshin-saikoryu-ogon	前回の折りたたみ
-iraira/kanutsu	共通	saikoryu-daisaiko-unsei-yokukan-ip	前回の折りたたみ
+iraira/kanutsu	共通	saikoryu-ip	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+iraira/kanutsu	共通	daisaiko-ip-pt	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+iraira/kanutsu	共通	unsei-ip	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+iraira/kanutsu	共通	yokukan-ip-stop	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
 iraira/kanutsu	共通	ryutan-ip	前回の折りたたみ
 iraira/kanutsu	共通	ryutan-sanshishi	前回の折りたたみ
 iraira/kanutsu	共通	ryutan-kanzo	前回の折りたたみ
@@ -220,7 +229,10 @@ iraira/kanyo	共通	yokukan-hf	前回の本文・移す前の行55
 iraira/kanyo	共通	yokukan-ip	前回の本文・移す前の行56
 iraira/kanyo	共通	yokukan3-kanzo	前回の本文・移す前の行57
 iraira/kanyo	共通	yokukan2-ichou	前回の本文・移す前の行58
-iraira/kanyo	共通	saikoryu-daisaiko-unsei-yokukan-ip	前回の折りたたみ
+iraira/kanyo	共通	saikoryu-ip	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+iraira/kanyo	共通	daisaiko-ip-pt	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+iraira/kanyo	共通	unsei-ip	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+iraira/kanyo	共通	yokukan-ip-stop	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
 iraira/kanyo	共通	rokumi-ninpu	前回の折りたたみ
 iraira/kanyo	共通	rokumi-ichou	前回の折りたたみ
 iraira/kanyo	共通	saikoryu-maker	前回の折りたたみ
@@ -289,7 +301,10 @@ zutsu/kanyo	共通	ryutan-ichou	前回の本文
 zutsu/kanyo	共通	ryutan-ogon	前回の本文
 zutsu/kanyo	共通	yokukan3-kanzo	前回の折りたたみ
 zutsu/kanyo	共通	yokukan2-ichou	前回の折りたたみ
-zutsu/kanyo	共通	saikoryu-daisaiko-unsei-yokukan-ip	前回の折りたたみ
+zutsu/kanyo	共通	saikoryu-ip	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+zutsu/kanyo	共通	daisaiko-ip-pt	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+zutsu/kanyo	共通	unsei-ip	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+zutsu/kanyo	共通	yokukan-ip-stop	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
 zutsu/kanyo	共通	saikoryu-oren-ip	前回の折りたたみ
 zutsu/kanyo	共通	ryutan-saikoryu-daisaiko-ip	前回の折りたたみ
 zutsu/kanyo	共通	ryutan-nyoshin-saikoryu-ogon	前回の折りたたみ
@@ -391,7 +406,10 @@ tahan/netsu	共通	saikoryu-15-1	前回の折りたたみ
 tahan/netsu	共通	shosaiko-daisaiko-saikoryu-ip	前回の折りたたみ
 tahan/netsu	共通	saikoryu-daisaiko-ip	前回の折りたたみ
 tahan/netsu	共通	daisaiko-saikoryu-ogon	前回の折りたたみ
-tahan/netsu	共通	saikoryu-daisaiko-unsei-yokukan-ip	前回の折りたたみ
+tahan/netsu	共通	saikoryu-ip	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+tahan/netsu	共通	daisaiko-ip-pt	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+tahan/netsu	共通	unsei-ip	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+tahan/netsu	共通	yokukan-ip-stop	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
 tahan/netsu	共通	unsei-sanshishi	前回の折りたたみ
 tahan/netsu	共通	rokumi-ninpu	前回の折りたたみ
 tahan/netsu	共通	rokumi-ichou	前回の折りたたみ
@@ -406,7 +424,10 @@ tahan/kanutsu	共通	shosaiko-daisaiko-saikoryu-ip	前回の折りたたみ・�
 tahan/kanutsu	共通	ryutan-saikoryu-daisaiko-ip	前回の折りたたみ
 tahan/kanutsu	共通	saikoryu-daisaiko-ip	前回の折りたたみ
 tahan/kanutsu	共通	daisaiko-saikoryu-ogon	前回の折りたたみ
-tahan/kanutsu	共通	saikoryu-daisaiko-unsei-yokukan-ip	前回の折りたたみ
+tahan/kanutsu	共通	saikoryu-ip	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+tahan/kanutsu	共通	daisaiko-ip-pt	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+tahan/kanutsu	共通	unsei-ip	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+tahan/kanutsu	共通	yokukan-ip-stop	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
 tahan/kanutsu	テーマ	抗コリン外用薬と併用可。漢方単独より、西洋治療＋漢方で	前回のテーマの注意・移す前の行92
 tahan/kanutsu	共通	yokukan-hf	移す前の行93
 tan2/hi	共通	rikkunshi-kanzo	前回の本文・移す前の行94
@@ -463,7 +484,10 @@ jimei/kanka	共通	kami-ninpu	前回の本文
 jimei/kanka	共通	oren-ryutan-ogon	前回の折りたたみ
 jimei/kanka	共通	ryutan-nyoshin-saikoryu-ogon	前回の折りたたみ
 jimei/kanka	共通	shosaiko-daisaiko-saikoryu-ip	前回の折りたたみ
-jimei/kanka	共通	saikoryu-daisaiko-unsei-yokukan-ip	前回の折りたたみ
+jimei/kanka	共通	saikoryu-ip	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+jimei/kanka	共通	daisaiko-ip-pt	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+jimei/kanka	共通	unsei-ip	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+jimei/kanka	共通	yokukan-ip-stop	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
 jimei/kanka	共通	saikoryu-oren-ip	前回の折りたたみ
 jimei/kanka	共通	yokukan3-kanzo	前回の折りたたみ
 jimei/kanka	共通	yokukan-kami-kanzo	前回の折りたたみ
@@ -527,7 +551,10 @@ memai/kan	共通	oren-ryutan-ogon	前回の折りたたみ
 memai/kan	共通	ryutan-saikoryu-daisaiko-ip	前回の折りたたみ
 memai/kan	共通	yokukan2-ichou	前回の折りたたみ
 memai/kan	共通	yokukan-kami-kanzo	前回の折りたたみ
-memai/kan	共通	saikoryu-daisaiko-unsei-yokukan-ip	前回の折りたたみ
+memai/kan	共通	saikoryu-ip	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+memai/kan	共通	daisaiko-ip-pt	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+memai/kan	共通	unsei-ip	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+memai/kan	共通	yokukan-ip-stop	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
 memai/kan	共通	shosaiko-daisaiko-saikoryu-ip	前回の折りたたみ
 memai/kan	共通	saikoryu-daisaiko-ip	前回の折りたたみ
 memai/kan	共通	daisaiko-saikoryu-ogon	前回の折りたたみ
@@ -644,7 +671,10 @@ datsumou/utsu	共通	kami-kanzo	前回の本文
 datsumou/utsu	共通	kami-ninpu	前回の本文
 datsumou/utsu	共通	shosaiko-daisaiko-saikoryu-ip	前回の折りたたみ
 datsumou/utsu	共通	ryutan-saikoryu-daisaiko-ip	前回の折りたたみ
-datsumou/utsu	共通	saikoryu-daisaiko-unsei-yokukan-ip	前回の折りたたみ
+datsumou/utsu	共通	saikoryu-ip	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+datsumou/utsu	共通	daisaiko-ip-pt	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+datsumou/utsu	共通	unsei-ip	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+datsumou/utsu	共通	yokukan-ip-stop	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
 datsumou/utsu	共通	saikoryu-oren-ip	前回の折りたたみ
 datsumou/utsu	共通	yokukan-kami-kanzo	前回の折りたたみ
 datsumou/utsu	共通	keishibukuryo-ninpu	前回の折りたたみ
@@ -674,7 +704,10 @@ datsumou/netsu	共通	unsei-sanshishi	前回の本文
 datsumou/netsu	共通	unsei-oren-saikoseikan	前回の本文・移す前の行150
 datsumou/netsu	共通	shofu-ichou	前回の本文
 datsumou/netsu	共通	oren-sanshishi	前回の本文
-datsumou/netsu	共通	saikoryu-daisaiko-unsei-yokukan-ip	前回の折りたたみ
+datsumou/netsu	共通	saikoryu-ip	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+datsumou/netsu	共通	daisaiko-ip-pt	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+datsumou/netsu	共通	unsei-ip	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+datsumou/netsu	共通	yokukan-ip-stop	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
 datsumou/netsu	共通	oren-ryutan-ogon	前回の折りたたみ
 datsumou/netsu	共通	saikoryu-oren-ip	前回の折りたたみ
 datsumou/netsu	共通	keigai-ogon	前回の折りたたみ
@@ -706,7 +739,10 @@ datsumou/jin	共通	juzen-ninjin-ichou	前回の折りたたみ
 datsumou/jin	共通	toki-shimotsu-ichou	前回の折りたたみ
 datsumou/jin	共通	saikoryu-maker	前回の折りたたみ
 datsumou/jin	共通	saikoryu-15-1	前回の折りたたみ
-datsumou/jin	共通	saikoryu-daisaiko-unsei-yokukan-ip	前回の折りたたみ
+datsumou/jin	共通	saikoryu-ip	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+datsumou/jin	共通	daisaiko-ip-pt	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+datsumou/jin	共通	unsei-ip	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+datsumou/jin	共通	yokukan-ip-stop	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
 datsumou/jin	共通	unsei-sanshishi	前回の折りたたみ
 datsumou/jin	テーマ	<span class='sh-kufu'>分類：院長</span>地黄を含む方剤：胃腸の著しく弱い人では食欲不振・胃部不快感・下痢等。用法は食前又は食間	前回のテーマの注意・移す前の行151
 datsumou/jin	テーマ	<span class='sh-kufu'>臨床上の工夫（分類：院長）</span>胃腸が弱ければ食後に	前回のテーマの注意・移す前の行152
@@ -724,7 +760,10 @@ katakori/oketsu	共通	kami-sanshishi	前回の本文・移す前の行160
 katakori/oketsu	共通	kami-kanzo	前回の本文
 katakori/oketsu	共通	kami-ninpu	前回の本文
 katakori/oketsu	共通	yokukan-ip	前回の本文
-katakori/oketsu	共通	saikoryu-daisaiko-unsei-yokukan-ip	前回の折りたたみ
+katakori/oketsu	共通	saikoryu-ip	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+katakori/oketsu	共通	daisaiko-ip-pt	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+katakori/oketsu	共通	unsei-ip	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+katakori/oketsu	共通	yokukan-ip-stop	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
 katakori/oketsu	共通	yokukan3-kanzo	前回の折りたたみ
 katakori/oketsu	共通	yokukan2-ichou	前回の折りたたみ
 katakori/oketsu	共通	tsudo-ninpu	前回の折りたたみ
@@ -841,7 +880,10 @@ hoteri/kan	共通	ryutan-saikoryu-daisaiko-ip	前回の折りたたみ
 hoteri/kan	共通	shosaiko-daisaiko-saikoryu-ip	前回の折りたたみ
 hoteri/kan	共通	saikoryu-daisaiko-ip	前回の折りたたみ
 hoteri/kan	共通	daisaiko-saikoryu-ogon	前回の折りたたみ
-hoteri/kan	共通	saikoryu-daisaiko-unsei-yokukan-ip	前回の折りたたみ
+hoteri/kan	共通	saikoryu-ip	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+hoteri/kan	共通	daisaiko-ip-pt	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+hoteri/kan	共通	unsei-ip	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+hoteri/kan	共通	yokukan-ip-stop	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
 hoteri/kan	共通	saikoryu-oren-ip	前回の折りたたみ
 hoteri/kan	共通	keishibukuryo-ninpu	前回の折りたたみ
 hoteri/kan	共通	rokumi-ninpu	前回の折りたたみ
@@ -860,7 +902,10 @@ hoteri/jitsu	共通	bofu	前回の本文
 hoteri/jitsu	共通	oren-ryutan-ogon	前回の折りたたみ
 hoteri/jitsu	共通	unsei-oren-saikoseikan	前回の折りたたみ
 hoteri/jitsu	共通	ryutan-saikoryu-daisaiko-ip	前回の折りたたみ
-hoteri/jitsu	共通	saikoryu-daisaiko-unsei-yokukan-ip	前回の折りたたみ
+hoteri/jitsu	共通	saikoryu-ip	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+hoteri/jitsu	共通	daisaiko-ip-pt	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+hoteri/jitsu	共通	unsei-ip	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+hoteri/jitsu	共通	yokukan-ip-stop	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
 hoteri/jitsu	共通	hange-shashin-ip	前回の折りたたみ
 hoteri/jitsu	共通	unsei-sanshishi	前回の折りたたみ
 hoteri/jitsu	共通	rokumi-ninpu	前回の折りたたみ
@@ -927,7 +972,10 @@ himan/kan	共通	saikoryu-15-1	前回の本文
 himan/kan	共通	yokukan-kami-kanzo	前回の折りたたみ
 himan/kan	共通	shosaiko-daisaiko-saikoryu-ip	前回の折りたたみ
 himan/kan	共通	ryutan-saikoryu-daisaiko-ip	前回の折りたたみ
-himan/kan	共通	saikoryu-daisaiko-unsei-yokukan-ip	前回の折りたたみ
+himan/kan	共通	saikoryu-ip	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+himan/kan	共通	daisaiko-ip-pt	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+himan/kan	共通	unsei-ip	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+himan/kan	共通	yokukan-ip-stop	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
 himan/kan	共通	rikkunshi-kanzo	前回の折りたたみ
 himan/kan	共通	hachimi-ninpu	前回の折りたたみ
 himan/kan	共通	hachimi-bushi	前回の折りたたみ
@@ -968,7 +1016,10 @@ natsuaki/yu	共通	kami-kanzo	前回の折りたたみ
 natsuaki/yu	共通	kami-ninpu	前回の折りたたみ
 natsuaki/yu	共通	saikoryu-maker	前回の折りたたみ
 natsuaki/yu	共通	saikoryu-15-1	前回の折りたたみ
-natsuaki/yu	共通	saikoryu-daisaiko-unsei-yokukan-ip	前回の折りたたみ
+natsuaki/yu	共通	saikoryu-ip	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+natsuaki/yu	共通	daisaiko-ip-pt	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+natsuaki/yu	共通	unsei-ip	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
+natsuaki/yu	共通	yokukan-ip-stop	院長決定 2026-12-22：製剤ごとに分割（元 saikoryu-daisaiko-unsei-yokukan-ip・前回の折りたたみ）
 natsuaki/yu	共通	bakumon-kanzo	前回の折りたたみ
 natsuaki/yu	テーマ	2週間以上続く抑うつは専門医と連携	前回のテーマの注意・移す前の行200
 natsuaki/yu	共通	yokukan-hf	移す前の行201

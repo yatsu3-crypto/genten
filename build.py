@@ -441,37 +441,51 @@ def check_chui():
     if no_act:
         fail("折りたたみに回りうる文の対応・受診の指示が、生薬の行の対応の文で置き換えられません：%s。chui.js の act と CHUI_HERB_ACT を確かめてください。"
              % "、".join(no_act[:3]))
-    # 患者への指示（2026-12-22）：act の文に「連絡」「受診」があるとき、その文の方剤のうち印の生薬を含む製剤（本文の対象なら生薬の行の括弧に入る）は、
-    # 生薬の行に患者への指示（CHUI_HERB_ACT の pt）が出る製剤か、文の keep（本文に残す製剤）に書いた製剤のどちらかであること。
-    # keep に、患者への指示が出る製剤や、生薬を含まない製剤を書いていても止める
+    # 患者への指示（2026-12-22 院長決定）：act の文に「連絡」「受診」があるとき、その文の方剤のうち印の生薬を含む製剤は、
+    # 添付文書に患者への指示がある製剤（CHUI_HERB_ACT の pt）であること。無い製剤に患者への指示を書いた文があれば止める。
+    # same の文（医師向けの対応と同じ内容）は、本文の対象の製剤に患者への指示が無いときは本文に残る（chui.js の chuiHerbLines）。その数を出す
     tsv = fm.read_tsv(EKISU)
     herbs_of = {n: {r["生薬名"] for r in rows} | {fm.norm_herb(r["生薬名"]) for r in rows} for n, rows in tsv.items()}
-    no_pt, n_pt = [], 0
+    no_pt, n_pt, stay = [], 0, []
     for e in chui.values():
-        plain = re.sub(r"<[^>]+>", "", re.sub(r"<span class='ref'>.*?</span>", "", e["t"]))
-        if not e.get("act") or not re.search("連絡|受診", plain):
-            if e.get("keep"):
-                no_pt.append("%s（患者への指示の語が無いのに keep がある）" % e["id"])
+        if "keep" in e:
+            no_pt.append("%s（keep の印は使わない。2026-12-22 から same の文は患者への指示の無い製剤のとき本文に残る）" % e["id"])
+        if not e.get("act"):
             continue
-        n_pt += 1
         a = acts.get(e["act"], {})
         pt = set((a.get("pt") or {}).get("fs", []))
-        keep = set(e.get("keep", []))
-        for f in e["f"]:
-            name = fm.NAME_VARIANTS.get(f, f)
-            if e["act"] not in herbs_of.get(name, ()):
-                if f in keep:
-                    no_pt.append("%s の keep の %s（%s を含まない）" % (e["id"], f, e["act"]))
-                continue
-            if name in pt and f in keep:
-                no_pt.append("%s の keep の %s（患者への指示が出る製剤）" % (e["id"], f))
-            elif name not in pt and f not in keep:
-                no_pt.append("%s の %s（生薬の行に患者への指示が出ないのに keep に無い）" % (e["id"], f))
+        mine = [f for f in e["f"] if e["act"] in herbs_of.get(fm.NAME_VARIANTS.get(f, f), ())]
+        plain = re.sub(r"<[^>]+>", "", re.sub(r"<span class='ref'>.*?</span>", "", e["t"]))
+        if re.search("連絡|受診", plain):
+            n_pt += 1
+            no_pt += ["%s の %s（添付文書に患者への指示が無い）" % (e["id"], f) for f in mine if fm.NAME_VARIANTS.get(f, f) not in pt]
+        if e.get("same"):
+            stay += ["%s（%s）" % (e["id"], f) for f in mine if fm.NAME_VARIANTS.get(f, f) not in pt]
     if no_pt:
-        fail("患者への指示（連絡・受診）を含む文が、生薬の行の患者への指示で置き換えられない組み合わせがあります：%s。"
-             "chui.js の CHUI_HERB_ACT の pt（添付文書の写しで確かめた製剤）か、文の keep を確かめてください。" % "、".join(no_pt[:3]))
-    print("安全装置：患者への指示（連絡・受診）を含む文 %d 件は、生薬の行に患者への指示が出る製剤のときだけ本文から外れます（keep %d 製剤は本文に残す）"
-          % (n_pt, sum(len(e.get("keep", [])) for e in chui.values())))
+        fail("患者への指示（連絡・受診）を含む文に、添付文書に患者への指示の無い製剤があります：%s。"
+             "chui.js の CHUI_HERB_ACT の pt（添付文書の写しで確かめた製剤）か、文を製剤ごとに分けることを確かめてください。" % "、".join(no_pt[:3]))
+    print("安全装置：患者への指示（連絡・受診）を含む文 %d 件は、どの製剤も添付文書に患者への指示があり、生薬の行に指示が出るときだけ本文から外れます" % n_pt)
+    print("安全装置：same の文で、患者への指示の無い製剤のときは本文に残るもの %d 組（%s）" % (len(stay), "、".join(stay)))
+    # 9.6 の定型文の印（2026-12-22 院長決定）：teikei の文は「方剤名：定型文」だけでできていること。定型文の外に中身があれば止める。
+    # 定型文だけの文に印が無いときも止める（印の付け忘れ）
+    TEIKEI = "授乳婦では治療上の有益性及び母乳栄養の有益性を考慮し、授乳の継続又は中止を検討すること"
+    bad_tk, n_tk, n_96 = [], 0, 0
+    for e in chui.values():
+        refs = re.findall(r"<span class='ref'>(.*?)</span>", e["t"])
+        is96 = any(re.search(r"(^|[ ・])9\.6([・（]|$)", r) for r in refs)
+        plain = re.sub(r"<[^>]+>", "", re.sub(r"<span class='ref'>.*?</span>", "", e["t"]))
+        only = len(e["f"]) == 1 and plain.rstrip("。") == e["f"][0] + "：" + TEIKEI and is96 and all(
+            re.search(r" 9\.6（", r) for r in refs)
+        n_96 += is96
+        if e.get("teikei"):
+            n_tk += 1
+            if not only:
+                bad_tk.append("%s（定型文の外に中身がある：%s）" % (e["id"], plain.replace(TEIKEI, "（定型文）")[:60]))
+        elif only:
+            bad_tk.append("%s（定型文だけなのに teikei の印が無い）" % e["id"])
+    if bad_tk:
+        fail("9.6 の定型文の印が文と合いません：%s。中身のある記載を折りたたみに隠さないため、chui.js の teikei を確かめてください。" % "、".join(bad_tk[:3]))
+    print("安全装置：9.6 の文 %d 件のうち、定型文だけの %d 件に印があり（証ナビでは折りたたみだけ）、中身のある %d 件は印なし（本文に出る）" % (n_96, n_tk, n_96 - n_tk))
     print("安全装置：対応・受診の指示を含む文 %d 件は、生薬の行の対応の文で置き換えられます" % sum(1 for e in chui.values() if e.get("act")))
     missing, n = [], 0
     cov = {k: covered(v) for k, v in sets.items()}
