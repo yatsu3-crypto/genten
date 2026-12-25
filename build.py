@@ -23,6 +23,10 @@
   ekisu.tsv が無いときだけ entries の PMDA 行から初期値を作る（上書きしない）。
 - 検査結果（構成と表の名前の食い違い・量の空欄・証ナビとの食い違い）を表示し、sources/ があれば
   sources/pmda-check.md（社員に渡す PMDA 確認リスト。非公開）にも書き出す。
+
+先人の語録（2026-12-25。中身は goroku.py）:
+- 要約 data/goroku.tsv は両方の版に、原文 modules-local/goroku/genbun.tsv は手元版だけに入れる。方剤名で原典と結び付ける。
+- 原文の語句が公開版かコミットするファイルに入っていたら、どちらのファイルも書かずに止める。
 """
 import datetime
 import json
@@ -31,6 +35,7 @@ import re
 import sys
 
 import formulas as fm
+import goroku as gr
 
 ROOT = pathlib.Path(__file__).resolve().parent
 ENTRIES = ROOT / "entries"
@@ -649,6 +654,21 @@ def check_public(text):
     print("安全装置：下書きのメモ語 %d 語は公開用に入っていません" % len(DRAFT_MEMO_WORDS))
 
 
+def load_goroku(entries, name_index):
+    """先人の語録を読む。方剤名は、原典の名前・ファイル名・別名・表記ゆれで原典の id に直す。"""
+    ids = {}
+    for e in entries:
+        ids.update({e["名前"]: e["file"], e["file"]: e["file"]})
+    for e in entries:
+        for a in e["別名"].split("・"):
+            if a.strip():
+                ids.setdefault(a.strip(), e["file"])
+    for k, v in name_index.items():
+        ids.setdefault(k, v)
+    chui = [json.loads(l.strip().rstrip(",")) for l in read(CHUI_JS).splitlines() if l.strip().startswith('{"id"')]
+    return gr.Goroku(ROOT, ids, chui, fm.read_tsv(EKISU))
+
+
 def main():
     entries = sorted((parse(p) for p in md_files(ENTRIES)), key=sort_key)
     private = {p.stem: read_md(p)[1] for p in md_files(PRIVATE)}
@@ -666,10 +686,25 @@ def main():
         if text is not None:
             e["本文"]["構成"] = text
     texts = {}
-    for edition in ["public", "local"]:
-        texts[edition] = render(edition, [with_private(e, private.get(e["file"], {}), edition) for e in entries], shared)
-        if edition == "public":
-            check_public(texts[edition])
+    try:
+        goroku = load_goroku(entries, shared["nameIndex"])
+        for edition in ["public", "local"]:
+            texts[edition] = render(edition, [with_private(e, private.get(e["file"], {}), edition) for e in entries],
+                                    dict(shared, goroku=goroku.data(edition)))
+            if edition == "public":
+                check_public(texts[edition])
+                n_phrase, n_file = goroku.check_leak(texts[edition])
+                n_pair = goroku.check_runs()
+    except gr.GorokuError as err:
+        fail(str(err))
+    print("安全装置：語録の原文 %d 件の語句 %d 件と、言い換える前の要約 %d 件は、公開用とコミットするファイル %d 件に入っていません"
+          % (len(goroku.genbun), n_phrase, len(goroku.moto), n_file))
+    print("安全装置：公開版の要約 %d 件と原文 %d 件の総当たり %d 組に、%d 字以上続けて一致するものはありません（方剤名・生薬名だけの一致は除く）"
+          % (len(goroku.rows), len(goroku.genbun), n_pair, gr.MIN_RUN))
+    print("安全装置：語録の四君子湯・人参湯の浮腫の項に偽アルドステロン症の注意文、黄連解毒湯・三黄瀉心湯の出血の項に院長の注意、補中益気湯の蒼朮の項に注記が本文に出ます")
+    kind = [r["言い換え"] for r in goroku.rows]
+    print("先人の語録：要約 %d 件（公開版の言い換え：院長 %d・社員案 %d、元のまま %d）"
+          % (len(kind), kind.count("院長"), kind.count("社員案"), kind.count("")))
     for out, edition in [(OUT_PUBLIC, "public"), (OUT_LOCAL, "local")]:
         out.write_text(texts[edition], encoding="utf-8")
         print("%s を出力しました（方剤 %d 件）" % (out.name, len(entries)))

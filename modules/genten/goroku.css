@@ -1,0 +1,60 @@
+/* ===== 先人の語録（原典タブのサブタブと、各方剤の「先人の語録」欄） ===== */
+#gtabs .tab{min-height:44px}
+.search[hidden]{display:none}
+.gr-seg{display:flex;gap:6px;margin:0 0 10px}
+.gr-seg button{flex:1;min-height:44px;font-family:inherit;font-size:14px;font-weight:700;color:var(--sumi2);background:var(--card);
+  border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.gr-seg button.on{color:var(--ai);border:1.5px solid var(--ai)}
+.gr-keys{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.gr-key{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 11px;font-size:13.5px;font-weight:700;
+  color:var(--sumi);text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:999px}
+.gr-key:active{background:var(--washi-d)}
+.gr-group{margin-bottom:20px}
+.gr-gh{font-size:20px;margin:0 2px 8px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.gr-gh a.fx,.gr-h a.fx{display:inline-block;padding:10px 0;min-width:44px}
+#grback{min-width:60px}
+.gr-ch{font-size:13px;letter-spacing:.08em;color:var(--matsu);margin:14px 2px 6px}
+.gr-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 13px;margin-bottom:8px;word-break:break-word}
+.gr-h,.body .gr-h{font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;font-size:16px;color:var(--sumi);margin:0 0 2px;padding:0;border:0;line-height:1.5}
+.gr-t,.body .gr-t{font-size:16px;font-weight:700;line-height:1.6;margin:0 0 6px}
+.gr-foot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:11.5px;color:var(--sumi2)}
+.gr-fuda{display:inline-block;font-size:11px;font-weight:700;line-height:1.6;color:var(--ai);border:1px solid var(--ai);border-radius:6px;padding:0 6px;background:var(--card)}
+.gr-note .gr-fuda{margin-left:6px}
+/* 注記（注意ではない補足）は金茶 */
+.gr-note.chuki{border-color:var(--kin)}
+.gr-note.chuki>b{color:var(--kin-d)}
+.gr-todo{display:inline-block;font-size:11px;font-weight:700;line-height:1.6;color:var(--shu-d);border:1px dashed var(--shu);border-radius:6px;padding:0 5px}
+.gr-books{margin:24px 2px 0;padding-top:10px;border-top:1px dashed var(--line);font-size:13px;color:var(--sumi2)}
+.gr-books h3{font-size:13px;color:var(--matsu);margin:0 0 4px}
+.gr-books p{margin:0 0 6px;font-weight:700;color:var(--sumi)}
+.gr-books dl{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;margin:0}
+.gr-books dt,.gr-books dd{margin:0}
+.gr-fuda.src{color:var(--matsu);border-color:var(--matsu)}
+/* 注意（院長の注意と、本文に必ず出す共通の注意） */
+.gr-note{font-size:14px;line-height:1.6;border:1.5px dashed var(--shu);border-radius:10px;padding:7px 10px;margin:0 0 7px}
+.gr-note>b{color:var(--shu-d);margin-right:7px}
+.gr-note .ref,.gr-chui .ref{display:inline-block;font-size:11px;color:var(--sumi2);margin-left:4px}
+details.gr-chui{margin-top:6px;border-top:1px dashed var(--line)}
+details.gr-chui>summary{cursor:pointer;list-style:none;min-height:44px;display:flex;align-items:center;gap:6px;color:var(--shu-d);font-size:13px;font-weight:700}
+details.gr-chui>summary::-webkit-details-marker{display:none}
+details.gr-chui>summary::before{content:"▸";flex:none}
+details.gr-chui[open]>summary::before{content:"▾"}
+.gr-nochui{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--sumi2)}
+.gr-group>.gr-chui,.gr-group>.gr-nochui{border:0;margin:0 2px;padding:0}
+/* 原文（手元版だけ） */
+.gr-gen{border-left:4px solid var(--kin);padding:2px 0 2px 11px;margin:0 0 7px}
+.gr-gl{display:block;font-size:11px;font-weight:700;color:var(--kin-d)}
+.gr-gt{font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;font-size:15.5px;line-height:1.85}
+.gr-subs{margin-top:8px}
+.gr-subs .gr-card{background:var(--washi);margin-bottom:6px}
+/* 原典の詳細 */
+.sec.goroku .gr-card{background:var(--washi)}
+.gr-none{font-size:13px;color:var(--sumi2)}
+.gr-more{display:inline-flex;align-items:center;min-height:44px;color:var(--ai);font-weight:700;font-size:14px;text-decoration:none}
+@media print{
+  .gr-keys,.gr-more{display:none}
+  .gr-card,.gr-note{break-inside:avoid}
+  .gr-gh,.gr-ch,.gr-h{break-after:avoid}
+  details.gr-chui>summary{min-height:0}
+  details.gr-chui>summary::before{content:none}
+}

@@ -1,4 +1,12 @@
-<div class="search">
+<div class="tabs fit" id="gtabs" role="tablist">
+  <button type="button" class="tab" role="tab" data-gt="houzai">方剤</button>
+  <button type="button" class="tab" role="tab" data-gt="goroku">語録</button>
+</div>
+<div class="search" id="gsearch-houzai">
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
   <input type="search" id="q" placeholder="方剤名・読み・番号・生薬で探す" autocomplete="off" enterkeyhint="search">
+</div>
+<div class="search" id="gsearch-goroku" hidden>
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+  <input type="search" id="gq" placeholder="語録を探す（処方・生薬・言葉）" aria-label="語録を探す" autocomplete="off" enterkeyhint="search">
 </div>

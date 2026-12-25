@@ -1,0 +1,4 @@
+/* 方剤詳細の「語録」のリンク（goroku-link.js） */
+.gr-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;font-size:13px;font-weight:700;color:var(--matsu);
+  text-decoration:underline;text-underline-offset:3px}
+@media print{.gr-link{display:none}}

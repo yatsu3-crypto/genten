@@ -1,5 +1,5 @@
 /* ===== 原典モジュール（旧 template.html の処理をそのまま移したもの） =====
-   ハッシュ：#/genten（一覧）、#/genten/<方剤ファイル名>（詳細）。旧形式 #<方剤名> は router.js が置き換える。 */
+   ハッシュ：#/genten（一覧）、#/genten/<方剤ファイル名>（詳細）、#/genten/goroku/…（先人の語録。goroku.js）。旧形式 #<方剤名> は router.js が置き換える。 */
 (function(){
 DATA.entries.forEach(function(e){
   e._idx = norm([e["名前"], e["別名"], e["読み"], e["ツムラ番号"], e["出典"], e["本文"]["構成"]].join(" "));
@@ -99,6 +99,7 @@ function renderDetail(e){
       (priv && LOCAL ? '<span class="privbadge">非公開を含む</span>' : '') + '</h3>' +
       '<div class="body">' + body + '</div></div>';
   });
+  h += GOROKU.section(e.file);
   /* 方剤ごとの注意（共通の注意 chui.js）。その方剤だけについての文に絞る（複数の方剤にまたがる文は併用チェックの「重なりの注意」） */
   var ch = chuiOf(e.file);
   if (ch.length) h += '<div class="sec chui"><h3>注意</h3><div class="body"><ul class="chui-list">' +
@@ -111,14 +112,28 @@ function go(f){ location.hash = f ? gentenHref(f) : "#/genten"; }
 MODULES.genten = {
   title: "原典",
   sub: "方剤の条文・出典・構成・方意をすぐ引く",
-  home: function(){ return "#/genten"; },
+  /* 最後に開いていたサブタブ（方剤／語録）へ。画面の状態として genten.genten.tab.v1 に保存する */
+  home: function(){ return GOROKU.homeHash(store.get("genten", "tab")) || "#/genten"; },
   /* rest：ハッシュの #/genten/ より後ろ（デコード済み）。戻り値 true＝ページ先頭へスクロールした */
   show: function(rest){
-    var f = rest[0] || "";
+    var f = rest[0] || "", inGoroku = f === "goroku";
+    $("#v-goroku").classList.toggle("on", inGoroku);
+    $("#gsearch-houzai").hidden = inGoroku;
+    $("#gsearch-goroku").hidden = !inGoroku;
+    $$("#gtabs .tab").forEach(function(b){
+      var on = (b.dataset.gt === "goroku") === inGoroku;
+      b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    if (inGoroku){
+      $("#v-list").classList.remove("on"); $("#v-detail").classList.remove("on");
+      return GOROKU.show(rest.slice(1));
+    }
+    GOROKU.leave();
     var e = f ? DATA.entries.filter(function(x){ return x.file === f; })[0] : null;
     $("#v-list").classList.toggle("on", !e);
     $("#v-detail").classList.toggle("on", !!e);
     if (e){ renderDetail(e); window.scrollTo(0, 0); return true; }
+    store.set("genten", "tab", "houzai");
     return false;
   }
 };
@@ -128,6 +143,12 @@ $("#list").addEventListener("click", function(ev){
 });
 $("#v-detail").addEventListener("click", function(ev){
   if (ev.target.closest("#gback")) ROUTER.back("#/genten");
+});
+/* サブタブ（方剤／語録）。切替は履歴を積まない */
+$("#gtabs").addEventListener("click", function(ev){
+  var b = ev.target.closest(".tab"); if (!b) return;
+  window.scrollTo(0, 0);
+  ROUTER.replace(b.dataset.gt === "goroku" ? GOROKU.lastHash() : "#/genten");
 });
 /* 検索したら一覧に戻る（詳細を開いていたら、履歴を積まずに一覧へ） */
 $("#q").addEventListener("input", function(){
