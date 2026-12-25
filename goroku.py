@@ -30,7 +30,7 @@ GENBUN_COLS = ["ID", "先生", "分類", "方剤", "生薬", "原文", "出典",
 HOUZAI_COLS = ["方剤名", "表示", "確認"]
 MOTO_COLS = ["ID", "元の要約"]
 BOOK_COLS = ["ID", "書名", "状態", "著者", "出版社", "発行年"]
-REWRITE = ("", "院長", "社員案")
+REWRITE = ("", "院長", "社員案", "院長確認")
 MIN_CLAUSE = 10
 MIN_RUN = 8  # 公開版の要約と原文が、続けてこの字数以上一致したら止める
 SEP = re.compile(r"[、。，．・,.!?！？:：;；/／「」『』【】〈〉《》\[\]（）()→＋+\s]+")
@@ -138,7 +138,7 @@ class Goroku:
         ids = {g["ID"]: g for g in self.genbun}
         for r in self.rows:
             if r["言い換え"] not in REWRITE:
-                bad.append("%s の「言い換え」は空欄・院長・社員案のどれかにしてください" % r["ID"])
+                bad.append("%s の「言い換え」は空欄・院長・社員案・院長確認のどれかにしてください" % r["ID"])
             if bool(r["言い換え"]) != (r["ID"] in self.moto):
                 bad.append("%s は「言い換え」の欄と %s の行が合いません（言い換えた行だけ、元の文を書く）" % (r["ID"], MOTO))
             if r["区分"] not in ("処方", "生薬") or not r[{"処方": "方剤"}.get(r["区分"], "生薬")]:
@@ -211,8 +211,8 @@ class Goroku:
         src, rows = self.rows, []
         for r in src:
             d = dict(self.item(r, self.moto.get(r["ID"], r["要約"]) if edition == "local" else r["要約"]), kind=r["区分"])
-            if edition == "public" and r["言い換え"] == "社員案":
-                d["shain"] = True
+            if edition == "public" and r["言い換え"] in ("社員案", "院長確認"):
+                d["fuda"] = r["言い換え"]
             # 2つの逆引き表に同じ内容で出ているもの（原文と生薬が同じ）。方剤・生薬で引いたときに2度出さないための印
             twin = [x["ID"] for x in src if x["区分"] != r["区分"] and r["原文ID"] and set(x["原文ID"].split()) == set(r["原文ID"].split())
                     and names(r["生薬"]) and set(names(x["生薬"])) == set(names(r["生薬"]))]

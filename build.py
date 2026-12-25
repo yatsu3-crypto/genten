@@ -703,8 +703,8 @@ def main():
           % (len(goroku.rows), len(goroku.genbun), n_pair, gr.MIN_RUN))
     print("安全装置：語録の四君子湯・人参湯の浮腫の項に偽アルドステロン症の注意文、黄連解毒湯・三黄瀉心湯の出血の項に院長の注意、補中益気湯の蒼朮の項に注記が本文に出ます")
     kind = [r["言い換え"] for r in goroku.rows]
-    print("先人の語録：要約 %d 件（公開版の言い換え：院長 %d・社員案 %d、元のまま %d）"
-          % (len(kind), kind.count("院長"), kind.count("社員案"), kind.count("")))
+    print("先人の語録：要約 %d 件（公開版の言い換え：院長 %d・院長確認 %d・社員案 %d、元のまま %d）"
+          % (len(kind), kind.count("院長"), kind.count("院長確認"), kind.count("社員案"), kind.count("")))
     for out, edition in [(OUT_PUBLIC, "public"), (OUT_LOCAL, "local")]:
         out.write_text(texts[edition], encoding="utf-8")
         print("%s を出力しました（方剤 %d 件）" % (out.name, len(entries)))

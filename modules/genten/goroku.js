@@ -3,7 +3,7 @@
    データは DATA.goroku（build の goroku.py が data/goroku.tsv から作る）。
    rows＝要約、orig＝先生の言葉（手元版だけ）、unreg＝原典に無い方剤とその札。
    行の f＝方剤（原典の id。原典に無ければ名前）、h＝生薬、hl＝生薬の欄の文字、pin＝本文に必ず出す注意（chui.js の id）、note＝院長の注意・注記、
-   src＝出典の書籍（books の ID）、pg＝ページ、shain＝言い換えが社員案（公開版だけ）、
+   src＝出典の書籍（books の ID）、pg＝ページ、fuda＝言い換えの札「院長確認」「社員案」（公開版だけ）、
    twin＝もう一方の逆引き表にある同じ内容の行（方剤・生薬で引いたとき2度出さない）。
    証ナビの判定・点数には使わない。検索語は保存しない。 */
 var GOROKU = (function(){
@@ -90,7 +90,7 @@ function booksHtml(){
   }).join("") + "</section>";
 }
 function foot(r, sum){
-  return '<div class="gr-foot"><span class="gr-fuda src">' + esc(r.s) + (sum ? "（要約）" : "") + "</span>" + (r.shain ? '<span class="gr-fuda shain">社員案</span>' : "") +
+  return '<div class="gr-foot"><span class="gr-fuda src">' + esc(r.s) + (sum ? "（要約）" : "") + "</span>" + (r.fuda ? '<span class="gr-fuda shain">' + esc(r.fuda) + "</span>" : "") +
     srcHtml(r) + (r.c ? "<span>" + esc(r.c) + "</span>" : "") + "</div>";
 }
 /* 要約1件。o：title＝見出しを出す（生薬の行はいつも出す）、orig＝原文を出す、fold＝方剤の注意を付ける */
